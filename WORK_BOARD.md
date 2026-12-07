@@ -10,8 +10,8 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 | **Phase 1** | Parametric Mechanical Design, BOM & Description | `[VERIFIED]` | Gate 1 passed (31.100 kg, 23 DoF, 0 warnings, 8 floor-only contacts) |
 | **Phase 2** | Headless Simulation & Telemetry Engine | `[VERIFIED]` | Gate 2 passed (5s drop test upright, GRF ~305 N, PNG/NPZ/JSONL telemetry) |
 | **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[VERIFIED]` | Gate 3 passed (IK < 2e-7 m, 10s noisy stand + 25N pushes max_tilt=3.50 deg, 5s walk x=0.512 m) |
-| **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[PENDING]` | — |
-| **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[PENDING]` | — |
+| **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[VERIFIED]` | Gate 4 passed (Gymnasium env, deterministic NumPy PPO, ONNX export & 5s Sim2Sim < 2 ms) |
+| **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[VERIFIED]` | Gate 5 passed (CAN-FD MIT 8-byte roundtrip, 20ms watchdog, thermal/E-stop latch, HAL swap) |
 | **Phase 6** | Cognitive Skills, Behavior Tree & MCP Server | `[PENDING]` | — |
 | **Phase 7** | Engineering Handbook, Master CI Gate & Final Push | `[PENDING]` | — |
 
