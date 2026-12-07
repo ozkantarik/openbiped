@@ -1,0 +1,14 @@
+{
+  "ik_max_error_m": 1.3577931072880523e-07,
+  "ik_mean_error_m": 5.087947591050957e-08,
+  "stand_duration_s": 10.0,
+  "stand_push_impulse_ns": 2.5,
+  "stand_min_pelvis_z_m": 0.7419380585599354,
+  "stand_max_tilt_deg": 3.166096190436414,
+  "walk_duration_s": 5.0,
+  "walk_forward_x_m": 0.5120233882446193,
+  "walk_min_pelvis_z_m": 0.7200014325625705,
+  "walk_max_tilt_deg": 7.211463298966052,
+  "onnx_mean_latency_ms": 0.08429352802340873,
+  "onnx_p95_latency_ms": 0.10831749750650486
+}

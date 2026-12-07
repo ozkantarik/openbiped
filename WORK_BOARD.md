@@ -12,19 +12,20 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 | **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[VERIFIED]` | Gate 3 passed (IK < 2e-7 m, 10s noisy stand + 25N pushes max_tilt=3.50 deg, 5s walk x=0.512 m) |
 | **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[VERIFIED]` | Gate 4 passed (Gymnasium env, deterministic NumPy PPO, ONNX export & 5s Sim2Sim < 2 ms) |
 | **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[VERIFIED]` | Gate 5 passed (CAN-FD MIT 8-byte roundtrip, 20ms watchdog, thermal/E-stop latch, HAL swap) |
-| **Phase 6** | Cognitive Skills, Behavior Tree & MCP Server | `[PENDING]` | — |
-| **Phase 7** | Engineering Handbook, Master CI Gate & Final Push | `[PENDING]` | — |
+| **Phase 6** | Cognitive Skills, Behavior Tree & MCP Server | `[VERIFIED]` | Gate 6 passed (JSON-RPC stdio MCP closed-loop MuJoCo & safety rejection) |
+| **Phase 7** | Engineering Handbook, Master CI Gate & Final Push | `[VERIFIED]` | Gate 7 passed (`make verify-all` 100% green) |
 
 ## Measured Verification Metrics
 *(Populated strictly from verified tool/test outputs at each Gate.)*
 
-- **Target DoF:** 23 active DoF (12 leg + 1 torso + 8 arm + 2 head)
+- **Target DoF:** 23 active DoF (12 leg + 1 torso + 8 arm + 2 head), 31.100 kg
 - **Physics Timestep / Control Rates:** 500 Hz physics (2 ms) / 50 Hz high-level
-- **IK Position Error:** TBD
-- **Standing Balance Duration:** TBD
-- **Push Recovery Impulse:** TBD
-- **ONNX Inference Latency:** TBD
-- **Total Passing Tests:** TBD
+- **IK Position Error:** Max `1.36e-7 m`, Mean `5.09e-8 m` (20 random reachable targets)
+- **Standing Balance Duration:** `10.0 s` under IMU/encoder noise (`min_z = 0.7419 m`)
+- **Push Recovery Impulse:** Survived `2.5 N·s` (`25 N x 0.1 s`) lateral & frontal torso pushes (`max_tilt = 3.17 deg`)
+- **Closed-Loop LIPM Walking (5.0 s):** `0.512 m` forward travel (`min_z = 0.7200 m`, `max_tilt = 7.21 deg`)
+- **ONNX Inference Latency:** Mean `0.084 ms`, P95 `0.108 ms` (250 steps @ 50 Hz)
+- **Total Passing Tests:** `16 passed` across 6 test modules (`ruff check .` 0 errors)
 
 ## Diagnostic & Root-Cause Log
 - **Phase 2/3 Standing Pitch Sag:** Uncompensated joint PD sagged backward under gravity; fixed via Jacobian-transpose leg support feedforward (`compute_gravity_feedforward`) and foot-offset centering (`0.020 m`).
