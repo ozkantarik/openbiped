@@ -9,7 +9,7 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 | **Phase 0** | Environment Bootstrap & Governance | `[VERIFIED]` | Gate 0 passed (`pytest` 2/2, `ruff` clean, commit `7fdddb0`) |
 | **Phase 1** | Parametric Mechanical Design, BOM & Description | `[VERIFIED]` | Gate 1 passed (31.100 kg, 23 DoF, 0 warnings, 8 floor-only contacts) |
 | **Phase 2** | Headless Simulation & Telemetry Engine | `[VERIFIED]` | Gate 2 passed (5s drop test upright, GRF ~305 N, PNG/NPZ/JSONL telemetry) |
-| **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[PENDING]` | — |
+| **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[VERIFIED]` | Gate 3 passed (IK < 2e-7 m, 10s noisy stand + 25N pushes max_tilt=3.50 deg, 5s walk x=0.512 m) |
 | **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[PENDING]` | — |
 | **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[PENDING]` | — |
 | **Phase 6** | Cognitive Skills, Behavior Tree & MCP Server | `[PENDING]` | — |
@@ -27,4 +27,6 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 - **Total Passing Tests:** TBD
 
 ## Diagnostic & Root-Cause Log
-*(Log any physics instabilities, sign bugs, or gain-tuning findings here.)*
+- **Phase 2/3 Standing Pitch Sag:** Uncompensated joint PD sagged backward under gravity; fixed via Jacobian-transpose leg support feedforward (`compute_gravity_feedforward`) and foot-offset centering (`0.020 m`).
+- **Phase 3 Estimator & Roll Sign Verification:** MuJoCo `<accelerometer>` outputs proper acceleration `a - g`, requiring `acc_roll = atan2(-ay, az)` and `alpha_att = 0.004` to reject contact impact spikes; verified `ankle_roll` and `hip_roll` signs directly in MuJoCo (`ankle_roll < 0` pushes pelvis right `-Y`).
+- **Phase 3 Walking Stability:** Fixed `hip_yaw` damping sign, added smooth double-support weight blending, and introduced `com_vel_x_ref`/`com_vel_y_ref` velocity tracking so balance feedback supports planned locomotion instead of fighting forward/lateral sway.
