@@ -156,18 +156,18 @@
   </joint>
   <link name="left_foot_link">
     <inertial>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <mass value="0.700000" />
       <inertia ixx="6.445833e-04" ixy="0" ixz="0" iyy="2.690625e-03" iyz="0" izz="3.098958e-03" />
     </inertial>
     <visual>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <geometry>
         <box size="0.210000 0.095000 0.045000" />
       </geometry>
     </visual>
     <collision>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <geometry>
         <box size="0.210000 0.095000 0.045000" />
       </geometry>
@@ -318,18 +318,18 @@
   </joint>
   <link name="right_foot_link">
     <inertial>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <mass value="0.700000" />
       <inertia ixx="6.445833e-04" ixy="0" ixz="0" iyy="2.690625e-03" iyz="0" izz="3.098958e-03" />
     </inertial>
     <visual>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <geometry>
         <box size="0.210000 0.095000 0.045000" />
       </geometry>
     </visual>
     <collision>
-      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <origin xyz="0.02 0 -0.027" rpy="0 0 0" />
       <geometry>
         <box size="0.210000 0.095000 0.045000" />
       </geometry>

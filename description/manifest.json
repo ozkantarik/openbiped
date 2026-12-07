@@ -2,11 +2,11 @@
   "robot": "openbiped",
   "version": "0.1.0",
   "dof": 23,
-  "standing_pelvis_z_m": 0.743851,
+  "standing_pelvis_z_m": 0.74384,
   "checksums": {
-    "config/robot_spec.yaml": "067c8e0f5f8df5b83720c4319d4a0d66e90f25ecb858c32733580d39a56f7273",
-    "description/mjcf/openbiped.xml": "043af364c2f3f8834d1774a246d5c7e689a1e207c78d12ce6ebadf23b90201d2",
+    "config/robot_spec.yaml": "7f1ad7df82a5e3afcab91d7af4e640f3b29caf800864996e12d1f5e240679e0e",
+    "description/mjcf/openbiped.xml": "b56e2dc1a5eeaedae4acc9b4993a4507828355229c9bcaf69ce3f1dd5c85a87c",
     "description/mjcf/scene.xml": "e5a9f2e72b9b7887bfd988621d27425697e7a41c1d86eea01e4b1be39dcce300",
-    "description/urdf/openbiped.urdf": "db51296a0e246a74b5532952efc6e79bcd58a7358b9e87ab903e2ee0dd64f898"
+    "description/urdf/openbiped.urdf": "461c298987fa98ad69a14a68dee1ff291c18754294b2c043c9eafa16a9928cd1"
   }
 }

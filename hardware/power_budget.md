@@ -11,7 +11,7 @@
 
 | Load Case | Required (N·m) | Peak Limit (N·m) | Cont. Limit (N·m) | Peak Margin | Cont. ΔT (°C) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Deep Squat Knee | 27.41 | 100.0 | 38.0 | 3.65x | +145.9 °C |
-| 1.0 m/s Walk Hip Pitch | 65.9 | 100.0 | 38.0 | 1.52x | +145.9 °C |
-| 1.0 m/s Walk Knee Pitch | 57.66 | 100.0 | 38.0 | 1.73x | +145.9 °C |
-| 1.0 m/s Walk Ankle Pitch | 45.76 | 60.0 | 22.0 | 1.31x | +136.5 °C |
+| Deep Squat Knee | 27.41 | 100.0 | 38.0 | 3.65x | +64.8 °C |
+| 1.0 m/s Walk Hip Pitch | 65.9 | 100.0 | 38.0 | 1.52x | +64.8 °C |
+| 1.0 m/s Walk Knee Pitch | 57.66 | 100.0 | 38.0 | 1.73x | +64.8 °C |
+| 1.0 m/s Walk Ankle Pitch | 45.76 | 60.0 | 22.0 | 1.31x | +64.0 °C |

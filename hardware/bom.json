@@ -393,28 +393,28 @@
       "peak_limit_nm": 100.0,
       "continuous_limit_nm": 38.0,
       "peak_margin_x": 3.65,
-      "steady_temp_rise_c": 145.9
+      "steady_temp_rise_c": 64.8
     },
     "walk_hip_pitch": {
       "required_nm": 65.9,
       "peak_limit_nm": 100.0,
       "continuous_limit_nm": 38.0,
       "peak_margin_x": 1.52,
-      "steady_temp_rise_c": 145.9
+      "steady_temp_rise_c": 64.8
     },
     "walk_knee_pitch": {
       "required_nm": 57.66,
       "peak_limit_nm": 100.0,
       "continuous_limit_nm": 38.0,
       "peak_margin_x": 1.73,
-      "steady_temp_rise_c": 145.9
+      "steady_temp_rise_c": 64.8
     },
     "walk_ankle_pitch": {
       "required_nm": 45.76,
       "peak_limit_nm": 60.0,
       "continuous_limit_nm": 22.0,
       "peak_margin_x": 1.31,
-      "steady_temp_rise_c": 136.5
+      "steady_temp_rise_c": 64.0
     },
     "battery_wh": 576.0,
     "estimated_walking_power_w": 355.0,

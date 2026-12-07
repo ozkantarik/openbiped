@@ -27,7 +27,7 @@ dimensions:
   foot_length_m: 0.210
   foot_width_m: 0.095
   foot_thickness_m: 0.045
-  foot_forward_offset_m: 0.025
+  foot_forward_offset_m: 0.020
   waist_offset_z_m: 0.055
   torso_size_xyz_m: [0.16, 0.26, 0.34]
   shoulder_offset_y_m: 0.175
@@ -70,8 +70,8 @@ actuator_families:
     armature: 0.025
     damping: 1.2
     rotor_inertia_kg_m2: 0.00028
-    winding_resistance_ohm: 0.11
-    thermal_resistance_c_w: 1.8
+    winding_resistance_ohm: 0.08
+    thermal_resistance_c_w: 1.1
     unit_mass_kg: 0.68
     unit_cost_usd: 285.0
   QDD_MEDIUM:
@@ -83,8 +83,8 @@ actuator_families:
     armature: 0.015
     damping: 0.8
     rotor_inertia_kg_m2: 0.00018
-    winding_resistance_ohm: 0.16
-    thermal_resistance_c_w: 2.4
+    winding_resistance_ohm: 0.12
+    thermal_resistance_c_w: 1.5
     unit_mass_kg: 0.44
     unit_cost_usd: 195.0
   QDD_SMALL:
@@ -116,20 +116,20 @@ actuator_families:
 
 joints:
   # Left Leg (6 DoF)
-  - {name: left_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 1}
-  - {name: left_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 180.0, kd: 9.0, can_id: 2}
-  - {name: left_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.22, kp: 200.0, kd: 10.0, can_id: 3}
-  - {name: left_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 220.0, kd: 11.0, can_id: 4}
-  - {name: left_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.22, kp: 120.0, kd: 6.0, can_id: 5}
-  - {name: left_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 60.0, kd: 3.5, can_id: 6}
+  - {name: left_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 1}
+  - {name: left_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 2}
+  - {name: left_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 3}
+  - {name: left_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 4}
+  - {name: left_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 5}
+  - {name: left_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 6}
 
   # Right Leg (6 DoF)
-  - {name: right_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 7}
-  - {name: right_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 180.0, kd: 9.0, can_id: 8}
-  - {name: right_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.22, kp: 200.0, kd: 10.0, can_id: 9}
-  - {name: right_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 220.0, kd: 11.0, can_id: 10}
-  - {name: right_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.22, kp: 120.0, kd: 6.0, can_id: 11}
-  - {name: right_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 60.0, kd: 3.5, can_id: 12}
+  - {name: right_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 7}
+  - {name: right_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 8}
+  - {name: right_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 9}
+  - {name: right_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 10}
+  - {name: right_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 11}
+  - {name: right_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 12}
 
   # Torso (1 DoF)
   - {name: waist_yaw, axis: [0, 0, 1], range_rad: [-0.90, 0.90], family: QDD_MEDIUM, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 13}

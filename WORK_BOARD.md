@@ -8,7 +8,7 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Environment Bootstrap & Governance | `[VERIFIED]` | Gate 0 passed (`pytest` 2/2, `ruff` clean, commit `7fdddb0`) |
 | **Phase 1** | Parametric Mechanical Design, BOM & Description | `[VERIFIED]` | Gate 1 passed (31.100 kg, 23 DoF, 0 warnings, 8 floor-only contacts) |
-| **Phase 2** | Headless Simulation & Telemetry Engine | `[PENDING]` | — |
+| **Phase 2** | Headless Simulation & Telemetry Engine | `[VERIFIED]` | Gate 2 passed (5s drop test upright, GRF ~305 N, PNG/NPZ/JSONL telemetry) |
 | **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[PENDING]` | — |
 | **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[PENDING]` | — |
 | **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[PENDING]` | — |
