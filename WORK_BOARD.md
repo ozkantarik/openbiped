@@ -1,0 +1,30 @@
+# OpenBiped Living Work Board
+
+Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED]`, `[BLOCKED]`), root-cause diagnostics, and measured verification metrics.
+
+## Phase Status Overview
+
+| Phase | Scope | Status | Gate Result |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Environment Bootstrap & Governance | `[IN_PROGRESS]` | Pending initial commit & pytest check |
+| **Phase 1** | Parametric Mechanical Design, BOM & Description | `[PENDING]` | — |
+| **Phase 2** | Headless Simulation & Telemetry Engine | `[PENDING]` | — |
+| **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[PENDING]` | — |
+| **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[PENDING]` | — |
+| **Phase 5** | HAL, CAN-FD, Safety Supervisor & ROS 2 Bridge | `[PENDING]` | — |
+| **Phase 6** | Cognitive Skills, Behavior Tree & MCP Server | `[PENDING]` | — |
+| **Phase 7** | Engineering Handbook, Master CI Gate & Final Push | `[PENDING]` | — |
+
+## Measured Verification Metrics
+*(Populated strictly from verified tool/test outputs at each Gate.)*
+
+- **Target DoF:** 23 active DoF (12 leg + 1 torso + 8 arm + 2 head)
+- **Physics Timestep / Control Rates:** 500 Hz physics (2 ms) / 50 Hz high-level
+- **IK Position Error:** TBD
+- **Standing Balance Duration:** TBD
+- **Push Recovery Impulse:** TBD
+- **ONNX Inference Latency:** TBD
+- **Total Passing Tests:** TBD
+
+## Diagnostic & Root-Cause Log
+*(Log any physics instabilities, sign bugs, or gain-tuning findings here.)*

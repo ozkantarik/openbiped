@@ -1,0 +1,21 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Simulation rollout dumps (keep curated verification PNGs under artifacts/)
+artifacts/*.npz
+artifacts/*.jsonl
+*.log
+*.tmp
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
