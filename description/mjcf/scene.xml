@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="openbiped_scene">
+  <include file="openbiped.xml" />
+  <visual />
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.88 0.90 0.93" rgb2="0.78 0.81 0.86" width="512" height="512" />
+    <material name="grid_mat" texture="grid" texrepeat="12 12" reflectance="0.1" />
+  </asset>
+  <worldbody>
+    <light pos="0 0 4" dir="0 0 -1" directional="true" />
+    <geom name="floor" type="plane" size="25 25 0.05" material="grid_mat" contype="1" conaffinity="3" friction="1 0.005 0.0001" solref="0.008 1" solimp="0.9 0.95 0.001 0.5 2" />
+  </worldbody>
+</mujoco>

@@ -6,8 +6,8 @@ Tracks execution phases, task statuses (`[PENDING]`, `[IN_PROGRESS]`, `[VERIFIED
 
 | Phase | Scope | Status | Gate Result |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | Environment Bootstrap & Governance | `[IN_PROGRESS]` | Pending initial commit & pytest check |
-| **Phase 1** | Parametric Mechanical Design, BOM & Description | `[PENDING]` | — |
+| **Phase 0** | Environment Bootstrap & Governance | `[VERIFIED]` | Gate 0 passed (`pytest` 2/2, `ruff` clean, commit `7fdddb0`) |
+| **Phase 1** | Parametric Mechanical Design, BOM & Description | `[VERIFIED]` | Gate 1 passed (31.100 kg, 23 DoF, 0 warnings, 8 floor-only contacts) |
 | **Phase 2** | Headless Simulation & Telemetry Engine | `[PENDING]` | — |
 | **Phase 3** | Kinematics, State Estimation & Whole-Body Control | `[PENDING]` | — |
 | **Phase 4** | RL Environment, PPO & ONNX Sim2Sim Pipeline | `[PENDING]` | — |

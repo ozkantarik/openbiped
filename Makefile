@@ -1,4 +1,4 @@
-PYTHON ?= .venv/bin/python
+PYTHON ?= PYTHONPATH=. .venv/bin/python
 PYTEST ?= .venv/bin/pytest
 RUFF ?= .venv/bin/ruff
 

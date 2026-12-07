@@ -1,0 +1,643 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="openbiped">
+  <link name="pelvis">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="4.600000" />
+      <inertia ixx="2.154333e-02" ixy="0" ixz="0" iyy="1.215167e-02" iyz="0" izz="2.441833e-02" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.140000 0.210000 0.110000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.140000 0.210000 0.110000" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="left_hip_yaw_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="5.120000e-04" ixy="0" ixz="0" iyy="5.120000e-04" iyz="0" izz="5.120000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.036" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.036" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_hip_yaw" type="revolute">
+    <parent link="pelvis" />
+    <child link="left_hip_yaw_link" />
+    <origin xyz="0 0.105 -0.045" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.600000" upper="0.600000" effort="60.000000" velocity="20.000000" />
+    <dynamics damping="0.800000" friction="0.0" />
+  </joint>
+  <link name="left_hip_roll_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="5.120000e-04" ixy="0" ixz="0" iyy="5.120000e-04" iyz="0" izz="5.120000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.038" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.038" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_hip_roll" type="revolute">
+    <parent link="left_hip_yaw_link" />
+    <child link="left_hip_roll_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.450000" upper="0.450000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="left_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <mass value="2.700000" />
+      <inertia ixx="2.756520e-02" ixy="0" ixz="0" iyy="2.756520e-02" iyz="0" izz="3.110400e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.048000" length="0.340000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.048000" length="0.340000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_hip_pitch" type="revolute">
+    <parent link="left_hip_roll_link" />
+    <child link="left_thigh_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.800000" upper="0.800000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="left_shin_link">
+    <inertial>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <mass value="1.500000" />
+      <inertia ixx="1.415400e-02" ixy="0" ixz="0" iyy="1.415400e-02" iyz="0" izz="1.083000e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.038000" length="0.330000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.038000" length="0.330000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_knee_pitch" type="revolute">
+    <parent link="left_thigh_link" />
+    <child link="left_shin_link" />
+    <origin xyz="0 0 -0.34" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0.000000" upper="2.250000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="left_ankle_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.200000" />
+      <inertia ixx="5.000000e-05" ixy="0" ixz="0" iyy="5.000000e-05" iyz="0" izz="5.000000e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ankle_pitch" type="revolute">
+    <parent link="left_shin_link" />
+    <child link="left_ankle_pitch_link" />
+    <origin xyz="0 0 -0.33" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.850000" upper="0.850000" effort="60.000000" velocity="20.000000" />
+    <dynamics damping="0.800000" friction="0.0" />
+  </joint>
+  <link name="left_foot_link">
+    <inertial>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <mass value="0.700000" />
+      <inertia ixx="6.445833e-04" ixy="0" ixz="0" iyy="2.690625e-03" iyz="0" izz="3.098958e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.210000 0.095000 0.045000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.210000 0.095000 0.045000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_ankle_roll" type="revolute">
+    <parent link="left_ankle_pitch_link" />
+    <child link="left_foot_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.400000" upper="0.400000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="right_hip_yaw_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="5.120000e-04" ixy="0" ixz="0" iyy="5.120000e-04" iyz="0" izz="5.120000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.036" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.036" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_hip_yaw" type="revolute">
+    <parent link="pelvis" />
+    <child link="right_hip_yaw_link" />
+    <origin xyz="0 -0.105 -0.045" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.600000" upper="0.600000" effort="60.000000" velocity="20.000000" />
+    <dynamics damping="0.800000" friction="0.0" />
+  </joint>
+  <link name="right_hip_roll_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="5.120000e-04" ixy="0" ixz="0" iyy="5.120000e-04" iyz="0" izz="5.120000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.038" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.038" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_hip_roll" type="revolute">
+    <parent link="right_hip_yaw_link" />
+    <child link="right_hip_roll_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.450000" upper="0.450000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="right_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <mass value="2.700000" />
+      <inertia ixx="2.756520e-02" ixy="0" ixz="0" iyy="2.756520e-02" iyz="0" izz="3.110400e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.048000" length="0.340000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.153" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.048000" length="0.340000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_hip_pitch" type="revolute">
+    <parent link="right_hip_roll_link" />
+    <child link="right_thigh_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.800000" upper="0.800000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="right_shin_link">
+    <inertial>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <mass value="1.500000" />
+      <inertia ixx="1.415400e-02" ixy="0" ixz="0" iyy="1.415400e-02" iyz="0" izz="1.083000e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.038000" length="0.330000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.1485" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.038000" length="0.330000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_knee_pitch" type="revolute">
+    <parent link="right_thigh_link" />
+    <child link="right_shin_link" />
+    <origin xyz="0 0 -0.34" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0.000000" upper="2.250000" effort="100.000000" velocity="16.000000" />
+    <dynamics damping="1.200000" friction="0.0" />
+  </joint>
+  <link name="right_ankle_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.200000" />
+      <inertia ixx="5.000000e-05" ixy="0" ixz="0" iyy="5.000000e-05" iyz="0" izz="5.000000e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ankle_pitch" type="revolute">
+    <parent link="right_shin_link" />
+    <child link="right_ankle_pitch_link" />
+    <origin xyz="0 0 -0.33" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.850000" upper="0.850000" effort="60.000000" velocity="20.000000" />
+    <dynamics damping="0.800000" friction="0.0" />
+  </joint>
+  <link name="right_foot_link">
+    <inertial>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <mass value="0.700000" />
+      <inertia ixx="6.445833e-04" ixy="0" ixz="0" iyy="2.690625e-03" iyz="0" izz="3.098958e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.210000 0.095000 0.045000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.025 0 -0.027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.210000 0.095000 0.045000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_ankle_roll" type="revolute">
+    <parent link="right_ankle_pitch_link" />
+    <child link="right_foot_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.400000" upper="0.400000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="torso_link">
+    <inertial>
+      <origin xyz="0 0 0.17" rpy="0 0 0" />
+      <mass value="8.000000" />
+      <inertia ixx="1.221333e-01" ixy="0" ixz="0" iyy="9.413333e-02" iyz="0" izz="6.213333e-02" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.17" rpy="0 0 0" />
+      <geometry>
+        <box size="0.160000 0.260000 0.340000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.17" rpy="0 0 0" />
+      <geometry>
+        <box size="0.160000 0.260000 0.340000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="waist_yaw" type="revolute">
+    <parent link="pelvis" />
+    <child link="torso_link" />
+    <origin xyz="0 0 0.055" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.900000" upper="0.900000" effort="60.000000" velocity="20.000000" />
+    <dynamics damping="0.800000" friction="0.0" />
+  </joint>
+  <link name="left_shoulder_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.300000" />
+      <inertia ixx="1.080000e-04" ixy="0" ixz="0" iyy="1.080000e-04" iyz="0" izz="1.080000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_shoulder_pitch" type="revolute">
+    <parent link="torso_link" />
+    <child link="left_shoulder_pitch_link" />
+    <origin xyz="0 0.175 0.3" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.400000" upper="1.400000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="left_shoulder_roll_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.300000" />
+      <inertia ixx="1.080000e-04" ixy="0" ixz="0" iyy="1.080000e-04" iyz="0" izz="1.080000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_shoulder_roll" type="revolute">
+    <parent link="left_shoulder_pitch_link" />
+    <child link="left_shoulder_roll_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.300000" upper="2.200000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="left_upper_arm_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="3.731467e-03" ixy="0" ixz="0" iyy="3.731467e-03" iyz="0" izz="4.096000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.032000" length="0.230000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.032000" length="0.230000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_shoulder_yaw" type="revolute">
+    <parent link="left_shoulder_roll_link" />
+    <child link="left_upper_arm_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.400000" upper="1.400000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+  <link name="left_forearm_link">
+    <inertial>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <mass value="0.600000" />
+      <inertia ixx="2.521400e-03" ixy="0" ixz="0" iyy="2.521400e-03" iyz="0" izz="2.028000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.026000" length="0.220000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.026000" length="0.220000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_elbow_pitch" type="revolute">
+    <parent link="left_upper_arm_link" />
+    <child link="left_forearm_link" />
+    <origin xyz="0 0 -0.23" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.100000" upper="0.100000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+  <link name="right_shoulder_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.300000" />
+      <inertia ixx="1.080000e-04" ixy="0" ixz="0" iyy="1.080000e-04" iyz="0" izz="1.080000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_shoulder_pitch" type="revolute">
+    <parent link="torso_link" />
+    <child link="right_shoulder_pitch_link" />
+    <origin xyz="0 -0.175 0.3" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.400000" upper="1.400000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="right_shoulder_roll_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.300000" />
+      <inertia ixx="1.080000e-04" ixy="0" ixz="0" iyy="1.080000e-04" iyz="0" izz="1.080000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.028" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_shoulder_roll" type="revolute">
+    <parent link="right_shoulder_pitch_link" />
+    <child link="right_shoulder_roll_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-2.200000" upper="0.300000" effort="28.000000" velocity="24.000000" />
+    <dynamics damping="0.400000" friction="0.0" />
+  </joint>
+  <link name="right_upper_arm_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <mass value="0.800000" />
+      <inertia ixx="3.731467e-03" ixy="0" ixz="0" iyy="3.731467e-03" iyz="0" izz="4.096000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.032000" length="0.230000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.115" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.032000" length="0.230000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_shoulder_yaw" type="revolute">
+    <parent link="right_shoulder_roll_link" />
+    <child link="right_upper_arm_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.400000" upper="1.400000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+  <link name="right_forearm_link">
+    <inertial>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <mass value="0.600000" />
+      <inertia ixx="2.521400e-03" ixy="0" ixz="0" iyy="2.521400e-03" iyz="0" izz="2.028000e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.026000" length="0.220000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.11" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.026000" length="0.220000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_elbow_pitch" type="revolute">
+    <parent link="right_upper_arm_link" />
+    <child link="right_forearm_link" />
+    <origin xyz="0 0 -0.23" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.100000" upper="0.100000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+  <link name="neck_yaw_link">
+    <inertial>
+      <origin xyz="0 0 0.02" rpy="0 0 0" />
+      <mass value="0.100000" />
+      <inertia ixx="1.600000e-05" ixy="0" ixz="0" iyy="1.600000e-05" iyz="0" izz="1.600000e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.022" length="0.04" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.022" length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="neck_yaw" type="revolute">
+    <parent link="torso_link" />
+    <child link="neck_yaw_link" />
+    <origin xyz="0 0 0.35" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.200000" upper="1.200000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+  <link name="head_link">
+    <inertial>
+      <origin xyz="0 0 0.075" rpy="0 0 0" />
+      <mass value="1.000000" />
+      <inertia ixx="2.250000e-03" ixy="0" ixz="0" iyy="2.250000e-03" iyz="0" izz="2.250000e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.075" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.075000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.075" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.075000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="neck_pitch" type="revolute">
+    <parent link="neck_yaw_link" />
+    <child link="head_link" />
+    <origin xyz="0 0 0.04" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.550000" upper="0.550000" effort="12.000000" velocity="28.000000" />
+    <dynamics damping="0.200000" friction="0.0" />
+  </joint>
+</robot>

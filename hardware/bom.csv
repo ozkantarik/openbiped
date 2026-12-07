@@ -1,0 +1,33 @@
+category,part_name,can_id,quantity,gear_ratio,peak_torque_nm,cont_torque_nm,unit_mass_kg,unit_cost_usd,subtotal_cost_usd
+Actuator,left_hip_yaw (OB-QDD-6012),1,1,7.5,60.0,22.0,0.44,195.0,195.0
+Actuator,left_hip_roll (OB-QDD-8015),2,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,left_hip_pitch (OB-QDD-8015),3,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,left_knee_pitch (OB-QDD-8015),4,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,left_ankle_pitch (OB-QDD-6012),5,1,7.5,60.0,22.0,0.44,195.0,195.0
+Actuator,left_ankle_roll (OB-QDD-4508),6,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,right_hip_yaw (OB-QDD-6012),7,1,7.5,60.0,22.0,0.44,195.0,195.0
+Actuator,right_hip_roll (OB-QDD-8015),8,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,right_hip_pitch (OB-QDD-8015),9,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,right_knee_pitch (OB-QDD-8015),10,1,9.0,100.0,38.0,0.68,285.0,285.0
+Actuator,right_ankle_pitch (OB-QDD-6012),11,1,7.5,60.0,22.0,0.44,195.0,195.0
+Actuator,right_ankle_roll (OB-QDD-4508),12,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,waist_yaw (OB-QDD-6012),13,1,7.5,60.0,22.0,0.44,195.0,195.0
+Actuator,left_shoulder_pitch (OB-QDD-4508),14,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,left_shoulder_roll (OB-QDD-4508),15,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,left_shoulder_yaw (OB-QDD-3006),16,1,5.0,12.0,4.5,0.14,85.0,85.0
+Actuator,left_elbow_pitch (OB-QDD-3006),17,1,5.0,12.0,4.5,0.14,85.0,85.0
+Actuator,right_shoulder_pitch (OB-QDD-4508),18,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,right_shoulder_roll (OB-QDD-4508),19,1,6.0,28.0,10.0,0.24,135.0,135.0
+Actuator,right_shoulder_yaw (OB-QDD-3006),20,1,5.0,12.0,4.5,0.14,85.0,85.0
+Actuator,right_elbow_pitch (OB-QDD-3006),21,1,5.0,12.0,4.5,0.14,85.0,85.0
+Actuator,neck_yaw (OB-QDD-3006),22,1,5.0,12.0,4.5,0.14,85.0,85.0
+Actuator,neck_pitch (OB-QDD-3006),23,1,5.0,12.0,4.5,0.14,85.0,85.0
+Electronics,CAN-FD Dual-Channel Motor Driver (48V 100A),,23,,,,0.045,42.0,966.0
+Electronics,Onboard Compute (ARM64 8-core NPU / Jetson-class),,1,,,,0.25,299.0,299.0
+Electronics,CAN-FD USB/PCIe Dual-Bus Adapter,,2,,,,0.06,75.0,150.0
+Sensors,Industrial 6-Axis IMU (SPI/UART 1kHz),,1,,,,0.025,65.0,65.0
+Sensors,Foot Force/Contact Sensor Array (4-point FSR/Loadcell),,2,,,,0.08,55.0,110.0
+Power,48V 12Ah 13S Li-Ion Smart Battery Pack + BMS (576 Wh),,1,,,,2.65,340.0,340.0
+Power,48V Main Contactor + Hardware E-Stop Relay + DC-DC (24V/12V/5V),,1,,,,0.28,95.0,95.0
+Structure,CNC 7075-T6 Aluminum + Carbon-Fiber Frame Kit,,1,,,,14.2,980.0,980.0
+Wiring,High-Flex Silicone Power + Twisted CAN-FD Harness,,1,,,,0.65,120.0,120.0
