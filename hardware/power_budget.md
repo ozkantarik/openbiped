@@ -5,7 +5,7 @@
 - **Battery Pack:** 576.0 Wh (48V 12Ah 13S Li-Ion)
 - **Estimated Standing Power:** 115.0 W (5.01 h runtime)
 - **Estimated 1.0 m/s Walking Power:** 355.0 W (1.62 h runtime)
-- **Estimated Prototype BOM Cost:** $7,130.00
+- **Estimated Prototype BOM Cost:** $8,405.00
 
 ## Torque & Thermal Margins
 

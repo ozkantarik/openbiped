@@ -1,12 +1,13 @@
 {
-  "robot": "openbiped",
-  "version": "0.1.0",
-  "dof": 23,
+  "robot": "openbiped_s2",
+  "version": "0.2.0",
+  "dof": 32,
   "standing_pelvis_z_m": 0.74384,
   "checksums": {
-    "config/robot_spec.yaml": "7f1ad7df82a5e3afcab91d7af4e640f3b29caf800864996e12d1f5e240679e0e",
-    "description/mjcf/openbiped.xml": "b56e2dc1a5eeaedae4acc9b4993a4507828355229c9bcaf69ce3f1dd5c85a87c",
+    "config/robot_spec.yaml": "cae1f3d1c7ed8bdf0cbebe4899fac9cfa0beebde12218a9cada723a6fc99f105",
+    "description/mjcf/openbiped.xml": "14ea93667440937174c1a66bb385bf41da7db284e1558719249483c124d7937e",
     "description/mjcf/scene.xml": "e5a9f2e72b9b7887bfd988621d27425697e7a41c1d86eea01e4b1be39dcce300",
-    "description/urdf/openbiped.urdf": "461c298987fa98ad69a14a68dee1ff291c18754294b2c043c9eafa16a9928cd1"
+    "description/mjcf/household_scene.xml": "8621f579be29192f1bbb8a861ac0444f3ab965870bd3935f8e23bfb93a05f794",
+    "description/urdf/openbiped.urdf": "8ae6bf5ff3c738ccb4f5d8efcb48a9385018ab8dcc72124ac9f037c75033d34f"
   }
 }

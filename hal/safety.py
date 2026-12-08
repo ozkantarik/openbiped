@@ -137,8 +137,9 @@ class SafetySupervisor:
                 np.zeros(self.nu, dtype=np.float64),
             )
 
-        q_lo = self.q_min + self.cfg.soft_limit_margin_rad
-        q_hi = self.q_max - self.cfg.soft_limit_margin_rad
+        soft_margin = np.minimum(self.cfg.soft_limit_margin_rad, 0.05 * (self.q_max - self.q_min))
+        q_lo = self.q_min + soft_margin
+        q_hi = self.q_max - soft_margin
         q_safe = np.clip(q_des, q_lo, q_hi)
         dq_safe = np.clip(dq_des, -self.vel_max, self.vel_max)
         kp_safe = np.clip(kp, 0.0, 500.0)

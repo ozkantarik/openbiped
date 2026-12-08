@@ -1,4 +1,4 @@
-"""Parametric MJCF and URDF generator driven by config/robot_spec.yaml."""
+"""Parametric MJCF and URDF generator driven by config/robot_spec.yaml (Series 1 & Series 2)."""
 
 from __future__ import annotations
 
@@ -146,7 +146,7 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             parent,
             "joint",
             name=jname,
-            type="hinge",
+            type=jd.get("type", "hinge"),
             axis=_fmt(jd["axis"]),
             range=_fmt(jd["range_rad"]),
             armature=f"{jd['armature']:.6f}",
@@ -162,9 +162,11 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             diaginertia=f"{diag[0]:.6e} {diag[1]:.6e} {diag[2]:.6e}",
         )
 
-    # Legs
     contact_excludes: list[tuple[str, str]] = []
     foot_sensor_sites: list[str] = []
+    gripper_sensor_sites: list[str] = []
+
+    # Legs (12 DoF)
     for side, sign in (("left", 1.0), ("right", -1.0)):
         hip_y = sign * dims["hip_offset_y_m"]
         hip_z = dims["hip_offset_z_m"]
@@ -178,8 +180,7 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         add_inertial(b_hr, (0, 0, 0), masses["hip_roll_link"], sphere_inertia(masses["hip_roll_link"], 0.04))
         ET.SubElement(b_hr, "geom", name=f"{side}_hip_roll_geom", type="sphere", size="0.038", rgba="0.45 0.50 0.58 1", contype="0", conaffinity="0")
 
-        th_l = dims["thigh_length_m"]
-        th_r = dims["thigh_radius_m"]
+        th_l, th_r = dims["thigh_length_m"], dims["thigh_radius_m"]
         b_th = ET.SubElement(b_hr, "body", name=f"{side}_thigh_link", pos="0 0 0")
         add_joint(b_th, f"{side}_hip_pitch")
         add_inertial(b_th, (0, 0, -th_l * 0.45), masses["thigh"], cylinder_inertia_z(masses["thigh"], th_r, th_l))
@@ -195,8 +196,7 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             conaffinity="1",
         )
 
-        sh_l = dims["shin_length_m"]
-        sh_r = dims["shin_radius_m"]
+        sh_l, sh_r = dims["shin_length_m"], dims["shin_radius_m"]
         b_sh = ET.SubElement(b_th, "body", name=f"{side}_shin_link", pos=f"0 0 {-th_l:.6f}")
         add_joint(b_sh, f"{side}_knee_pitch")
         add_inertial(b_sh, (0, 0, -sh_l * 0.45), masses["shin"], cylinder_inertia_z(masses["shin"], sh_r, sh_l))
@@ -217,15 +217,10 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         add_inertial(b_ap, (0, 0, 0), masses["ankle_pitch_link"], sphere_inertia(masses["ankle_pitch_link"], 0.025))
         ET.SubElement(b_ap, "geom", name=f"{side}_ankle_geom", type="sphere", size="0.024", rgba="0.45 0.50 0.58 1", contype="0", conaffinity="0")
 
-        fl = dims["foot_length_m"]
-        fw = dims["foot_width_m"]
-        ft = dims["foot_thickness_m"]
-        ff = dims["foot_forward_offset_m"]
-        ah = dims["ankle_height_m"]
+        fl, fw, ft, ff, ah = dims["foot_length_m"], dims["foot_width_m"], dims["foot_thickness_m"], dims["foot_forward_offset_m"], dims["ankle_height_m"]
         b_ft = ET.SubElement(b_ap, "body", name=f"{side}_foot_link", pos="0 0 0")
         add_joint(b_ft, f"{side}_ankle_roll")
         add_inertial(b_ft, (ff, 0, -ah * 0.6), masses["foot"], box_inertia(masses["foot"], fl, fw, ft))
-        # Visual box sits just above the 4 contact spheres so sole pads govern contact cleanly
         ET.SubElement(
             b_ft,
             "geom",
@@ -239,7 +234,6 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         )
         ET.SubElement(b_ft, "site", name=f"{side}_foot_site", pos=f"{ff:.6f} 0 {-ah:.6f}", size="0.012")
 
-        # 4-corner sole contact spheres touching z = -ah at bottom
         pad_r = 0.012
         pad_z = -ah + pad_r
         cx_front = ff + fl * 0.42
@@ -270,10 +264,15 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         contact_excludes.append((f"{side}_thigh_link", f"{side}_shin_link"))
         contact_excludes.append((f"{side}_shin_link", f"{side}_foot_link"))
 
-    # Torso & Waist
+    # Torso (Waist Yaw + Waist Pitch)
+    b_wy = ET.SubElement(pelvis, "body", name="waist_yaw_link", pos=f"0 0 {dims['waist_offset_z_m']:.6f}")
+    add_joint(b_wy, "waist_yaw")
+    add_inertial(b_wy, (0, 0, 0.02), masses["waist_yaw_link"], sphere_inertia(masses["waist_yaw_link"], 0.04))
+    ET.SubElement(b_wy, "geom", name="waist_yaw_geom", type="cylinder", pos="0 0 0.02", size="0.045 0.02", rgba="0.40 0.45 0.52 1", contype="0", conaffinity="0")
+
     tx, ty, tz = dims["torso_size_xyz_m"]
-    b_torso = ET.SubElement(pelvis, "body", name="torso_link", pos=f"0 0 {dims['waist_offset_z_m']:.6f}")
-    add_joint(b_torso, "waist_yaw")
+    b_torso = ET.SubElement(b_wy, "body", name="torso_link", pos=f"0 0 {dims['waist_pitch_offset_z_m']:.6f}")
+    add_joint(b_torso, "waist_pitch")
     add_inertial(b_torso, (0, 0, tz * 0.5), masses["torso"], box_inertia(masses["torso"], tx, ty, tz))
     ET.SubElement(
         b_torso,
@@ -288,11 +287,11 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     )
     contact_excludes.append(("pelvis", "torso_link"))
 
-    # Arms
-    ua_l = dims["upper_arm_length_m"]
-    ua_r = dims["upper_arm_radius_m"]
-    fa_l = dims["forearm_length_m"]
-    fa_r = dims["forearm_radius_m"]
+    # Arms (6 DoF) + Parallel Grippers (2 DoF) per side
+    ua_l, ua_r = dims["upper_arm_length_m"], dims["upper_arm_radius_m"]
+    fa_l, fa_r = dims["forearm_length_m"], dims["forearm_radius_m"]
+    palm_l, fin_l = dims["palm_length_m"], dims["finger_length_m"]
+
     for side, sign in (("left", 1.0), ("right", -1.0)):
         sh_y = sign * dims["shoulder_offset_y_m"]
         sh_z = dims["shoulder_offset_z_m"]
@@ -335,11 +334,57 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             contype="4",
             conaffinity="1",
         )
-        ET.SubElement(b_fa, "site", name=f"{side}_hand_site", pos=f"0 0 {-fa_l:.6f}", size="0.015")
+
+        b_wry = ET.SubElement(b_fa, "body", name=f"{side}_wrist_yaw_link", pos=f"0 0 {-fa_l:.6f}")
+        add_joint(b_wry, f"{side}_wrist_yaw")
+        add_inertial(b_wry, (0, 0, 0), masses["wrist_yaw_link"], sphere_inertia(masses["wrist_yaw_link"], 0.02))
+        ET.SubElement(b_wry, "geom", name=f"{side}_wry_geom", type="sphere", size="0.020", rgba="0.45 0.50 0.58 1", contype="0", conaffinity="0")
+
+        b_palm = ET.SubElement(b_wry, "body", name=f"{side}_hand_palm_link", pos="0 0 0")
+        add_joint(b_palm, f"{side}_wrist_pitch")
+        add_inertial(b_palm, (0, 0, -0.02), masses["hand_palm"], box_inertia(masses["hand_palm"], 0.045, 0.09, 0.035))
+        ET.SubElement(
+            b_palm,
+            "geom",
+            name=f"{side}_palm_geom",
+            type="box",
+            pos="0 0 -0.018",
+            size="0.022 0.046 0.016",
+            rgba="0.20 0.24 0.30 1",
+            contype="8",
+            conaffinity="8",
+        )
+        ET.SubElement(b_palm, "site", name=f"{side}_hand_site", pos=f"0 0 {-palm_l:.6f}", size="0.012")
+
+        # Parallel gripper fingers (contype=8, conaffinity=8 interacts with household objects!)
+        for ftag, fsign in (("left", 1.0), ("right", -1.0)):
+            b_fin = ET.SubElement(b_palm, "body", name=f"{side}_finger_{ftag}_link", pos=f"0 0 {-0.035 - fin_l * 0.5:.6f}")
+            add_joint(b_fin, f"{side}_finger_{ftag}")
+            add_inertial(b_fin, (0, 0, 0), masses["finger"], box_inertia(masses["finger"], 0.032, 0.012, fin_l))
+            ET.SubElement(
+                b_fin,
+                "geom",
+                name=f"{side}_finger_{ftag}_geom",
+                type="box",
+                pos=f"0 {fsign * 0.006:.6f} 0",
+                size=f"0.016 0.006 {fin_l * 0.5:.6f}",
+                rgba="0.90 0.42 0.14 1",
+                friction="1.6 0.02 0.001",
+                solref="0.005 1.0",
+                contype="8",
+                conaffinity="8",
+            )
+            fsite = f"{side}_finger_{ftag}_site"
+            ET.SubElement(b_fin, "site", name=fsite, pos=f"0 {fsign * 0.006:.6f} 0", size="0.022")
+            gripper_sensor_sites.append(fsite)
+            contact_excludes.append((f"{side}_hand_palm_link", f"{side}_finger_{ftag}_link"))
+
         contact_excludes.append(("torso_link", f"{side}_upper_arm_link"))
         contact_excludes.append((f"{side}_upper_arm_link", f"{side}_forearm_link"))
+        contact_excludes.append((f"{side}_forearm_link", f"{side}_hand_palm_link"))
+        contact_excludes.append((f"{side}_finger_left_link", f"{side}_finger_right_link"))
 
-    # Head
+    # Head + Camera Site
     hr = dims["head_radius_m"]
     b_ny = ET.SubElement(b_torso, "body", name="neck_yaw_link", pos=f"0 0 {dims['neck_offset_z_m']:.6f}")
     add_joint(b_ny, "neck_yaw")
@@ -351,14 +396,13 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     add_joint(b_head, "neck_pitch")
     add_inertial(b_head, (0, 0, hr), head_mass, sphere_inertia(head_mass, hr))
     ET.SubElement(b_head, "geom", name="head_geom", type="sphere", pos=f"0 0 {hr:.6f}", size=f"{hr:.6f}", rgba="0.88 0.90 0.94 1", contype="4", conaffinity="1")
+    ET.SubElement(b_head, "site", name="head_camera_site", pos=f"{hr:.6f} 0 {hr:.6f}", size="0.012")
     contact_excludes.append(("torso_link", "head_link"))
 
-    # Contact excludes for adjacent bodies
     contact = ET.SubElement(mj, "contact")
     for b1, b2 in contact_excludes:
         ET.SubElement(contact, "exclude", body1=b1, body2=b2)
 
-    # Actuators (pure torque motors in N*m)
     actuator = ET.SubElement(mj, "actuator")
     for j in spec["joints"]:
         jd = jmap[j["name"]]
@@ -373,7 +417,6 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             ctrlrange=f"{-p:.6f} {p:.6f}",
         )
 
-    # Sensors
     sensor = ET.SubElement(mj, "sensor")
     ET.SubElement(sensor, "gyro", name="imu_gyro", site="imu_site")
     ET.SubElement(sensor, "accelerometer", name="imu_acc", site="imu_site")
@@ -384,10 +427,9 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         ET.SubElement(sensor, "jointpos", name=f"{j['name']}_pos", joint=j["name"])
         ET.SubElement(sensor, "jointvel", name=f"{j['name']}_vel", joint=j["name"])
         ET.SubElement(sensor, "actuatorfrc", name=f"{j['name']}_frc", actuator=f"{j['name']}_act")
-    for sname in foot_sensor_sites:
+    for sname in foot_sensor_sites + gripper_sensor_sites:
         ET.SubElement(sensor, "touch", name=f"{sname}_touch", site=sname)
 
-    # Keyframe standing pose
     keyframe = ET.SubElement(mj, "keyframe")
     default_qs = [j["default_q"] for j in spec["joints"]]
     qpos_stand = [0.0, 0.0, stand_z, 1.0, 0.0, 0.0, 0.0] + default_qs
@@ -397,7 +439,6 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     robot_xml = out_dir / "openbiped.xml"
     ET.ElementTree(mj).write(robot_xml, encoding="utf-8", xml_declaration=True)
 
-    # Scene wrapper XML
     scene = ET.Element("mujoco", model="openbiped_scene")
     ET.SubElement(scene, "include", file="openbiped.xml")
     ET.SubElement(scene, "visual")
@@ -452,7 +493,8 @@ def generate_urdf(spec: dict[str, Any], out_path: Path) -> Path:
 
     def add_joint(jname: str, parent: str, child: str, xyz: tuple[float, float, float]) -> None:
         jd = jmap[jname]
-        jt = ET.SubElement(robot, "joint", name=jname, type="revolute")
+        jtype = "prismatic" if jd.get("type") == "slide" else "revolute"
+        jt = ET.SubElement(robot, "joint", name=jname, type=jtype)
         ET.SubElement(jt, "parent", link=parent)
         ET.SubElement(jt, "child", link=child)
         ET.SubElement(jt, "origin", xyz=_fmt(xyz), rpy="0 0 0")
@@ -494,11 +536,15 @@ def generate_urdf(spec: dict[str, Any], out_path: Path) -> Path:
         add_link(f"{side}_foot_link", (ff, 0, -ah * 0.6), masses["foot"], box_inertia(masses["foot"], fl, fw, ft), "box", {"size": f"{fl:.6f} {fw:.6f} {ft:.6f}"})
         add_joint(f"{side}_ankle_roll", f"{side}_ankle_pitch_link", f"{side}_foot_link", (0, 0, 0))
 
+    add_link("waist_yaw_link", (0, 0, 0.02), masses["waist_yaw_link"], sphere_inertia(masses["waist_yaw_link"], 0.04), "sphere", {"radius": "0.04"})
+    add_joint("waist_yaw", "pelvis", "waist_yaw_link", (0, 0, dims["waist_offset_z_m"]))
+
     tx, ty, tz = dims["torso_size_xyz_m"]
     add_link("torso_link", (0, 0, tz * 0.5), masses["torso"], box_inertia(masses["torso"], tx, ty, tz), "box", {"size": f"{tx:.6f} {ty:.6f} {tz:.6f}"})
-    add_joint("waist_yaw", "pelvis", "torso_link", (0, 0, dims["waist_offset_z_m"]))
+    add_joint("waist_pitch", "waist_yaw_link", "torso_link", (0, 0, dims["waist_pitch_offset_z_m"]))
 
     ua_l, ua_r, fa_l, fa_r = dims["upper_arm_length_m"], dims["upper_arm_radius_m"], dims["forearm_length_m"], dims["forearm_radius_m"]
+    fin_l = dims["finger_length_m"]
     for side, sign in (("left", 1.0), ("right", -1.0)):
         add_link(f"{side}_shoulder_pitch_link", (0, 0, 0), masses["shoulder_pitch_link"], sphere_inertia(masses["shoulder_pitch_link"], 0.03), "sphere", {"radius": "0.028"})
         add_joint(f"{side}_shoulder_pitch", "torso_link", f"{side}_shoulder_pitch_link", (0, sign * dims["shoulder_offset_y_m"], dims["shoulder_offset_z_m"]))
@@ -511,6 +557,16 @@ def generate_urdf(spec: dict[str, Any], out_path: Path) -> Path:
 
         add_link(f"{side}_forearm_link", (0, 0, -fa_l * 0.5), masses["forearm"], cylinder_inertia_z(masses["forearm"], fa_r, fa_l), "cylinder", {"radius": f"{fa_r:.6f}", "length": f"{fa_l:.6f}"})
         add_joint(f"{side}_elbow_pitch", f"{side}_upper_arm_link", f"{side}_forearm_link", (0, 0, -ua_l))
+
+        add_link(f"{side}_wrist_yaw_link", (0, 0, 0), masses["wrist_yaw_link"], sphere_inertia(masses["wrist_yaw_link"], 0.02), "sphere", {"radius": "0.020"})
+        add_joint(f"{side}_wrist_yaw", f"{side}_forearm_link", f"{side}_wrist_yaw_link", (0, 0, -fa_l))
+
+        add_link(f"{side}_hand_palm_link", (0, 0, -0.02), masses["hand_palm"], box_inertia(masses["hand_palm"], 0.045, 0.09, 0.035), "box", {"size": "0.045 0.09 0.035"})
+        add_joint(f"{side}_wrist_pitch", f"{side}_wrist_yaw_link", f"{side}_hand_palm_link", (0, 0, 0))
+
+        for ftag, fsign in (("left", 1.0), ("right", -1.0)):
+            add_link(f"{side}_finger_{ftag}_link", (0, fsign * 0.006, 0), masses["finger"], box_inertia(masses["finger"], 0.032, 0.012, fin_l), "box", {"size": f"0.032 0.012 {fin_l:.6f}"})
+            add_joint(f"{side}_finger_{ftag}", f"{side}_hand_palm_link", f"{side}_finger_{ftag}_link", (0, 0, -0.035 - fin_l * 0.5))
 
     hr = dims["head_radius_m"]
     add_link("neck_yaw_link", (0, 0, 0.02), 0.1, sphere_inertia(0.1, 0.02), "cylinder", {"radius": "0.022", "length": "0.04"})
@@ -535,6 +591,9 @@ def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
     mjcf_dir = REPO_ROOT / "description" / "mjcf"
     urdf_path = REPO_ROOT / "description" / "urdf" / "openbiped.urdf"
     robot_xml, scene_xml = generate_mjcf(spec, mjcf_dir)
+    from description.household_scene_gen import generate_household_scene
+
+    household_xml = generate_household_scene(mjcf_dir)
     generate_urdf(spec, urdf_path)
 
     manifest = {
@@ -546,6 +605,7 @@ def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
             "config/robot_spec.yaml": sha256_file(spec_path),
             "description/mjcf/openbiped.xml": sha256_file(robot_xml),
             "description/mjcf/scene.xml": sha256_file(scene_xml),
+            "description/mjcf/household_scene.xml": sha256_file(household_xml),
             "description/urdf/openbiped.urdf": sha256_file(urdf_path),
         },
     }

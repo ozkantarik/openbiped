@@ -1,4 +1,4 @@
-"""Master benchmark script measuring IK, balance, push recovery, walking, and ONNX latency."""
+"""Master benchmark script measuring Series 2 IK, balance, walking, ONNX, and household chores."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import numpy as np
 
 from control.balance_controller import BalanceTargets, WholeBodyBalanceController
 from control.gait_planner import LIPMGaitPlanner
+from control.household_tasks import HouseholdChoreExecutor
 from control.kinematics import HumanoidKinematics
 from control.policy_runner import ONNXPolicyRunner
 from control.state_estimator import FloatingBaseEstimator
@@ -78,12 +79,20 @@ def run_benchmarks() -> dict[str, float]:
         walk_max_tilt = max(walk_max_tilt, float(np.degrees(max(abs(obs_w.pelvis_rpy[0]), abs(obs_w.pelvis_rpy[1])))))
         walk_min_z = min(walk_min_z, float(obs_w.pelvis_pos[2]))
 
-    # 4. ONNX 50 Hz inference latency
+    # 4. ONNX 50 Hz inference latency (32 DoF)
     onnx_path = REPO_ROOT / "artifacts" / "openbiped_policy.onnx"
     runner = ONNXPolicyRunner(onnx_path)
     onnx_stats = runner.run_sim_rollout(duration_s=5.0, cmd=(0.2, 0.0, 0.0))
 
+    # 5. Series 2 Household Chores
+    ex = HouseholdChoreExecutor()
+    cup = ex.run_pick_and_place_cup()
+    wipe = ex.run_wipe_table()
+    drawer = ex.run_open_drawer()
+    bimanual = ex.run_walk_and_bimanual_carry()
+
     metrics = {
+        "dof": kin.nu,
         "ik_max_error_m": float(max(ik_errs)),
         "ik_mean_error_m": float(np.mean(ik_errs)),
         "stand_duration_s": 10.0,
@@ -96,6 +105,13 @@ def run_benchmarks() -> dict[str, float]:
         "walk_max_tilt_deg": float(walk_max_tilt),
         "onnx_mean_latency_ms": float(onnx_stats["mean_inference_ms"]),
         "onnx_p95_latency_ms": float(onnx_stats["p95_inference_ms"]),
+        "chore_cup_lift_m": cup.metrics["cup_lift_m"],
+        "chore_cup_transport_y_m": cup.metrics["cup_lateral_transport_m"],
+        "chore_cup_grip_n": cup.metrics["gripper_contact_n"],
+        "chore_wipe_disp_m": wipe.metrics["sponge_wipe_displacement_m"],
+        "chore_drawer_open_m": drawer.metrics["drawer_opening_m"],
+        "chore_bimanual_walk_x_m": bimanual.metrics["approach_walk_x_m"],
+        "chore_bimanual_lift_m": bimanual.metrics["laundry_lift_m"],
     }
     out_json = Path(REPO_ROOT / "artifacts" / "benchmark_metrics.json")
     out_json.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")

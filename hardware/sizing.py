@@ -34,7 +34,7 @@ def build_bom(spec: dict[str, Any]) -> list[dict[str, Any]]:
         )
 
     non_actuator_parts = [
-        ("Electronics", "CAN-FD Dual-Channel Motor Driver (48V 100A)", None, 23, 0.045, 42.0),
+        ("Electronics", "CAN-FD Dual-Channel Motor Driver (48V 100A)", None, len(spec["joints"]), 0.045, 42.0),
         ("Electronics", "Onboard Compute (ARM64 8-core NPU / Jetson-class)", None, 1, 0.250, 299.0),
         ("Electronics", "CAN-FD USB/PCIe Dual-Bus Adapter", None, 2, 0.060, 75.0),
         ("Sensors", "Industrial 6-Axis IMU (SPI/UART 1kHz)", None, 1, 0.025, 65.0),
@@ -71,10 +71,19 @@ def compute_power_and_thermal_budget(spec: dict[str, Any]) -> dict[str, Any]:
 
     total_mass = (
         masses["pelvis"]
+        + masses["waist_yaw_link"]
         + masses["torso"]
         + masses["head"]
         + 2.0 * (masses["hip_yaw_link"] + masses["hip_roll_link"] + masses["thigh"] + masses["shin"] + masses["ankle_pitch_link"] + masses["foot"])
-        + 2.0 * (masses["shoulder_pitch_link"] + masses["shoulder_roll_link"] + masses["upper_arm"] + masses["forearm"])
+        + 2.0 * (
+            masses["shoulder_pitch_link"]
+            + masses["shoulder_roll_link"]
+            + masses["upper_arm"]
+            + masses["forearm"]
+            + masses["wrist_yaw_link"]
+            + masses["hand_palm"]
+            + 2.0 * masses["finger"]
+        )
     )
     g = 9.81
     # Upper-body + thigh mass carried above each knee during symmetric 2-leg deep squat (knee flexion 60 deg)

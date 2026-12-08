@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mujoco model="openbiped">
+<mujoco model="openbiped_s2">
   <compiler angle="radian" coordinate="local" inertiafromgeom="false" />
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="50" solver="Newton" />
   <default>
@@ -9,7 +9,7 @@
   <worldbody>
     <body name="pelvis" pos="0 0 0.743840">
       <freejoint name="floating_base" />
-      <inertial pos="0 0 0" mass="4.600000" diaginertia="2.154333e-02 1.215167e-02 2.441833e-02" />
+      <inertial pos="0 0 0" mass="4.300000" diaginertia="2.013833e-02 1.135917e-02 2.282583e-02" />
       <geom name="pelvis_geom" type="box" size="0.070000 0.105000 0.055000" rgba="0.22 0.26 0.32 1" contype="4" conaffinity="1" />
       <site name="imu_site" pos="0 0 0" size="0.015" />
       <body name="left_hip_yaw_link" pos="0 0.105000 -0.045000">
@@ -90,60 +90,110 @@
           </body>
         </body>
       </body>
-      <body name="torso_link" pos="0 0 0.055000">
-        <joint name="waist_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9" armature="0.015000" damping="0.800000" />
-        <inertial pos="0 0 0.17" mass="8.000000" diaginertia="1.221333e-01 9.413333e-02 6.213333e-02" />
-        <geom name="torso_geom" type="box" pos="0 0 0.170000" size="0.080000 0.130000 0.170000" rgba="0.26 0.30 0.37 1" contype="4" conaffinity="1" />
-        <body name="left_shoulder_pitch_link" pos="0 0.175000 0.300000">
-          <joint name="left_shoulder_pitch" type="hinge" axis="0 1 0" range="-2.4 1.4" armature="0.006000" damping="0.400000" />
-          <inertial pos="0 0 0" mass="0.300000" diaginertia="1.080000e-04 1.080000e-04 1.080000e-04" />
-          <geom name="left_sp_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
-          <body name="left_shoulder_roll_link" pos="0 0 0">
-            <joint name="left_shoulder_roll" type="hinge" axis="1 0 0" range="-0.3 2.2" armature="0.006000" damping="0.400000" />
-            <inertial pos="0 0 0" mass="0.300000" diaginertia="1.080000e-04 1.080000e-04 1.080000e-04" />
-            <geom name="left_sr_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
-            <body name="left_upper_arm_link" pos="0 0 0">
-              <joint name="left_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.4 1.4" armature="0.002000" damping="0.200000" />
-              <inertial pos="0 0 -0.115" mass="0.800000" diaginertia="3.731467e-03 3.731467e-03 4.096000e-04" />
-              <geom name="left_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
-              <body name="left_forearm_link" pos="0 0 -0.230000">
-                <joint name="left_elbow_pitch" type="hinge" axis="0 1 0" range="-2.1 0.1" armature="0.002000" damping="0.200000" />
-                <inertial pos="0 0 -0.11" mass="0.600000" diaginertia="2.521400e-03 2.521400e-03 2.028000e-04" />
-                <geom name="left_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.200000" size="0.026000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
-                <site name="left_hand_site" pos="0 0 -0.220000" size="0.015" />
+      <body name="waist_yaw_link" pos="0 0 0.055000">
+        <joint name="waist_yaw" type="hinge" axis="0 0 1" range="-1.1 1.1" armature="0.015000" damping="0.800000" />
+        <inertial pos="0 0 0.02" mass="0.420000" diaginertia="2.688000e-04 2.688000e-04 2.688000e-04" />
+        <geom name="waist_yaw_geom" type="cylinder" pos="0 0 0.02" size="0.045 0.02" rgba="0.40 0.45 0.52 1" contype="0" conaffinity="0" />
+        <body name="torso_link" pos="0 0 0.040000">
+          <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.35 0.95" armature="0.025000" damping="1.200000" />
+          <inertial pos="0 0 0.16" mass="7.400000" diaginertia="1.048333e-01 7.893333e-02 5.747333e-02" />
+          <geom name="torso_geom" type="box" pos="0 0 0.160000" size="0.080000 0.130000 0.160000" rgba="0.26 0.30 0.37 1" contype="4" conaffinity="1" />
+          <body name="left_shoulder_pitch_link" pos="0 0.175000 0.280000">
+            <joint name="left_shoulder_pitch" type="hinge" axis="0 1 0" range="-2.5 1.4" armature="0.006000" damping="0.400000" />
+            <inertial pos="0 0 0" mass="0.280000" diaginertia="1.008000e-04 1.008000e-04 1.008000e-04" />
+            <geom name="left_sp_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+            <body name="left_shoulder_roll_link" pos="0 0 0">
+              <joint name="left_shoulder_roll" type="hinge" axis="1 0 0" range="-0.55 2.2" armature="0.006000" damping="0.400000" />
+              <inertial pos="0 0 0" mass="0.280000" diaginertia="1.008000e-04 1.008000e-04 1.008000e-04" />
+              <geom name="left_sr_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+              <body name="left_upper_arm_link" pos="0 0 0">
+                <joint name="left_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.5 1.5" armature="0.002000" damping="0.200000" />
+                <inertial pos="0 0 -0.115" mass="0.740000" diaginertia="3.451607e-03 3.451607e-03 3.788800e-04" />
+                <geom name="left_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+                <body name="left_forearm_link" pos="0 0 -0.230000">
+                  <joint name="left_elbow_pitch" type="hinge" axis="0 1 0" range="-2.2 0.1" armature="0.002000" damping="0.200000" />
+                  <inertial pos="0 0 -0.105" mass="0.500000" diaginertia="1.915625e-03 1.915625e-03 1.562500e-04" />
+                  <geom name="left_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+                  <body name="left_wrist_yaw_link" pos="0 0 -0.210000">
+                    <joint name="left_wrist_yaw" type="hinge" axis="0 0 1" range="-2.2 2.2" armature="0.002000" damping="0.200000" />
+                    <inertial pos="0 0 0" mass="0.120000" diaginertia="1.920000e-05 1.920000e-05 1.920000e-05" />
+                    <geom name="left_wry_geom" type="sphere" size="0.020" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+                    <body name="left_hand_palm_link" pos="0 0 0">
+                      <joint name="left_wrist_pitch" type="hinge" axis="0 1 0" range="-1.75 1.75" armature="0.002000" damping="0.200000" />
+                      <inertial pos="0 0 -0.02" mass="0.200000" diaginertia="1.554167e-04 5.416667e-05 1.687500e-04" />
+                      <geom name="left_palm_geom" type="box" pos="0 0 -0.018" size="0.022 0.046 0.016" rgba="0.20 0.24 0.30 1" contype="8" conaffinity="8" />
+                      <site name="left_hand_site" pos="0 0 -0.075000" size="0.012" />
+                      <body name="left_finger_left_link" pos="0 0 -0.062500">
+                        <joint name="left_finger_left" type="slide" axis="0 1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
+                        <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
+                        <geom name="left_finger_left_geom" type="box" pos="0 0.006000 0" size="0.016 0.006 0.027500" rgba="0.90 0.42 0.14 1" friction="1.6 0.02 0.001" solref="0.005 1.0" contype="8" conaffinity="8" />
+                        <site name="left_finger_left_site" pos="0 0.006000 0" size="0.022" />
+                      </body>
+                      <body name="left_finger_right_link" pos="0 0 -0.062500">
+                        <joint name="left_finger_right" type="slide" axis="0 -1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
+                        <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
+                        <geom name="left_finger_right_geom" type="box" pos="0 -0.006000 0" size="0.016 0.006 0.027500" rgba="0.90 0.42 0.14 1" friction="1.6 0.02 0.001" solref="0.005 1.0" contype="8" conaffinity="8" />
+                        <site name="left_finger_right_site" pos="0 -0.006000 0" size="0.022" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
               </body>
             </body>
           </body>
-        </body>
-        <body name="right_shoulder_pitch_link" pos="0 -0.175000 0.300000">
-          <joint name="right_shoulder_pitch" type="hinge" axis="0 1 0" range="-2.4 1.4" armature="0.006000" damping="0.400000" />
-          <inertial pos="0 0 0" mass="0.300000" diaginertia="1.080000e-04 1.080000e-04 1.080000e-04" />
-          <geom name="right_sp_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
-          <body name="right_shoulder_roll_link" pos="0 0 0">
-            <joint name="right_shoulder_roll" type="hinge" axis="1 0 0" range="-2.2 0.3" armature="0.006000" damping="0.400000" />
-            <inertial pos="0 0 0" mass="0.300000" diaginertia="1.080000e-04 1.080000e-04 1.080000e-04" />
-            <geom name="right_sr_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
-            <body name="right_upper_arm_link" pos="0 0 0">
-              <joint name="right_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.4 1.4" armature="0.002000" damping="0.200000" />
-              <inertial pos="0 0 -0.115" mass="0.800000" diaginertia="3.731467e-03 3.731467e-03 4.096000e-04" />
-              <geom name="right_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
-              <body name="right_forearm_link" pos="0 0 -0.230000">
-                <joint name="right_elbow_pitch" type="hinge" axis="0 1 0" range="-2.1 0.1" armature="0.002000" damping="0.200000" />
-                <inertial pos="0 0 -0.11" mass="0.600000" diaginertia="2.521400e-03 2.521400e-03 2.028000e-04" />
-                <geom name="right_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.200000" size="0.026000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
-                <site name="right_hand_site" pos="0 0 -0.220000" size="0.015" />
+          <body name="right_shoulder_pitch_link" pos="0 -0.175000 0.280000">
+            <joint name="right_shoulder_pitch" type="hinge" axis="0 1 0" range="-2.5 1.4" armature="0.006000" damping="0.400000" />
+            <inertial pos="0 0 0" mass="0.280000" diaginertia="1.008000e-04 1.008000e-04 1.008000e-04" />
+            <geom name="right_sp_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+            <body name="right_shoulder_roll_link" pos="0 0 0">
+              <joint name="right_shoulder_roll" type="hinge" axis="1 0 0" range="-2.2 0.55" armature="0.006000" damping="0.400000" />
+              <inertial pos="0 0 0" mass="0.280000" diaginertia="1.008000e-04 1.008000e-04 1.008000e-04" />
+              <geom name="right_sr_geom" type="sphere" size="0.028" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+              <body name="right_upper_arm_link" pos="0 0 0">
+                <joint name="right_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.5 1.5" armature="0.002000" damping="0.200000" />
+                <inertial pos="0 0 -0.115" mass="0.740000" diaginertia="3.451607e-03 3.451607e-03 3.788800e-04" />
+                <geom name="right_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+                <body name="right_forearm_link" pos="0 0 -0.230000">
+                  <joint name="right_elbow_pitch" type="hinge" axis="0 1 0" range="-2.2 0.1" armature="0.002000" damping="0.200000" />
+                  <inertial pos="0 0 -0.105" mass="0.500000" diaginertia="1.915625e-03 1.915625e-03 1.562500e-04" />
+                  <geom name="right_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+                  <body name="right_wrist_yaw_link" pos="0 0 -0.210000">
+                    <joint name="right_wrist_yaw" type="hinge" axis="0 0 1" range="-2.2 2.2" armature="0.002000" damping="0.200000" />
+                    <inertial pos="0 0 0" mass="0.120000" diaginertia="1.920000e-05 1.920000e-05 1.920000e-05" />
+                    <geom name="right_wry_geom" type="sphere" size="0.020" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+                    <body name="right_hand_palm_link" pos="0 0 0">
+                      <joint name="right_wrist_pitch" type="hinge" axis="0 1 0" range="-1.75 1.75" armature="0.002000" damping="0.200000" />
+                      <inertial pos="0 0 -0.02" mass="0.200000" diaginertia="1.554167e-04 5.416667e-05 1.687500e-04" />
+                      <geom name="right_palm_geom" type="box" pos="0 0 -0.018" size="0.022 0.046 0.016" rgba="0.20 0.24 0.30 1" contype="8" conaffinity="8" />
+                      <site name="right_hand_site" pos="0 0 -0.075000" size="0.012" />
+                      <body name="right_finger_left_link" pos="0 0 -0.062500">
+                        <joint name="right_finger_left" type="slide" axis="0 1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
+                        <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
+                        <geom name="right_finger_left_geom" type="box" pos="0 0.006000 0" size="0.016 0.006 0.027500" rgba="0.90 0.42 0.14 1" friction="1.6 0.02 0.001" solref="0.005 1.0" contype="8" conaffinity="8" />
+                        <site name="right_finger_left_site" pos="0 0.006000 0" size="0.022" />
+                      </body>
+                      <body name="right_finger_right_link" pos="0 0 -0.062500">
+                        <joint name="right_finger_right" type="slide" axis="0 -1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
+                        <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
+                        <geom name="right_finger_right_geom" type="box" pos="0 -0.006000 0" size="0.016 0.006 0.027500" rgba="0.90 0.42 0.14 1" friction="1.6 0.02 0.001" solref="0.005 1.0" contype="8" conaffinity="8" />
+                        <site name="right_finger_right_site" pos="0 -0.006000 0" size="0.022" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
               </body>
             </body>
           </body>
-        </body>
-        <body name="neck_yaw_link" pos="0 0 0.350000">
-          <joint name="neck_yaw" type="hinge" axis="0 0 1" range="-1.2 1.2" armature="0.002000" damping="0.200000" />
-          <inertial pos="0 0 0.02" mass="0.100000" diaginertia="1.600000e-05 1.600000e-05 1.600000e-05" />
-          <geom name="neck_geom" type="cylinder" pos="0 0 0.02" size="0.022 0.02" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
-          <body name="head_link" pos="0 0 0.04">
-            <joint name="neck_pitch" type="hinge" axis="0 1 0" range="-0.55 0.55" armature="0.002000" damping="0.200000" />
-            <inertial pos="0 0 0.075" mass="1.000000" diaginertia="2.250000e-03 2.250000e-03 2.250000e-03" />
-            <geom name="head_geom" type="sphere" pos="0 0 0.075000" size="0.075000" rgba="0.88 0.90 0.94 1" contype="4" conaffinity="1" />
+          <body name="neck_yaw_link" pos="0 0 0.330000">
+            <joint name="neck_yaw" type="hinge" axis="0 0 1" range="-1.2 1.2" armature="0.002000" damping="0.200000" />
+            <inertial pos="0 0 0.02" mass="0.100000" diaginertia="1.600000e-05 1.600000e-05 1.600000e-05" />
+            <geom name="neck_geom" type="cylinder" pos="0 0 0.02" size="0.022 0.02" rgba="0.45 0.50 0.58 1" contype="0" conaffinity="0" />
+            <body name="head_link" pos="0 0 0.04">
+              <joint name="neck_pitch" type="hinge" axis="0 1 0" range="-0.55 0.7" armature="0.002000" damping="0.200000" />
+              <inertial pos="0 0 0.075" mass="1.000000" diaginertia="2.250000e-03 2.250000e-03 2.250000e-03" />
+              <geom name="head_geom" type="sphere" pos="0 0 0.075000" size="0.075000" rgba="0.88 0.90 0.94 1" contype="4" conaffinity="1" />
+              <site name="head_camera_site" pos="0.075000 0 0.075000" size="0.012" />
+            </body>
           </body>
         </body>
       </body>
@@ -157,10 +207,18 @@
     <exclude body1="right_thigh_link" body2="right_shin_link" />
     <exclude body1="right_shin_link" body2="right_foot_link" />
     <exclude body1="pelvis" body2="torso_link" />
+    <exclude body1="left_hand_palm_link" body2="left_finger_left_link" />
+    <exclude body1="left_hand_palm_link" body2="left_finger_right_link" />
     <exclude body1="torso_link" body2="left_upper_arm_link" />
     <exclude body1="left_upper_arm_link" body2="left_forearm_link" />
+    <exclude body1="left_forearm_link" body2="left_hand_palm_link" />
+    <exclude body1="left_finger_left_link" body2="left_finger_right_link" />
+    <exclude body1="right_hand_palm_link" body2="right_finger_left_link" />
+    <exclude body1="right_hand_palm_link" body2="right_finger_right_link" />
     <exclude body1="torso_link" body2="right_upper_arm_link" />
     <exclude body1="right_upper_arm_link" body2="right_forearm_link" />
+    <exclude body1="right_forearm_link" body2="right_hand_palm_link" />
+    <exclude body1="right_finger_left_link" body2="right_finger_right_link" />
     <exclude body1="torso_link" body2="head_link" />
   </contact>
   <actuator>
@@ -177,14 +235,23 @@
     <motor name="right_ankle_pitch_act" joint="right_ankle_pitch" gear="1" ctrllimited="true" ctrlrange="-60.000000 60.000000" />
     <motor name="right_ankle_roll_act" joint="right_ankle_roll" gear="1" ctrllimited="true" ctrlrange="-28.000000 28.000000" />
     <motor name="waist_yaw_act" joint="waist_yaw" gear="1" ctrllimited="true" ctrlrange="-60.000000 60.000000" />
+    <motor name="waist_pitch_act" joint="waist_pitch" gear="1" ctrllimited="true" ctrlrange="-100.000000 100.000000" />
     <motor name="left_shoulder_pitch_act" joint="left_shoulder_pitch" gear="1" ctrllimited="true" ctrlrange="-28.000000 28.000000" />
     <motor name="left_shoulder_roll_act" joint="left_shoulder_roll" gear="1" ctrllimited="true" ctrlrange="-28.000000 28.000000" />
     <motor name="left_shoulder_yaw_act" joint="left_shoulder_yaw" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
     <motor name="left_elbow_pitch_act" joint="left_elbow_pitch" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="left_wrist_yaw_act" joint="left_wrist_yaw" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="left_wrist_pitch_act" joint="left_wrist_pitch" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="left_finger_left_act" joint="left_finger_left" gear="1" ctrllimited="true" ctrlrange="-45.000000 45.000000" />
+    <motor name="left_finger_right_act" joint="left_finger_right" gear="1" ctrllimited="true" ctrlrange="-45.000000 45.000000" />
     <motor name="right_shoulder_pitch_act" joint="right_shoulder_pitch" gear="1" ctrllimited="true" ctrlrange="-28.000000 28.000000" />
     <motor name="right_shoulder_roll_act" joint="right_shoulder_roll" gear="1" ctrllimited="true" ctrlrange="-28.000000 28.000000" />
     <motor name="right_shoulder_yaw_act" joint="right_shoulder_yaw" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
     <motor name="right_elbow_pitch_act" joint="right_elbow_pitch" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="right_wrist_yaw_act" joint="right_wrist_yaw" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="right_wrist_pitch_act" joint="right_wrist_pitch" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
+    <motor name="right_finger_left_act" joint="right_finger_left" gear="1" ctrllimited="true" ctrlrange="-45.000000 45.000000" />
+    <motor name="right_finger_right_act" joint="right_finger_right" gear="1" ctrllimited="true" ctrlrange="-45.000000 45.000000" />
     <motor name="neck_yaw_act" joint="neck_yaw" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
     <motor name="neck_pitch_act" joint="neck_pitch" gear="1" ctrllimited="true" ctrlrange="-12.000000 12.000000" />
   </actuator>
@@ -233,6 +300,9 @@
     <jointpos name="waist_yaw_pos" joint="waist_yaw" />
     <jointvel name="waist_yaw_vel" joint="waist_yaw" />
     <actuatorfrc name="waist_yaw_frc" actuator="waist_yaw_act" />
+    <jointpos name="waist_pitch_pos" joint="waist_pitch" />
+    <jointvel name="waist_pitch_vel" joint="waist_pitch" />
+    <actuatorfrc name="waist_pitch_frc" actuator="waist_pitch_act" />
     <jointpos name="left_shoulder_pitch_pos" joint="left_shoulder_pitch" />
     <jointvel name="left_shoulder_pitch_vel" joint="left_shoulder_pitch" />
     <actuatorfrc name="left_shoulder_pitch_frc" actuator="left_shoulder_pitch_act" />
@@ -245,6 +315,18 @@
     <jointpos name="left_elbow_pitch_pos" joint="left_elbow_pitch" />
     <jointvel name="left_elbow_pitch_vel" joint="left_elbow_pitch" />
     <actuatorfrc name="left_elbow_pitch_frc" actuator="left_elbow_pitch_act" />
+    <jointpos name="left_wrist_yaw_pos" joint="left_wrist_yaw" />
+    <jointvel name="left_wrist_yaw_vel" joint="left_wrist_yaw" />
+    <actuatorfrc name="left_wrist_yaw_frc" actuator="left_wrist_yaw_act" />
+    <jointpos name="left_wrist_pitch_pos" joint="left_wrist_pitch" />
+    <jointvel name="left_wrist_pitch_vel" joint="left_wrist_pitch" />
+    <actuatorfrc name="left_wrist_pitch_frc" actuator="left_wrist_pitch_act" />
+    <jointpos name="left_finger_left_pos" joint="left_finger_left" />
+    <jointvel name="left_finger_left_vel" joint="left_finger_left" />
+    <actuatorfrc name="left_finger_left_frc" actuator="left_finger_left_act" />
+    <jointpos name="left_finger_right_pos" joint="left_finger_right" />
+    <jointvel name="left_finger_right_vel" joint="left_finger_right" />
+    <actuatorfrc name="left_finger_right_frc" actuator="left_finger_right_act" />
     <jointpos name="right_shoulder_pitch_pos" joint="right_shoulder_pitch" />
     <jointvel name="right_shoulder_pitch_vel" joint="right_shoulder_pitch" />
     <actuatorfrc name="right_shoulder_pitch_frc" actuator="right_shoulder_pitch_act" />
@@ -257,6 +339,18 @@
     <jointpos name="right_elbow_pitch_pos" joint="right_elbow_pitch" />
     <jointvel name="right_elbow_pitch_vel" joint="right_elbow_pitch" />
     <actuatorfrc name="right_elbow_pitch_frc" actuator="right_elbow_pitch_act" />
+    <jointpos name="right_wrist_yaw_pos" joint="right_wrist_yaw" />
+    <jointvel name="right_wrist_yaw_vel" joint="right_wrist_yaw" />
+    <actuatorfrc name="right_wrist_yaw_frc" actuator="right_wrist_yaw_act" />
+    <jointpos name="right_wrist_pitch_pos" joint="right_wrist_pitch" />
+    <jointvel name="right_wrist_pitch_vel" joint="right_wrist_pitch" />
+    <actuatorfrc name="right_wrist_pitch_frc" actuator="right_wrist_pitch_act" />
+    <jointpos name="right_finger_left_pos" joint="right_finger_left" />
+    <jointvel name="right_finger_left_vel" joint="right_finger_left" />
+    <actuatorfrc name="right_finger_left_frc" actuator="right_finger_left_act" />
+    <jointpos name="right_finger_right_pos" joint="right_finger_right" />
+    <jointvel name="right_finger_right_vel" joint="right_finger_right" />
+    <actuatorfrc name="right_finger_right_frc" actuator="right_finger_right_act" />
     <jointpos name="neck_yaw_pos" joint="neck_yaw" />
     <jointvel name="neck_yaw_vel" joint="neck_yaw" />
     <actuatorfrc name="neck_yaw_frc" actuator="neck_yaw_act" />
@@ -271,8 +365,12 @@
     <touch name="right_foot_sensor_fr_touch" site="right_foot_sensor_fr" />
     <touch name="right_foot_sensor_bl_touch" site="right_foot_sensor_bl" />
     <touch name="right_foot_sensor_br_touch" site="right_foot_sensor_br" />
+    <touch name="left_finger_left_site_touch" site="left_finger_left_site" />
+    <touch name="left_finger_right_site_touch" site="left_finger_right_site" />
+    <touch name="right_finger_left_site_touch" site="right_finger_left_site" />
+    <touch name="right_finger_right_site_touch" site="right_finger_right_site" />
   </sensor>
   <keyframe>
-    <key name="stand" qpos="0.000000 0.000000 0.743840 1.000000 0.000000 0.000000 0.000000 0.000000 0.000000 -0.210000 0.440000 -0.230000 0.000000 0.000000 0.000000 -0.210000 0.440000 -0.230000 0.000000 0.000000 0.150000 0.120000 0.000000 -0.350000 0.150000 -0.120000 0.000000 -0.350000 0.000000 0.000000" />
+    <key name="stand" qpos="0.000000 0.000000 0.743840 1.000000 0.000000 0.000000 0.000000 0.000000 0.000000 -0.210000 0.440000 -0.230000 0.000000 0.000000 0.000000 -0.210000 0.440000 -0.230000 0.000000 0.000000 0.000000 0.150000 0.120000 0.000000 -0.350000 0.000000 0.000000 0.038000 0.038000 0.150000 -0.120000 0.000000 -0.350000 0.000000 0.000000 0.038000 0.038000 0.000000 0.000000" />
   </keyframe>
 </mujoco>

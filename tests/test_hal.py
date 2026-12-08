@@ -19,7 +19,8 @@ from hal.safety import SafetySupervisor
 
 
 def test_can_fd_mit_bit_packing_roundtrip() -> None:
-    for cid in range(1, 24):
+    kin = HumanoidKinematics()
+    for cid in range(1, kin.nu + 1):
         p, v, kp, kd, t = -0.75 + 0.05 * cid, 2.5, 180.0, 9.5, -24.5 + cid
         frame = encode_mit_command(cid, p, v, kp, kd, t)
         assert len(frame.data) == 8
@@ -143,15 +144,15 @@ def test_hal_swap_and_ros2_bridge() -> None:
     mock_hal = MockCANBusHAL()
     _run_controller_on_hal(mj_hal, steps=100)
     _run_controller_on_hal(mock_hal, steps=100)
-    assert len(mock_hal.last_tx_frames) == 23
-    assert len(mock_hal.last_rx_frames) == 23
+    assert len(mock_hal.last_tx_frames) == mock_hal.nu
+    assert len(mock_hal.last_rx_frames) == mock_hal.nu
 
     kin = HumanoidKinematics()
     bridge = ROS2Bridge(kin.joint_names)
     st = mj_hal.read_sensors()
     js_msg = bridge.to_joint_state_msg(st)
     imu_msg = bridge.to_imu_msg(st)
-    assert len(js_msg["position"]) == 23
+    assert len(js_msg["position"]) == kin.nu
     assert "angular_velocity" in imu_msg
-    parsed = bridge.from_actuator_cmd_msg({"q_des": st.q.tolist(), "kp": [100.0] * 23, "kd": [5.0] * 23})
-    assert parsed.q_des.shape == (23,)
+    parsed = bridge.from_actuator_cmd_msg({"q_des": st.q.tolist(), "kp": [100.0] * kin.nu, "kd": [5.0] * kin.nu})
+    assert parsed.q_des.shape == (kin.nu,)

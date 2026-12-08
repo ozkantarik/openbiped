@@ -1,10 +1,12 @@
-# OpenBiped Parametric Humanoid Specification (Single Source of Truth)
+# OpenBiped Series 2 (v0.2.0) Parametric Humanoid Specification (Single Source of Truth)
+# Domestic Manipulation Edition: 32 Active DoF (12 Leg + 2 Torso + 12 Arm + 4 Gripper + 2 Head)
 # Coordinate Convention: Right-handed SI (+X forward, +Y left, +Z up)
 robot:
-  name: openbiped
-  version: "0.1.0"
+  name: openbiped_s2
+  series: "Series 2 (Domestic)"
+  version: "0.2.0"
   bus_voltage_v: 48.0
-  nominal_standing_pelvis_z_m: 0.755
+  nominal_standing_pelvis_z_m: 0.74384
   total_target_mass_kg: 31.1
   gravity: [0.0, 0.0, -9.81]
 
@@ -29,19 +31,23 @@ dimensions:
   foot_thickness_m: 0.045
   foot_forward_offset_m: 0.020
   waist_offset_z_m: 0.055
-  torso_size_xyz_m: [0.16, 0.26, 0.34]
+  waist_pitch_offset_z_m: 0.040
+  torso_size_xyz_m: [0.16, 0.26, 0.32]
   shoulder_offset_y_m: 0.175
-  shoulder_offset_z_m: 0.300
+  shoulder_offset_z_m: 0.280
   upper_arm_length_m: 0.230
   upper_arm_radius_m: 0.032
-  forearm_length_m: 0.220
-  forearm_radius_m: 0.026
-  neck_offset_z_m: 0.350
+  forearm_length_m: 0.210
+  forearm_radius_m: 0.025
+  palm_length_m: 0.075
+  finger_length_m: 0.055
+  neck_offset_z_m: 0.330
   head_radius_m: 0.075
 
 masses_kg:
-  pelvis: 4.60
-  torso: 8.00
+  pelvis: 4.30
+  waist_yaw_link: 0.42
+  torso: 7.40
   head: 1.10
   hip_yaw_link: 0.80
   hip_roll_link: 0.80
@@ -49,17 +55,15 @@ masses_kg:
   shin: 1.50
   ankle_pitch_link: 0.20
   foot: 0.70
-  shoulder_pitch_link: 0.30
-  shoulder_roll_link: 0.30
-  upper_arm: 0.80
-  forearm: 0.60
+  shoulder_pitch_link: 0.28
+  shoulder_roll_link: 0.28
+  upper_arm: 0.74
+  forearm: 0.50
+  wrist_yaw_link: 0.12
+  hand_palm: 0.20
+  finger: 0.06
 
-# 23 Active DoFs with QDD actuator sizing parameters
-# Motor families:
-#   QDD_LARGE  : 100 Nm peak / 38 Nm cont, gear 9:1,   kt 0.115 Nm/A, i_max 96 A
-#   QDD_MEDIUM : 60 Nm peak  / 22 Nm cont, gear 7.5:1, kt 0.095 Nm/A, i_max 84 A
-#   QDD_SMALL  : 28 Nm peak  / 10 Nm cont, gear 6:1,   kt 0.080 Nm/A, i_max 58 A
-#   QDD_MICRO  : 12 Nm peak  / 4.5 Nm cont, gear 5:1,  kt 0.065 Nm/A, i_max 37 A
+# 32 Active DoFs with QDD + Linear Gripper actuator sizing parameters
 actuator_families:
   QDD_LARGE:
     motor_model: "OB-QDD-8015"
@@ -113,39 +117,65 @@ actuator_families:
     thermal_resistance_c_w: 4.5
     unit_mass_kg: 0.14
     unit_cost_usd: 85.0
+  GRIPPER_LINEAR:
+    motor_model: "OB-LIN-2204"
+    gear_ratio: 12.0
+    peak_torque_nm: 45.0
+    continuous_torque_nm: 18.0
+    max_vel_rad_s: 0.8
+    armature: 0.08
+    damping: 3.0
+    rotor_inertia_kg_m2: 0.00002
+    winding_resistance_ohm: 0.45
+    thermal_resistance_c_w: 3.5
+    unit_mass_kg: 0.09
+    unit_cost_usd: 68.0
 
 joints:
   # Left Leg (6 DoF)
-  - {name: left_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 1}
-  - {name: left_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 2}
-  - {name: left_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 3}
-  - {name: left_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 4}
-  - {name: left_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 5}
-  - {name: left_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 6}
+  - {name: left_hip_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 1}
+  - {name: left_hip_roll,  type: hinge, axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 2}
+  - {name: left_hip_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 3}
+  - {name: left_knee_pitch, type: hinge, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 4}
+  - {name: left_ankle_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 5}
+  - {name: left_ankle_roll, type: hinge, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 6}
 
   # Right Leg (6 DoF)
-  - {name: right_hip_yaw,   axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 7}
-  - {name: right_hip_roll,  axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 8}
-  - {name: right_hip_pitch, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 9}
-  - {name: right_knee_pitch, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 10}
-  - {name: right_ankle_pitch, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 11}
-  - {name: right_ankle_roll, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 12}
+  - {name: right_hip_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-0.60, 0.60], family: QDD_MEDIUM, default_q: 0.0, kp: 150.0, kd: 8.0, can_id: 7}
+  - {name: right_hip_roll,  type: hinge, axis: [1, 0, 0], range_rad: [-0.45, 0.45], family: QDD_LARGE,  default_q: 0.0, kp: 240.0, kd: 12.0, can_id: 8}
+  - {name: right_hip_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-1.80, 0.80], family: QDD_LARGE,  default_q: -0.21, kp: 280.0, kd: 14.0, can_id: 9}
+  - {name: right_knee_pitch, type: hinge, axis: [0, 1, 0], range_rad: [0.0, 2.25], family: QDD_LARGE, default_q: 0.44, kp: 320.0, kd: 16.0, can_id: 10}
+  - {name: right_ankle_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-0.85, 0.85], family: QDD_MEDIUM, default_q: -0.23, kp: 240.0, kd: 12.0, can_id: 11}
+  - {name: right_ankle_roll, type: hinge, axis: [1, 0, 0], range_rad: [-0.40, 0.40], family: QDD_SMALL, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 12}
 
-  # Torso (1 DoF)
-  - {name: waist_yaw, axis: [0, 0, 1], range_rad: [-0.90, 0.90], family: QDD_MEDIUM, default_q: 0.0, kp: 120.0, kd: 6.0, can_id: 13}
+  # Torso (2 DoF: Yaw + Pitch for household reach)
+  - {name: waist_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-1.10, 1.10], family: QDD_MEDIUM, default_q: 0.0, kp: 140.0, kd: 8.0, can_id: 13}
+  - {name: waist_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-0.35, 0.95], family: QDD_LARGE,  default_q: 0.0, kp: 220.0, kd: 12.0, can_id: 14}
 
-  # Left Arm (4 DoF)
-  - {name: left_shoulder_pitch, axis: [0, 1, 0], range_rad: [-2.40, 1.40], family: QDD_SMALL, default_q: 0.15, kp: 50.0, kd: 2.5, can_id: 14}
-  - {name: left_shoulder_roll,  axis: [1, 0, 0], range_rad: [-0.30, 2.20], family: QDD_SMALL, default_q: 0.12, kp: 50.0, kd: 2.5, can_id: 15}
-  - {name: left_shoulder_yaw,   axis: [0, 0, 1], range_rad: [-1.40, 1.40], family: QDD_MICRO, default_q: 0.0,  kp: 30.0, kd: 1.5, can_id: 16}
-  - {name: left_elbow_pitch,    axis: [0, 1, 0], range_rad: [-2.10, 0.10], family: QDD_MICRO, default_q: -0.35, kp: 35.0, kd: 1.8, can_id: 17}
+  # Left Arm (6 DoF: 4 Arm + 2 Wrist)
+  - {name: left_shoulder_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-2.50, 1.40], family: QDD_SMALL, default_q: 0.15, kp: 70.0, kd: 3.5, can_id: 15}
+  - {name: left_shoulder_roll,  type: hinge, axis: [1, 0, 0], range_rad: [-0.55, 2.20], family: QDD_SMALL, default_q: 0.12, kp: 70.0, kd: 3.5, can_id: 16}
+  - {name: left_shoulder_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-1.50, 1.50], family: QDD_MICRO, default_q: 0.0,  kp: 45.0, kd: 2.2, can_id: 17}
+  - {name: left_elbow_pitch,    type: hinge, axis: [0, 1, 0], range_rad: [-2.20, 0.10], family: QDD_MICRO, default_q: -0.35, kp: 50.0, kd: 2.5, can_id: 18}
+  - {name: left_wrist_yaw,      type: hinge, axis: [0, 0, 1], range_rad: [-2.20, 2.20], family: QDD_MICRO, default_q: 0.0,  kp: 25.0, kd: 1.2, can_id: 19}
+  - {name: left_wrist_pitch,    type: hinge, axis: [0, 1, 0], range_rad: [-1.75, 1.75], family: QDD_MICRO, default_q: 0.0,  kp: 25.0, kd: 1.2, can_id: 20}
 
-  # Right Arm (4 DoF)
-  - {name: right_shoulder_pitch, axis: [0, 1, 0], range_rad: [-2.40, 1.40], family: QDD_SMALL, default_q: 0.15, kp: 50.0, kd: 2.5, can_id: 18}
-  - {name: right_shoulder_roll,  axis: [1, 0, 0], range_rad: [-2.20, 0.30], family: QDD_SMALL, default_q: -0.12, kp: 50.0, kd: 2.5, can_id: 19}
-  - {name: right_shoulder_yaw,   axis: [0, 0, 1], range_rad: [-1.40, 1.40], family: QDD_MICRO, default_q: 0.0,  kp: 30.0, kd: 1.5, can_id: 20}
-  - {name: right_elbow_pitch,    axis: [0, 1, 0], range_rad: [-2.10, 0.10], family: QDD_MICRO, default_q: -0.35, kp: 35.0, kd: 1.8, can_id: 21}
+  # Left Parallel Gripper (2 DoF)
+  - {name: left_finger_left,  type: slide, axis: [0, 1, 0],  range_rad: [0.004, 0.045], family: GRIPPER_LINEAR, default_q: 0.038, kp: 1800.0, kd: 40.0, can_id: 21}
+  - {name: left_finger_right, type: slide, axis: [0, -1, 0], range_rad: [0.004, 0.045], family: GRIPPER_LINEAR, default_q: 0.038, kp: 1800.0, kd: 40.0, can_id: 22}
+
+  # Right Arm (6 DoF: 4 Arm + 2 Wrist)
+  - {name: right_shoulder_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-2.50, 1.40], family: QDD_SMALL, default_q: 0.15, kp: 70.0, kd: 3.5, can_id: 23}
+  - {name: right_shoulder_roll,  type: hinge, axis: [1, 0, 0], range_rad: [-2.20, 0.55], family: QDD_SMALL, default_q: -0.12, kp: 70.0, kd: 3.5, can_id: 24}
+  - {name: right_shoulder_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-1.50, 1.50], family: QDD_MICRO, default_q: 0.0,  kp: 45.0, kd: 2.2, can_id: 25}
+  - {name: right_elbow_pitch,    type: hinge, axis: [0, 1, 0], range_rad: [-2.20, 0.10], family: QDD_MICRO, default_q: -0.35, kp: 50.0, kd: 2.5, can_id: 26}
+  - {name: right_wrist_yaw,      type: hinge, axis: [0, 0, 1], range_rad: [-2.20, 2.20], family: QDD_MICRO, default_q: 0.0,  kp: 25.0, kd: 1.2, can_id: 27}
+  - {name: right_wrist_pitch,    type: hinge, axis: [0, 1, 0], range_rad: [-1.75, 1.75], family: QDD_MICRO, default_q: 0.0,  kp: 25.0, kd: 1.2, can_id: 28}
+
+  # Right Parallel Gripper (2 DoF)
+  - {name: right_finger_left,  type: slide, axis: [0, 1, 0],  range_rad: [0.004, 0.045], family: GRIPPER_LINEAR, default_q: 0.038, kp: 1800.0, kd: 40.0, can_id: 29}
+  - {name: right_finger_right, type: slide, axis: [0, -1, 0], range_rad: [0.004, 0.045], family: GRIPPER_LINEAR, default_q: 0.038, kp: 1800.0, kd: 40.0, can_id: 30}
 
   # Head (2 DoF)
-  - {name: neck_yaw,   axis: [0, 0, 1], range_rad: [-1.20, 1.20], family: QDD_MICRO, default_q: 0.0, kp: 20.0, kd: 1.0, can_id: 22}
-  - {name: neck_pitch, axis: [0, 1, 0], range_rad: [-0.55, 0.55], family: QDD_MICRO, default_q: 0.0, kp: 20.0, kd: 1.0, can_id: 23}
+  - {name: neck_yaw,   type: hinge, axis: [0, 0, 1], range_rad: [-1.20, 1.20], family: QDD_MICRO, default_q: 0.0, kp: 20.0, kd: 1.0, can_id: 31}
+  - {name: neck_pitch, type: hinge, axis: [0, 1, 0], range_rad: [-0.55, 0.70], family: QDD_MICRO, default_q: 0.0, kp: 20.0, kd: 1.0, can_id: 32}

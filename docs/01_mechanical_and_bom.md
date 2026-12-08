@@ -3,7 +3,7 @@
 ## Target Morphology
 - **Height:** ~1.30 m (standing pelvis center `z = 0.7438 m`, head crown `~1.32 m`)
 - **Total Mass:** `31.100 kg` (single source of truth in `config/robot_spec.yaml`)
-- **Active DoF:** `23` (`12` leg + `1` torso waist yaw + `8` arm + `2` head)
+- **Active DoF:** `32` (`12` leg + `2` torso yaw/pitch + `12` arm with 2-DoF wrists + `4` parallel gripper jaws + `2` head)
 - **Bus Voltage:** `48 V` DC (`576 Wh` 13S Li-Ion pack, `1.62 h` estimated walking runtime)
 
 ## Parametric Generator Pipeline

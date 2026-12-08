@@ -66,12 +66,21 @@ class WholeBodyBalanceController:
             f_foot = np.array([0.0, 0.0, -w * self.supported_mass * self.g], dtype=np.float64)
             tau_ff[idx] = J_leg.T @ f_foot
 
-        # Simple arm gravity compensation for shoulder pitch
-        m_arm = self.kin.masses["upper_arm"] + self.kin.masses["forearm"]
-        l_arm_eff = 0.22
+        # Upper-body gravity compensation for shoulder pitch and waist pitch
+        m_arm = (
+            self.kin.masses["upper_arm"]
+            + self.kin.masses["forearm"]
+            + self.kin.masses["wrist_yaw_link"]
+            + self.kin.masses["hand_palm"]
+            + 2.0 * self.kin.masses["finger"]
+        )
+        l_arm_eff = 0.23
+        wp = float(q[self.kin.jidx["waist_pitch"]])
+        m_upper = self.kin.masses["torso"] + self.kin.masses["head"] + 2.0 * m_arm
+        tau_ff[self.kin.jidx["waist_pitch"]] = -m_upper * self.g * 0.18 * np.sin(wp)
         for side in ("left", "right"):
             sp_i = self.kin.jidx[f"{side}_shoulder_pitch"]
-            tau_ff[sp_i] = m_arm * self.g * l_arm_eff * np.sin(q[sp_i]) * 0.5
+            tau_ff[sp_i] = m_arm * self.g * l_arm_eff * np.sin(q[sp_i] + wp) * 0.5
         return tau_ff
 
     def step(
