@@ -28,6 +28,8 @@ class FloatingBaseEstimator:
     def __init__(self, kin: HumanoidKinematics, dt: float = 0.002) -> None:
         self.kin = kin
         self.dt = dt
+        sim_cfg = self.kin.spec.get("simulation", {})
+        self.contact_threshold_n = float(sim_cfg.get("contact_detection_threshold_n", 15.0))
         self.rpy = np.zeros(3, dtype=np.float64)
         self.pelvis_pos = np.array([0.0, 0.0, 0.7438], dtype=np.float64)
         self.pelvis_vel = np.zeros(3, dtype=np.float64)
@@ -67,8 +69,8 @@ class FloatingBaseEstimator:
         rot_wb = _rotz(float(self.rpy[2])) @ _roty(float(self.rpy[1])) @ _rotx(float(self.rpy[0]))
 
         # 2. Foot contact detection
-        left_in = bool(np.sum(left_contacts) > 15.0)
-        right_in = bool(np.sum(right_contacts) > 15.0)
+        left_in = bool(np.sum(left_contacts) > self.contact_threshold_n)
+        right_in = bool(np.sum(right_contacts) > self.contact_threshold_n)
 
         # 3. Kinematic velocity & height from stance feet
         kin_vels = []

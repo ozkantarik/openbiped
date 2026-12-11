@@ -585,11 +585,43 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
-    """Generate MJCF, URDF, and SHA-256 manifest."""
+def artifact_paths(out_root: Path | None = None) -> dict[str, Path]:
+    """Return the generated-description paths for the default layout or a preset root."""
+    if out_root is None:
+        root = REPO_ROOT / "description"
+        return {
+            "mjcf_dir": root / "mjcf",
+            "robot_xml": root / "mjcf" / "openbiped.xml",
+            "scene_xml": root / "mjcf" / "scene.xml",
+            "household_xml": root / "mjcf" / "household_scene.xml",
+            "urdf_path": root / "urdf" / "openbiped.urdf",
+            "manifest_path": root / "manifest.json",
+        }
+    root = Path(out_root)
+    return {
+        "mjcf_dir": root / "mjcf",
+        "robot_xml": root / "mjcf" / "openbiped.xml",
+        "scene_xml": root / "mjcf" / "scene.xml",
+        "household_xml": root / "mjcf" / "household_scene.xml",
+        "urdf_path": root / "urdf" / "openbiped.urdf",
+        "manifest_path": root / "manifest.json",
+    }
+
+
+def _manifest_key(path: Path, base: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(base.resolve()))
+    except ValueError:
+        return str(path.resolve())
+
+
+def generate_all(spec_path: Path = DEFAULT_SPEC_PATH, out_root: Path | None = None) -> Path:
+    """Generate MJCF, URDF, and SHA-256 manifest (repo layout or a preset output root)."""
     spec = load_spec(spec_path)
-    mjcf_dir = REPO_ROOT / "description" / "mjcf"
-    urdf_path = REPO_ROOT / "description" / "urdf" / "openbiped.urdf"
+    paths = artifact_paths(out_root)
+    mjcf_dir = paths["mjcf_dir"]
+    urdf_path = paths["urdf_path"]
+    base = REPO_ROOT if out_root is None else Path(out_root)
     robot_xml, scene_xml = generate_mjcf(spec, mjcf_dir)
     from description.household_scene_gen import generate_household_scene
 
@@ -602,14 +634,14 @@ def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
         "dof": len(spec["joints"]),
         "standing_pelvis_z_m": round(compute_standing_pelvis_z(spec), 6),
         "checksums": {
-            "config/robot_spec.yaml": sha256_file(spec_path),
-            "description/mjcf/openbiped.xml": sha256_file(robot_xml),
-            "description/mjcf/scene.xml": sha256_file(scene_xml),
-            "description/mjcf/household_scene.xml": sha256_file(household_xml),
-            "description/urdf/openbiped.urdf": sha256_file(urdf_path),
+            _manifest_key(Path(spec_path), base): sha256_file(Path(spec_path)),
+            _manifest_key(robot_xml, base): sha256_file(robot_xml),
+            _manifest_key(scene_xml, base): sha256_file(scene_xml),
+            _manifest_key(household_xml, base): sha256_file(household_xml),
+            _manifest_key(urdf_path, base): sha256_file(urdf_path),
         },
     }
-    manifest_path = REPO_ROOT / "description" / "manifest.json"
+    manifest_path = paths["manifest_path"]
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest_path
 

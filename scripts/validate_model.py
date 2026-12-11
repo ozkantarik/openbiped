@@ -6,26 +6,39 @@ import json
 import sys
 import warnings
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import mujoco
 import numpy as np
 
-from description.generator import DEFAULT_SPEC_PATH, REPO_ROOT, load_spec, sha256_file
+from description.generator import (
+    DEFAULT_SPEC_PATH,
+    REPO_ROOT,
+    artifact_paths,
+    load_spec,
+    sha256_file,
+)
 
 
-def validate_all() -> None:
-    spec = load_spec(DEFAULT_SPEC_PATH)
-    manifest_path = REPO_ROOT / "description" / "manifest.json"
+def validate_model(spec_path: Path = DEFAULT_SPEC_PATH, out_root: Path | None = None) -> None:
+    """Validate a robot preset generated from spec_path (repo layout or an output root)."""
+    spec = load_spec(spec_path)
+    paths = artifact_paths(out_root)
+    manifest_base = REPO_ROOT if out_root is None else Path(out_root)
+    manifest_path = paths["manifest_path"]
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     # 1. Verify SHA-256 manifest
     for rel_path, expected_hash in manifest["checksums"].items():
-        actual_hash = sha256_file(REPO_ROOT / rel_path)
+        path = Path(rel_path)
+        if not path.is_absolute():
+            path = manifest_base / path
+        actual_hash = sha256_file(path)
         if actual_hash != expected_hash:
             raise AssertionError(f"Checksum mismatch for {rel_path}: {actual_hash} != {expected_hash}")
 
     # 2. Verify URDF mass & positive-definite inertias
-    urdf_root = ET.parse(REPO_ROOT / "description" / "urdf" / "openbiped.urdf").getroot()
+    urdf_root = ET.parse(paths["urdf_path"]).getroot()
     urdf_masses = []
     for link in urdf_root.findall("link"):
         iner = link.find("inertial")
@@ -42,7 +55,7 @@ def validate_all() -> None:
     assert abs(sum(urdf_masses) - expected_mass) < 1e-4, f"URDF mass {sum(urdf_masses)} != {expected_mass}"
 
     # 3. Compile MJCF & scene in MuJoCo with zero warnings
-    scene_path = REPO_ROOT / "description" / "mjcf" / "scene.xml"
+    scene_path = paths["scene_xml"]
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         model = mujoco.MjModel.from_xml_path(str(scene_path))
@@ -89,9 +102,14 @@ def validate_all() -> None:
         assert "floor" in (g1, g2), f"Self-collision detected between {g1} and {g2}"
 
     print(
-        f"Validation PASSED: mass={mj_mass:.3f} kg, dof={model.nu}, "
+        f"Validation PASSED [{manifest['robot']}]: mass={mj_mass:.3f} kg, dof={model.nu}, "
         f"foot_z={data.site_xpos[id_lf][2]:.6f} m, contacts={data.ncon} (floor-only)"
     )
+
+
+def validate_all() -> None:
+    """Validate the default Series 2 robot in the repository layout."""
+    validate_model(DEFAULT_SPEC_PATH)
 
 
 if __name__ == "__main__":
