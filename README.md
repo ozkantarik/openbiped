@@ -37,7 +37,7 @@ make verify-all
 PYTHONPATH=. .venv/bin/python -m cognitive.mcp_server
 ```
 
-Exposed MCP tools: `get_state`, `stand`, `walk_velocity`, `point_hand`, `crouch`, `emergency_stop`, **`run_household_chore`** (`pick_and_place_cup`, `wipe_table_surface`, `open_drawer`, `bimanual_carry_laundry`, `tidy_kitchen`).
+Exposed MCP tools: `get_state`, `stand`, `walk_velocity`, `point_hand`, `crouch`, `emergency_stop`, **`run_household_chore`** (`pick_and_place_cup`, `wipe_table_surface`, `open_drawer`, `close_drawer`, `bimanual_carry_laundry`, `tidy_kitchen`).
 
 ## Measured Verification Benchmarks (`Series 2 / v0.2.0`)
 
@@ -53,6 +53,7 @@ All numbers below are live-measured by `make verify-all` (`scripts/benchmark_all
 | **Chore 1 — Kitchen Cup Pick & Place** | Lift `0.102 m`, Tray transport `0.0847 m`, Grip `79.09 N` | Real contact lift & place |
 | **Chore 2 — Countertop Surface Wiping** | Sponge displacement `0.0784 m`, Upright balance | Real tabletop sweep |
 | **Chore 3 — Articulated Drawer Opening** | Drawer opened `0.1459 m` (`14.59 cm`), Max tilt `2.68°` | Real T-bar pull >= `0.07 m` |
+| **Chore 3b — Articulated Drawer Closing** | Drawer `0.17 m → 0.0046 m`, Max tilt `1.97°`, zero self-collisions (also passes friction `0.65`/`1.30`) | Real palm push <= `0.02 m`, tilt < `10°` |
 | **Chore 4 — Walk + Bimanual Laundry Lift** | Approach walk `0.1411 m`, Box lifted `0.080 m` | Loco-manipulation lift >= `0.05 m` |
 
 ## Documentation

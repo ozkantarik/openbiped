@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+SIM2REAL_STRESS_FRICTION_RANGE: tuple[float, float] = (0.65, 1.30)
+
 
 @dataclass
 class DomainRandConfig:
@@ -79,3 +81,24 @@ class DomainRandomizer:
         gyro_n = gyro + self.rng.normal(0.0, self.cfg.gyro_noise_std, size=gyro.shape)
         acc_n = acc + self.rng.normal(0.0, self.cfg.acc_noise_std, size=acc.shape)
         return q_n, dq_n, gyro_n, acc_n
+
+
+def sim2real_stress_randomizer(
+    seed: int = 0,
+    friction_range: tuple[float, float] = SIM2REAL_STRESS_FRICTION_RANGE,
+) -> DomainRandomizer:
+    """Domain randomizer for sim2real stress checks.
+
+    Scales every geom's sliding friction by a factor drawn per episode from
+    ``friction_range`` (default 0.65-1.30) while keeping mass, motor strength
+    and actuation delay nominal, so a chore's friction sensitivity can be
+    isolated.  Pass ``friction_range=(s, s)`` for a deterministic endpoint.
+    """
+    cfg = DomainRandConfig(
+        enabled=True,
+        friction_range=friction_range,
+        mass_scale_range=(1.0, 1.0),
+        motor_strength_range=(1.0, 1.0),
+        delay_steps_range=(0, 0),
+    )
+    return DomainRandomizer(cfg, seed=seed)

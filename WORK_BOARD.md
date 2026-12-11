@@ -25,7 +25,8 @@ Tracks execution phases, Series 2 domestic upgrades, task statuses (`[PENDING]`,
 - **Closed-Loop LIPM Walking (5.0 s):** `0.591 m` forward travel (`min_z = 0.7194 m`, `max_tilt = 14.47 deg`)
 - **ONNX Inference Latency (32 DoF):** Mean `0.132 ms`, P95 `0.213 ms` (250 steps @ 50 Hz)
 - **Household Chores:** Cup lift `0.102 m` / tray `0.0847 m` (`79.09 N` grip), Wipe `0.0784 m`, Drawer `0.1459 m`, Walk+Bimanual lift `0.1411 m` walk / `0.080 m` lift
-- **Total Passing Tests:** `18 passed` across 7 test modules (`ruff check .` 0 errors)
+- **Drawer Closing (issue #10):** `close_drawer` palm-push from `0.17 m` open to `0.0046 m`, max tilt `1.97°`, zero self-collision steps; passes `sim2real_stress` friction endpoints `0.65` / `1.30` (final `0.0038 m` / `0.0043 m`)
+- **Total Passing Tests:** `22 passed` across 8 test modules (`ruff check .` 0 errors, incl. 4 `close_drawer` tests)
 
 ## Diagnostic & Root-Cause Log
 - **Phase 2/3 Standing Pitch Sag:** Uncompensated joint PD sagged backward under gravity; fixed via Jacobian-transpose leg support feedforward (`compute_gravity_feedforward`) and foot-offset centering (`0.020 m`).

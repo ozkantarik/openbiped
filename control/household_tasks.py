@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import numpy as np
 
@@ -20,7 +21,6 @@ R_PALM_FORWARD = _roty(-0.5 * np.pi)
 # Palm pointing -Z downward (for tabletop wiping / top pressing)
 R_PALM_DOWN = np.eye(3, dtype=np.float64)
 
-
 @dataclass
 class ChoreResult:
     chore_name: str
@@ -29,6 +29,27 @@ class ChoreResult:
     min_pelvis_z_m: float
     max_tilt_deg: float
     metrics: dict[str, float]
+
+
+# Registry of named household chores, populated via @register_chore.
+CHORE_REGISTRY: dict[str, Callable[..., ChoreResult]] = {}
+
+_F = TypeVar("_F", bound=Callable[..., ChoreResult])
+
+
+def register_chore(name: str) -> Callable[[_F], _F]:
+    """Decorator registering a HouseholdChoreExecutor method under ``name``."""
+
+    def decorator(func: _F) -> _F:
+        CHORE_REGISTRY[name] = func
+        return func
+
+    return decorator
+
+
+def get_registered_chore(name: str) -> Callable[..., ChoreResult] | None:
+    """Return the executor method registered as ``name``, if any."""
+    return CHORE_REGISTRY.get(name)
 
 
 class HouseholdChoreExecutor:
@@ -40,6 +61,7 @@ class HouseholdChoreExecutor:
         self.balance = WholeBodyBalanceController(self.kin)
         self.gait = LIPMGaitPlanner(self.kin)
         self.est = FloatingBaseEstimator(self.kin, dt=self.env.engine.dt)
+        self._robot_body_ids = getattr(self.env, "robot_body_ids", frozenset())
 
     def _set_gripper(self, q_des: np.ndarray, side: str, opening_m: float) -> None:
         for idx in self.kin.gripper_indices[side]:
@@ -73,6 +95,9 @@ class HouseholdChoreExecutor:
                 tilt = float(np.degrees(max(abs(snap.robot_obs.pelvis_rpy[0]), abs(snap.robot_obs.pelvis_rpy[1]))))
                 stats["max_tilt_deg"] = max(stats["max_tilt_deg"], tilt)
                 stats["min_pelvis_z_m"] = min(stats["min_pelvis_z_m"], float(snap.robot_obs.pelvis_pos[2]))
+                stats["self_collision_steps"] = stats.get("self_collision_steps", 0.0) + (
+                    1.0 if self._has_self_collision() else 0.0
+                )
             if logger is not None and (k % self.env.engine.decimation == 0):
                 o = snap.robot_obs
                 logger.log(
@@ -81,6 +106,21 @@ class HouseholdChoreExecutor:
                     o.left_grf_z, o.right_grf_z,
                 )
         return snap
+
+    def _has_self_collision(self) -> bool:
+        """True when any contact joins two geoms belonging to the robot itself."""
+        if not self._robot_body_ids:
+            return False
+        model = self.env.engine.model
+        data = self.env.engine.data
+        for i in range(data.ncon):
+            con = data.contact[i]
+            if (
+                int(model.geom_bodyid[int(con.geom1)]) in self._robot_body_ids
+                and int(model.geom_bodyid[int(con.geom2)]) in self._robot_body_ids
+            ):
+                return True
+        return False
 
     def _world_to_pelvis(self, snap: HouseholdSnapshot, world_xyz: np.ndarray) -> np.ndarray:
         return world_xyz - snap.robot_obs.pelvis_pos
@@ -279,6 +319,139 @@ class HouseholdChoreExecutor:
             min_pelvis_z_m=stats["min_pelvis_z_m"],
             max_tilt_deg=stats["max_tilt_deg"],
             metrics={"drawer_opening_m": round(opening, 4)},
+        )
+
+    @register_chore("close_drawer")
+    def run_close_drawer(
+        self,
+        plot_path: Path | None = None,
+        drawer_opening_m: float = 0.17,
+        friction_scale: float | None = None,
+        pelvis_x_offset: float = -0.10,
+    ) -> ChoreResult:
+        """Push an open kitchen drawer shut with a closed right palm.
+
+        Starts from ``drawer_opening_m`` (default 0.17 m, i.e. ``drawer_slide``
+        well past the 0.14 m opened threshold) with the robot stepped back so
+        the open drawer front clears the legs.  The right hand approaches the
+        drawer flange, a hand-mounted egocentric depth camera refines the
+        flange alignment from depth hits, and the closed gripper then pushes
+        the flange straight back along +X in graded steps until the slide is
+        shut (``drawer_opening_m <= 0.02``), before retracting clear.
+        """
+        snap = self.env.reset(pelvis_x_offset=pelvis_x_offset, drawer_opening_m=drawer_opening_m)
+        if friction_scale is not None:
+            # env.reset() re-applies domain randomization; scaling afterwards
+            # pins every geom's sliding friction for this episode.
+            self.env.set_friction_scale(friction_scale)
+            snap = self.env.snapshot()
+        self.est.reset(init_z=float(snap.robot_obs.pelvis_pos[2]), init_rpy=snap.robot_obs.pelvis_rpy)
+        logger = TelemetryLogger()
+        stats = {"max_tilt_deg": 0.0, "min_pelvis_z_m": float(snap.robot_obs.pelvis_pos[2])}
+
+        opening_initial = float(snap.drawer_opening_m)
+        # Drawer handle flange: center x when shut, and its front face x.
+        handle_closed_x = float(snap.drawer_handle_pos[0] + snap.drawer_opening_m)
+        handle_half_x = 0.008  # drawer_handle geom half-size along X in the MJCF
+        front_closed_x = handle_closed_x - handle_half_x
+        front_x = front_closed_x - opening_initial
+        # Closed fingers form the pushing block; fingertip sits ~4 mm ahead
+        # of the hand site, and targets lead the flange by 10 mm to absorb
+        # static arm PD sag without slamming the slide stop.
+        tip_lead_m = 0.004
+        push_lead_m = 0.010
+
+        def site_x_for_opening(opening: float, ref_front_closed_x: float) -> float:
+            return ref_front_closed_x - opening - tip_lead_m + push_lead_m
+
+        wp = 0.30
+        q_cur = self.kin.default_q.copy()
+        self._set_gripper(q_cur, "right", 0.005)
+
+        # 1. High pre-push pose in front of (and above) the open flange.
+        p_pre = self._world_to_pelvis(snap, np.array([front_x - 0.10, -0.18, 0.74]))
+        q_pre = self._plan_arm_pose(q_cur, "right", p_pre, R_PALM_FORWARD, waist_pitch=wp)
+        self._set_gripper(q_pre, "right", 0.005)
+        snap = self._run_interpolated_phase(snap, q_cur, q_pre, 0.6, com_x_offset_m=0.012, logger=logger, stats=stats)
+
+        # 2. Descend to just in front of the flange at flange height.
+        p_align = self._world_to_pelvis(snap, np.array([front_x - 0.035, -0.18, 0.68]))
+        q_align = self._plan_arm_pose(q_pre, "right", p_align, R_PALM_FORWARD, waist_pitch=wp)
+        self._set_gripper(q_align, "right", 0.005)
+        snap = self._run_interpolated_phase(snap, q_pre, q_align, 0.5, com_x_offset_m=0.015, logger=logger, stats=stats)
+
+        # 3. Egocentric depth alignment: refine flange y/z/front-x from the
+        #    hand-mounted camera; fall back to the snapshot pose if the
+        #    flange is out of view.
+        align_y, align_z = -0.18, 0.68
+        ref_front_closed_x = front_closed_x
+        cam_estimate = self.env.make_depth_camera(site_name="right_hand_site").locate_drawer_handle()
+        if cam_estimate is not None:
+            align_y = float(cam_estimate[1])
+            align_z = float(cam_estimate[2])
+            ref_front_closed_x = float(cam_estimate[0] + handle_half_x + snap.drawer_opening_m)
+            p_cam = self._world_to_pelvis(
+                snap, np.array([float(cam_estimate[0]) - 0.035, align_y, align_z])
+            )
+            q_cam = self._plan_arm_pose(q_align, "right", p_cam, R_PALM_FORWARD, waist_pitch=wp)
+            self._set_gripper(q_cam, "right", 0.005)
+            snap = self._run_interpolated_phase(
+                snap, q_align, q_cam, 0.4, com_x_offset_m=0.015, logger=logger, stats=stats
+            )
+            q_align = q_cam
+
+        # 4. Palm push: graded steps along +X to shut, leaning the CoM
+        #    forward (com_x_offset) to brace the drawer reaction.  Waist
+        #    pitch eases off as the arm extends, keeping the torso braced.
+        q_prev = q_align
+        for desired_opening, waist_pitch in ((0.10, 0.30), (0.05, 0.26), (0.0, 0.22)):
+            p_push = self._world_to_pelvis(
+                snap,
+                np.array([site_x_for_opening(desired_opening, ref_front_closed_x), align_y, align_z]),
+            )
+            q_push = self._plan_arm_pose(q_prev, "right", p_push, R_PALM_FORWARD, waist_pitch=waist_pitch)
+            self._set_gripper(q_push, "right", 0.005)
+            snap = self._run_interpolated_phase(
+                snap, q_prev, q_push, 0.7, com_x_offset_m=0.020, logger=logger, stats=stats
+            )
+            q_prev = q_push
+
+        # 5. Retract straight back clear of the shut flange (no drag-open).
+        p_retract = self._world_to_pelvis(
+            snap, np.array([ref_front_closed_x - 0.09, align_y, align_z])
+        )
+        q_retract = self._plan_arm_pose(q_prev, "right", p_retract, R_PALM_FORWARD, waist_pitch=0.22)
+        self._set_gripper(q_retract, "right", 0.005)
+        snap = self._run_interpolated_phase(
+            snap, q_prev, q_retract, 0.5, com_x_offset_m=0.012, logger=logger, stats=stats
+        )
+
+        if plot_path is not None:
+            logger.plot_diagnostics(plot_path, title="Series 2 Chore: Articulated Drawer Closing")
+
+        opening_final = float(snap.drawer_opening_m)
+        ok = (
+            opening_final <= 0.02
+            and stats["max_tilt_deg"] < 10.0
+            and stats["min_pelvis_z_m"] > 0.65
+            and stats.get("self_collision_steps", 0.0) == 0.0
+        )
+        metrics = {
+            "drawer_opening_m": round(opening_final, 4),
+            "drawer_final_opening_m": round(opening_final, 4),
+            "drawer_initial_opening_m": round(opening_initial, 4),
+            "drawer_closed_m": round(opening_initial - opening_final, 4),
+            "self_collision_steps": float(stats.get("self_collision_steps", 0.0)),
+        }
+        if friction_scale is not None:
+            metrics["friction_scale"] = round(float(friction_scale), 4)
+        return ChoreResult(
+            chore_name="close_drawer",
+            success=ok,
+            duration_s=snap.time_s,
+            min_pelvis_z_m=stats["min_pelvis_z_m"],
+            max_tilt_deg=stats["max_tilt_deg"],
+            metrics=metrics,
         )
 
     def run_walk_and_bimanual_carry(self, plot_path: Path | None = None) -> ChoreResult:

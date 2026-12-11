@@ -4,12 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from control.household_tasks import HouseholdChoreExecutor, serialize_chore_result
+from control.household_tasks import (
+    HouseholdChoreExecutor,
+    register_chore,
+    serialize_chore_result,
+)
+
+__all__ = ["CHORE_CATALOG", "HouseholdPlanner", "register_chore"]
 
 CHORE_CATALOG = (
     "pick_and_place_cup",
     "wipe_table_surface",
     "open_drawer",
+    "close_drawer",
     "bimanual_carry_laundry",
 )
 
@@ -25,6 +32,7 @@ class HouseholdPlanner:
             "pick_and_place_cup": self.executor.run_pick_and_place_cup,
             "wipe_table_surface": self.executor.run_wipe_table,
             "open_drawer": self.executor.run_open_drawer,
+            "close_drawer": self.executor.run_close_drawer,
             "bimanual_carry_laundry": self.executor.run_walk_and_bimanual_carry,
         }
         if chore == "tidy_kitchen":
