@@ -16,8 +16,8 @@ class BalanceTargets:
 
     q_des: np.ndarray
     dq_des: np.ndarray | None = None
-    com_x_offset_m: float = 0.018
-    com_y_offset_m: float = 0.0
+    com_x_offset_m: float | None = None
+    com_y_offset_m: float | None = None
     com_vel_x_ref: float = 0.0
     com_vel_y_ref: float = 0.0
     target_roll_rad: float = 0.0
@@ -44,6 +44,11 @@ class WholeBodyBalanceController:
         self.g = 9.81
         # Upper body mass carried by legs in standing
         self.supported_mass = self.kin.total_mass - 2.0 * self.kin.masses["foot"]
+        # Scale the neutral CoM lead with morphology so presets of any size stand cleanly.
+        nominal_pelvis_z = float(
+            self.spec["robot"].get("nominal_standing_pelvis_z_m", 0.74384)
+        )
+        self.default_com_x_offset_m = 0.018 * nominal_pelvis_z / 0.74384
 
     def compute_gravity_feedforward(
         self,
@@ -116,8 +121,12 @@ class WholeBodyBalanceController:
 
         err_pitch = targets.target_pitch_rad - pitch
         err_roll = targets.target_roll_rad - roll
-        err_com_x = targets.com_x_offset_m - float(com_rel_world[0])
-        err_com_y = targets.com_y_offset_m - float(com_rel_world[1])
+        com_x_offset = (
+            self.default_com_x_offset_m if targets.com_x_offset_m is None else targets.com_x_offset_m
+        )
+        com_y_offset = 0.0 if targets.com_y_offset_m is None else targets.com_y_offset_m
+        err_com_x = com_x_offset - float(com_rel_world[0])
+        err_com_y = com_y_offset - float(com_rel_world[1])
 
         v_body = est.rot_wb.T @ est.pelvis_vel
 

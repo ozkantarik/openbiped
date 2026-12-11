@@ -28,6 +28,9 @@ class FloatingBaseEstimator:
     def __init__(self, kin: HumanoidKinematics, dt: float = 0.002) -> None:
         self.kin = kin
         self.dt = dt
+        sim_cfg = self.kin.spec.get("simulation", {})
+        self.contact_threshold_n = float(sim_cfg.get("contact_detection_threshold_n", 15.0))
+        self.attitude_filter_alpha = float(sim_cfg.get("attitude_filter_alpha", 0.012))
         self.rpy = np.zeros(3, dtype=np.float64)
         self.pelvis_pos = np.array([0.0, 0.0, 0.7438], dtype=np.float64)
         self.pelvis_vel = np.zeros(3, dtype=np.float64)
@@ -64,7 +67,7 @@ class FloatingBaseEstimator:
             ax, ay, az = float(imu_acc[0]), float(imu_acc[1]), float(imu_acc[2])
             acc_roll = float(np.arctan2(ay, az))
             acc_pitch = float(np.arctan2(-ax, np.sqrt(ay * ay + az * az)))
-            alpha_att = 0.012
+            alpha_att = self.attitude_filter_alpha
             self.rpy[0] = (1.0 - alpha_att) * gyro_pred[0] + alpha_att * acc_roll
             self.rpy[1] = (1.0 - alpha_att) * gyro_pred[1] + alpha_att * acc_pitch
             self.rpy[2] = gyro_pred[2]
@@ -74,8 +77,8 @@ class FloatingBaseEstimator:
         rot_wb = _rotz(float(self.rpy[2])) @ _roty(float(self.rpy[1])) @ _rotx(float(self.rpy[0]))
 
         # 2. Foot contact detection
-        left_in = bool(np.sum(left_contacts) > 15.0)
-        right_in = bool(np.sum(right_contacts) > 15.0)
+        left_in = bool(np.sum(left_contacts) > self.contact_threshold_n)
+        right_in = bool(np.sum(right_contacts) > self.contact_threshold_n)
 
         # 3. Kinematic velocity, height & stance-anchor XY odometry from stance feet
         kin_vels = []

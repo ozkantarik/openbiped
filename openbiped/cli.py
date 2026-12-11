@@ -8,6 +8,8 @@ import sys
 import time
 from pathlib import Path
 
+from description.generator import DEFAULT_SPEC_PATH
+
 
 def _cmd_doctor() -> int:
     import mujoco
@@ -33,14 +35,25 @@ def _cmd_doctor() -> int:
     return 0
 
 
-def _cmd_validate() -> int:
-    from description.generator import generate_all
+def _cmd_validate(args: argparse.Namespace) -> int:
+    from description.generator import DEFAULT_SPEC_PATH, REPO_ROOT, generate_all, load_spec
     from hardware.sizing import export_hardware_artifacts
-    from scripts.validate_model import validate_all
+    from scripts.validate_model import validate_all, validate_model
 
-    generate_all()
-    export_hardware_artifacts()
-    validate_all()
+    spec_path = Path(args.config)
+    if args.output is not None:
+        out_root = Path(args.output)
+    elif spec_path.resolve() == DEFAULT_SPEC_PATH.resolve():
+        out_root = None
+    else:
+        out_root = REPO_ROOT / "build" / str(load_spec(spec_path)["robot"]["name"])
+
+    generate_all(spec_path, out_root)
+    if out_root is None:
+        export_hardware_artifacts()
+        validate_all()
+    else:
+        validate_model(spec_path, out_root)
     return 0
 
 
@@ -106,7 +119,17 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check Python, MuJoCo, ONNX, and CPU ego-depth camera readiness")
-    sub.add_parser("validate", help="Regenerate MJCF/URDF, BOM, and run validation checks")
+    p_validate = sub.add_parser("validate", help="Regenerate MJCF/URDF, BOM, and run validation checks")
+    p_validate.add_argument(
+        "--config",
+        default=str(DEFAULT_SPEC_PATH),
+        help="Path to a robot YAML spec (default: config/robot_spec.yaml)",
+    )
+    p_validate.add_argument(
+        "--output",
+        default=None,
+        help="Directory for generated MJCF/URDF/manifest (default: in-repo build/<robot>)",
+    )
 
     p_studio = sub.add_parser("studio", help="Launch zero-GPU Three.js WebGL studio or export static replay")
     p_studio.add_argument("--host", default="127.0.0.1")
@@ -131,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "doctor":
         return _cmd_doctor()
     if args.command == "validate":
-        return _cmd_validate()
+        return _cmd_validate(args)
     if args.command == "studio":
         return _cmd_studio(args)
     if args.command == "chore":

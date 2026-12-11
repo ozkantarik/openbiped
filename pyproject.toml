@@ -31,7 +31,7 @@ openbiped = "openbiped.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["openbiped*", "description*", "hardware*", "sim*", "control*", "learning*", "hal*", "cognitive*", "perception*", "viz*"]
+include = ["openbiped*", "description*", "hardware*", "sim*", "control*", "learning*", "hal*", "cognitive*", "perception*", "viz*", "scripts*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
