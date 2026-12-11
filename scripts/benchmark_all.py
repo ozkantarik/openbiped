@@ -89,6 +89,7 @@ def run_benchmarks() -> dict[str, float]:
     cup = ex.run_pick_and_place_cup()
     wipe = ex.run_wipe_table()
     drawer = ex.run_open_drawer()
+    drawer_close = ex.run_close_drawer()
     bimanual = ex.run_walk_and_bimanual_carry()
 
     metrics = {
@@ -110,6 +111,9 @@ def run_benchmarks() -> dict[str, float]:
         "chore_cup_grip_n": cup.metrics["gripper_contact_n"],
         "chore_wipe_disp_m": wipe.metrics["sponge_wipe_displacement_m"],
         "chore_drawer_open_m": drawer.metrics["drawer_opening_m"],
+        "chore_drawer_close_initial_m": drawer_close.metrics["drawer_initial_opening_m"],
+        "chore_drawer_close_final_m": drawer_close.metrics["drawer_final_opening_m"],
+        "chore_drawer_close_max_tilt_deg": float(drawer_close.max_tilt_deg),
         "chore_bimanual_walk_x_m": bimanual.metrics["approach_walk_x_m"],
         "chore_bimanual_lift_m": bimanual.metrics["laundry_lift_m"],
     }

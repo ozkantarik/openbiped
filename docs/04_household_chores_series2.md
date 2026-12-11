@@ -10,6 +10,7 @@ OpenBiped **Series 2 (`v0.2.0`)** upgrades the humanoid from 23 DoF locomotion-o
 1. **`pick_and_place_cup`:** High counter-clearing pre-grasp, parallel-jaw grasp, vertical lift, lateral transport, and placement on serving tray.
 2. **`wipe_table_surface`:** Coordinated `waist_yaw` + left-arm scrubbing sweep pushing cleaning sponge across countertop.
 3. **`open_drawer`:** Approaching T-bar drawer flange with open jaws, interlocking behind stem, and pulling open along slide axis while bracing bipedal stance.
-4. **`bimanual_carry_laundry`:** Closed-loop LIPM approach walk up to counter followed by bimanual clamping and lifting of the laundry parcel.
+4. **`close_drawer`:** Starting from an opened drawer (`drawer_slide >= 0.14 m`), aligning the closed right palm with the flange using the hand-mounted egocentric depth camera (`sim/depth_camera.py`), and pushing the drawer shut (`drawer_slide <= 0.02 m`) in graded steps while bracing against the reaction. Verified under `sim2real_stress` friction randomization (0.65–1.30, `sim/domain_rand.py`).
+5. **`bimanual_carry_laundry`:** Closed-loop LIPM approach walk up to counter followed by bimanual clamping and lifting of the laundry parcel.
 
-All 4 chores are callable directly over JSON-RPC via the `run_household_chore` MCP tool (`cognitive/mcp_server.py`).
+All 5 chores are callable directly over JSON-RPC via the `run_household_chore` MCP tool (`cognitive/mcp_server.py`).

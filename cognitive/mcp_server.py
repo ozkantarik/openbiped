@@ -79,6 +79,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
                         "pick_and_place_cup",
                         "wipe_table_surface",
                         "open_drawer",
+                        "close_drawer",
                         "bimanual_carry_laundry",
                         "tidy_kitchen",
                     ],
