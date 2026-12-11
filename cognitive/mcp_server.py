@@ -1,4 +1,4 @@
-"""Standards-compliant Model Context Protocol (MCP) JSON-RPC 2.0 stdio server."""
+"""Standards-compliant Model Context Protocol (MCP) JSON-RPC 2.0 stdio server with unified HAL world."""
 
 from __future__ import annotations
 
@@ -6,96 +6,130 @@ import json
 import sys
 from typing import Any
 
+from cognitive.chore_registry import GLOBAL_CHORE_REGISTRY
 from cognitive.household_planner import HouseholdPlanner
 from cognitive.skills import CognitiveSkillExecutor
+from control.household_tasks import HouseholdChoreExecutor
+from hal.interface import MuJoCoHAL
+from sim.household_env import HouseholdSimEnv
 
-TOOLS_SCHEMA: list[dict[str, Any]] = [
-    {
-        "name": "get_state",
-        "description": "Read current humanoid telemetry (pelvis height, RPY tilt, foot contact forces, motor temperatures, E-stop status).",
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-    },
-    {
-        "name": "stand",
-        "description": "Hold active closed-loop bipedal standing balance for duration_s seconds.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"duration_s": {"type": "number", "default": 0.5, "minimum": 0.1, "maximum": 5.0}},
+
+def build_tools_schema() -> list[dict[str, Any]]:
+    chore_names = GLOBAL_CHORE_REGISTRY.names() + ["tidy_kitchen"]
+    return [
+        {
+            "name": "get_state",
+            "description": "Read current humanoid telemetry (pelvis height, RPY tilt, foot contact forces, motor temperatures, E-stop status).",
+            "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         },
-    },
-    {
-        "name": "walk_velocity",
-        "description": "Execute closed-loop LIPM bipedal walking at commanded (vx, vy, wz).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "vx": {"type": "number", "default": 0.12},
-                "vy": {"type": "number", "default": 0.0},
-                "wz": {"type": "number", "default": 0.0},
-                "duration_s": {"type": "number", "default": 1.5},
+        {
+            "name": "perceive_scene",
+            "description": "Aim active 2-DoF neck camera at kitchen counter, capture CPU depth rays (mj_multiRay), and return 3D objects in world & pelvis frames without oracle ground-truth.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "gaze_pitch": {"type": "number", "default": 0.56},
+                    "gaze_yaw": {"type": "number", "default": 0.0},
+                },
             },
         },
-    },
-    {
-        "name": "point_hand",
-        "description": "Reach a 3D target [x, y, z] in pelvis frame with left or right hand while maintaining standing balance.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "side": {"type": "string", "enum": ["left", "right"], "default": "right"},
-                "target_xyz": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
-                "duration_s": {"type": "number", "default": 0.6},
+        {
+            "name": "stand",
+            "description": "Hold active closed-loop bipedal standing balance for duration_s seconds.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"duration_s": {"type": "number", "default": 0.5, "minimum": 0.1, "maximum": 5.0}},
             },
         },
-    },
-    {
-        "name": "crouch",
-        "description": "Lower pelvis height smoothly by depth_m meters while maintaining balance.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "depth_m": {"type": "number", "default": 0.08},
-                "duration_s": {"type": "number", "default": 0.6},
+        {
+            "name": "walk_velocity",
+            "description": "Execute closed-loop Capture-Point (DCM) bipedal walking at commanded (vx, vy, wz).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "vx": {"type": "number", "default": 0.12},
+                    "vy": {"type": "number", "default": 0.0},
+                    "wz": {"type": "number", "default": 0.0},
+                    "duration_s": {"type": "number", "default": 1.5},
+                },
             },
         },
-    },
-    {
-        "name": "emergency_stop",
-        "description": "Immediately latch hardware/simulation E-stop and transition actuators to safe damping.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"reason": {"type": "string", "default": "mcp_emergency_stop"}},
-        },
-    },
-    {
-        "name": "run_household_chore",
-        "description": "Execute a closed-loop Series 2 domestic household chore in the MuJoCo kitchen/living scene.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "chore": {
-                    "type": "string",
-                    "enum": [
-                        "pick_and_place_cup",
-                        "wipe_table_surface",
-                        "open_drawer",
-                        "bimanual_carry_laundry",
-                        "tidy_kitchen",
-                    ],
-                }
+        {
+            "name": "point_hand",
+            "description": "Reach a 3D target [x, y, z] in pelvis frame with left or right hand while maintaining standing balance.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "side": {"type": "string", "enum": ["left", "right"], "default": "right"},
+                    "target_xyz": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                    "duration_s": {"type": "number", "default": 0.6},
+                },
             },
-            "required": ["chore"],
         },
-    },
-]
+        {
+            "name": "crouch",
+            "description": "Lower pelvis height smoothly by depth_m meters while maintaining balance.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "depth_m": {"type": "number", "default": 0.08},
+                    "duration_s": {"type": "number", "default": 0.6},
+                },
+            },
+        },
+        {
+            "name": "emergency_stop",
+            "description": "Immediately latch hardware/simulation E-stop and transition actuators to safe damping.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"reason": {"type": "string", "default": "mcp_emergency_stop"}},
+            },
+        },
+        {
+            "name": "run_household_chore",
+            "description": "Execute a closed-loop domestic household chore in the unified MuJoCo kitchen scene through SafetySupervisor.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "chore": {"type": "string", "enum": chore_names},
+                    "reset_scene": {"type": "boolean", "default": True},
+                },
+                "required": ["chore"],
+            },
+        },
+    ]
+
+
+TOOLS_SCHEMA: list[dict[str, Any]] = build_tools_schema()
 
 
 class OpenBipedMCPServer:
-    """JSON-RPC 2.0 stdio server exposing OpenBiped cognitive skills and household chores."""
+    """JSON-RPC 2.0 stdio server unifying skills, ego-perception, and household chores in ONE MuJoCoHAL."""
 
     def __init__(self, executor: CognitiveSkillExecutor | None = None) -> None:
-        self.executor = executor or CognitiveSkillExecutor()
-        self.household = HouseholdPlanner()
+        if executor is not None:
+            self.executor = executor
+            self.household = HouseholdPlanner(
+                HouseholdChoreExecutor(hal=executor.hal if isinstance(executor.hal, MuJoCoHAL) else None)
+            )
+        else:
+            # Shared single household world + single SafetySupervisor-guarded HAL (zero split-brain!)
+            env = HouseholdSimEnv()
+            shared_hal = MuJoCoHAL(engine=env.engine)
+            self.executor = CognitiveSkillExecutor(hal=shared_hal)
+            self.chore_executor = HouseholdChoreExecutor(env=env, hal=shared_hal)
+            self.household = HouseholdPlanner(self.chore_executor)
+
+    def _perceive_scene(self, gaze_pitch: float = 0.56, gaze_yaw: float = 0.0) -> dict[str, Any]:
+        if self.executor.hal.read_sensors().estopped:
+            return {"ok": False, "error": "Rejected: robot is E-stopped", "state": self.executor.get_state()}
+        snap, objs = self.household.executor.perceive_scene(gaze_pitch=gaze_pitch, gaze_yaw=gaze_yaw)
+        return {
+            "ok": True,
+            "timestamp_s": round(snap.time_s, 4),
+            "objects": self.household.executor.perception.summarize(objs.values()),
+            "state": self.executor.get_state(),
+        }
 
     def handle_request(self, req: dict[str, Any]) -> dict[str, Any] | None:
         method = req.get("method")
@@ -112,18 +146,19 @@ class OpenBipedMCPServer:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "openbiped-mcp", "version": "0.1.0"},
+                    "serverInfo": {"name": "openbiped-mcp", "version": "0.3.0"},
                 },
             }
 
         if method == "tools/list":
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS_SCHEMA}}
+            return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": build_tools_schema()}}
 
         if method == "tools/call":
             name = params.get("name")
             args = params.get("arguments") or {}
             dispatch = {
                 "get_state": lambda a: self.executor.get_state(),
+                "perceive_scene": lambda a: self._perceive_scene(**a),
                 "stand": lambda a: self.executor.stand(**a),
                 "walk_velocity": lambda a: self.executor.walk_velocity(**a),
                 "point_hand": lambda a: self.executor.point_hand(**a),

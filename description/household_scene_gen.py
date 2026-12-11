@@ -100,17 +100,26 @@ def generate_household_scene(out_dir: Path) -> Path:
         mass="1.0",
         diaginertia="0.01 0.01 0.01",
     )
-    ET.SubElement(
-        drawer,
-        "geom",
-        name="drawer_box",
-        type="box",
-        pos="0.0 0.0 0.0",
-        size="0.10 0.12 0.035",
-        rgba="0.60 0.52 0.42 1",
-        contype="0",
-        conaffinity="0",
-    )
+    # 5-plate physical drawer tray (contype=16, conaffinity=8: holds objects/interacts with fingers, ignores counter)
+    for wname, wpos, wsize in (
+        ("drawer_bottom", "0.0 0.0 -0.031", "0.10 0.12 0.004"),
+        ("drawer_front", "-0.096 0.0 0.0", "0.004 0.12 0.035"),
+        ("drawer_back", "0.096 0.0 0.0", "0.004 0.12 0.035"),
+        ("drawer_left", "0.0 0.116 0.0", "0.10 0.004 0.035"),
+        ("drawer_right", "0.0 -0.116 0.0", "0.10 0.004 0.035"),
+    ):
+        ET.SubElement(
+            drawer,
+            "geom",
+            name=wname,
+            type="box",
+            pos=wpos,
+            size=wsize,
+            rgba="0.60 0.52 0.42 1",
+            contype="16",
+            conaffinity="8",
+            friction="1.0 0.01 0.001",
+        )
     # T-bar drawer handle (narrow stem + 3.6cm front flange; 8.4cm open jaws clear flange and lock behind it)
     ET.SubElement(
         drawer,
@@ -170,8 +179,8 @@ def generate_household_scene(out_dir: Path) -> Path:
         friction="0.6 0.01 0.001",
     )
 
-    # Dynamic Object 3: Bimanual Laundry / Parcel Box on counter center (z_center = 0.76 + 0.05 = 0.81)
-    laundry = ET.SubElement(wb, "body", name="laundry_box", pos="0.39 0.0 0.81")
+    # Dynamic Object 3: Bimanual Laundry / Parcel Box on counter center-left (unobstructed tray & sponge clearance)
+    laundry = ET.SubElement(wb, "body", name="laundry_box", pos="0.39 0.04 0.81")
     ET.SubElement(laundry, "freejoint", name="laundry_joint")
     ET.SubElement(laundry, "inertial", pos="0 0 0", mass="0.35", diaginertia="0.0015 0.0015 0.0015")
     ET.SubElement(
