@@ -15,10 +15,13 @@ This document defines the architectural rules, physics invariants, and verificat
 - `description/`: Parametric MJCF & URDF generation + SHA-256 manifest.
 - `hardware/`: Motor sizing, BOM, and power/thermal budget.
 - `sim/`: Deterministic MuJoCo engine (500 Hz physics), domain randomization, disturbance injection, and telemetry plotting.
-- `control/`: Analytical FK/IK/CoM, state estimator, whole-body balance controller, LIPM/ZMP gait planner, and ONNX policy runner. Never import `mujoco` inside runtime control laws (`balance_controller.py`, `gait_planner.py`, `state_estimator.py`, `policy_runner.py`); only `kinematics.py` may optionally validate against `mujoco` in tests.
-- `learning/`: Gymnasium-style RL locomotion environment, PPO trainer, and ONNX exporter with embedded metadata.
-- `hal/`: Hardware Abstraction Layer (`RobotHAL`), MIT CAN-FD codec, non-bypassable `SafetySupervisor`, and optional ROS 2 / DDS bridge.
-- `cognitive/`: Bounded motion primitives, behavior-tree arbiter, and JSON-RPC stdio MCP server.
+- `perception/`: CPU `mj_multiRay` egocentric depth (`EgocentricDepthCamera`), zero-oracle `TabletopPerceptionPipeline`, and `ActiveGazeController`.
+- `control/`: Analytical FK/IK/CoM, state estimator, whole-body balance controller, Capture-Point (DCM) + `SE2WaypointNavigator`, household chore controllers, and ONNX policy runners. Never use `data.xpos` world oracles inside perception/manipulation planning; never import `mujoco` inside runtime control laws.
+- `learning/`: 32-DoF locomotion env (`env.py`), 14-DoF Residual DCM env (`residual_env.py`), multiprocessing PPO (`vec_ppo.py`), and ONNX exporters.
+- `hal/`: `RobotHAL` (`MuJoCoHAL`, `MockCANBusHAL`, `LinuxSocketCANHAL`), MIT CAN-FD codec, non-bypassable `SafetySupervisor`, and ROS 2 / DDS bridge.
+- `cognitive/`: `@register_chore` plugin SDK (`chore_registry.py`), persistent `HouseholdPlanner`, behavior-tree arbiter, and unified JSON-RPC stdio `OpenBipedMCPServer`.
+- `viz/`: GPU/X11-free WebGL Three.js `LiveStudioServer` and static replay exporter.
+- `openbiped/`: Top-level CLI package (`openbiped doctor|validate|studio|chore|benchmark|mcp`).
 
 ## 4. Safety Invariants (Non-Bypassable)
 1. **No Raw Unclamped Commands:** Every actuator command from classical control, RL ONNX policy, or cognitive skills MUST pass through `hal/safety.py` (`SafetySupervisor`) or an equivalent bounded PD + torque-clamping stage.

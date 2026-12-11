@@ -17,6 +17,7 @@ simulation:
   contact_solref: [0.008, 1.0]
   contact_solimp: [0.9, 0.95, 0.001, 0.5, 2.0]
   contact_detection_threshold_n: 2.0  # scaled for the ~98 N mini-biped weight
+  attitude_filter_alpha: 0.004        # smaller frame needs stiffer gyro trust than the full-size robot
 
 dimensions:
   pelvis_size_xyz_m: [0.075, 0.110, 0.060]
@@ -34,7 +35,7 @@ dimensions:
   waist_offset_z_m: 0.030
   waist_pitch_offset_z_m: 0.022
   torso_size_xyz_m: [0.090, 0.140, 0.160]
-  shoulder_offset_y_m: 0.095
+  shoulder_offset_y_m: 0.102
   shoulder_offset_z_m: 0.140
   upper_arm_length_m: 0.120
   upper_arm_radius_m: 0.018

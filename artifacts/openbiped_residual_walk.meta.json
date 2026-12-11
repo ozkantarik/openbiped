@@ -1,0 +1,41 @@
+{
+  "robot": "openbiped",
+  "mode": "residual_14dof",
+  "joint_order": [
+    "left_hip_yaw",
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee_pitch",
+    "left_ankle_pitch",
+    "left_ankle_roll",
+    "right_hip_yaw",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee_pitch",
+    "right_ankle_pitch",
+    "right_ankle_roll",
+    "waist_yaw",
+    "waist_pitch"
+  ],
+  "default_q": [
+    0.0,
+    0.0,
+    -0.21,
+    0.44,
+    -0.23,
+    0.0,
+    0.0,
+    0.0,
+    -0.21,
+    0.44,
+    -0.23,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "action_scale_rad": 0.12,
+  "control_hz": 50,
+  "obs_dim": 57,
+  "act_dim": 14,
+  "model_sha256": "4dbb1e34a9435db55349d50180c5f75d4d5cb58cfd1106b62d0df7edbe170fa0"
+}

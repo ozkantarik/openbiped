@@ -1,7 +1,11 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "openbiped"
-version = "0.1.0"
-description = "Open-Source, Hardware-Agnostic Humanoid Robotics Stack (Parametric MJCF/URDF, MuJoCo Sim, Whole-Body Control, ONNX RL, HAL & MCP Bridge)"
+version = "0.3.0"
+description = "The Laptop-First, MCP-Native Open-Source Humanoid Robotics Stack (Parametric MJCF/URDF, Ego-Depth Perception, Capture-Point WBC, ONNX Residual RL, CAN-FD HAL, Household Chores & MCP)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -25,22 +29,9 @@ dev = [
 [project.scripts]
 openbiped = "openbiped.cli:main"
 
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [tool.setuptools.packages.find]
-include = [
-    "cognitive*",
-    "control*",
-    "description*",
-    "hal*",
-    "hardware*",
-    "learning*",
-    "openbiped*",
-    "scripts*",
-    "sim*",
-]
+where = ["."]
+include = ["openbiped*", "description*", "hardware*", "sim*", "control*", "learning*", "hal*", "cognitive*", "perception*", "viz*", "scripts*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

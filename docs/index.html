@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenBiped Studio — Interactive 3D Humanoid &amp; Ego-Depth</title>
+  <style>
+    :root { --bg: #0b0f17; --card: #131a26; --border: #243045; --fg: #e6edf7; --muted: #8b9bb4; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 1fr 340px; height: 100vh; overflow: hidden; }
+    @media (max-width: 900px) { body { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; } }
+    #viewport { position: relative; width: 100%; height: 100%; background: radial-gradient(circle at 50% 35%, #162235, #070a10); }
+    #hud-top { position: absolute; top: 14px; left: 16px; display: flex; gap: 10px; align-items: center; background: rgba(11,15,23,0.78); padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; backdrop-filter: blur(8px); }
+    .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: var(--accent); }
+    #sidebar { background: var(--card); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .panel { background: rgba(11,15,23,0.65); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi { background: #0f1623; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 16px; font-weight: 700; color: var(--fg); margin-top: 2px; }
+    button { border: 1px solid var(--border); background: #1a2436; color: var(--fg); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); background: #223049; }
+    button.danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
+    button.primary { background: rgba(56,189,248,0.18); border-color: var(--accent); color: #bae6fd; }
+    #depthCanvas { width: 100%; height: 160px; image-rendering: pixelated; border-radius: 6px; border: 1px solid var(--border); background: #05080f; }
+    .replay-bar { display: none; gap: 8px; align-items: center; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="viewport">
+    <div id="hud-top">
+      <strong>OpenBiped Studio</strong>
+      <span id="modeBadge" class="badge">CONNECTING...</span>
+      <span id="simClock" style="font-size:12px;color:#94a3b8;">t = 0.00 s</span>
+    </div>
+  </div>
+  <aside id="sidebar">
+    <div class="panel">
+      <h3>Head Ego-Depth Camera (mj_multiRay)</h3>
+      <canvas id="depthCanvas" width="48" height="36"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Live Telemetry</h3>
+      <div class="grid2">
+        <div class="kpi"><div class="lbl">Pelvis Height</div><div class="val" id="kHeight">0.744 m</div></div>
+        <div class="kpi"><div class="lbl">Max Tilt (R/P)</div><div class="val" id="kTilt">0.0°</div></div>
+        <div class="kpi"><div class="lbl">Peak Torque</div><div class="val" id="kTorque">0.0 Nm</div></div>
+        <div class="kpi"><div class="lbl">Motor Temp</div><div class="val" id="kTemp">25.0 °C</div></div>
+      </div>
+    </div>
+    <div class="panel" id="liveControls">
+      <h3>Interactive Disturbance &amp; Chores</h3>
+      <div class="grid2">
+        <button class="primary" onclick="sendAct('push',{fy:25})">25 N Push (+Y)</button>
+        <button onclick="sendAct('randomize',{})">Randomize Scene</button>
+        <button onclick="sendAct('chore',{chore:'pick_and_place_cup'})">Pick &amp; Place Cup</button>
+        <button onclick="sendAct('chore',{chore:'wipe_table_surface'})">Wipe Table</button>
+        <button onclick="sendAct('chore',{chore:'open_drawer'})">Open Drawer</button>
+        <button onclick="sendAct('chore',{chore:'tidy_kitchen'})">Tidy Kitchen (All)</button>
+        <button onclick="sendAct('reset',{})">Reset Sim</button>
+        <button class="danger" onclick="sendAct('estop',{})">E-STOP</button>
+      </div>
+    </div>
+    <div class="panel replay-bar" id="replayPanel">
+      <h3>Static 3D Replay Mode</h3>
+      <button id="playBtn" class="primary">Pause / Play</button>
+      <input id="scrub" type="range" min="0" max="100" value="0" />
+    </div>
+  </aside>
+<script>
+const vp = document.getElementById('viewport');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0b0f17, 0.08);
+const camera = new THREE.PerspectiveCamera(48, vp.clientWidth / vp.clientHeight, 0.05, 50);
+camera.position.set(-1.15, -1.25, 1.35);
+camera.up.set(0, 0, 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(vp.clientWidth, vp.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+vp.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0.22, 0.0, 0.72);
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+dirLight.position.set(1.5, -2.0, 3.5);
+scene.add(dirLight);
+const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+grid.rotation.x = Math.PI / 2;
+scene.add(grid);
+
+let meshes = [];
+function initMeshes(schema) {
+  meshes.forEach(m => scene.remove(m));
+  meshes = [];
+  for (const g of schema.geoms) {
+    let geo;
+    const s = g.size;
+    if (g.type === 'plane') {
+      geo = new THREE.PlaneGeometry(16, 16);
+    } else if (g.type === 'sphere') {
+      geo = new THREE.SphereGeometry(s[0], 16, 12);
+    } else if (g.type === 'capsule') {
+      const len = Math.max(0.01, (s[1] || 0.1) * 2);
+      geo = new THREE.CapsuleGeometry(s[0], len, 8, 12);
+      geo.rotateX(Math.PI / 2);
+    } else if (g.type === 'cylinder') {
+      geo = new THREE.CylinderGeometry(s[0], s[0], (s[1] || 0.1) * 2, 18);
+      geo.rotateX(Math.PI / 2);
+    } else {
+      geo = new THREE.BoxGeometry(s[0]*2, s[1]*2, s[2]*2);
+    }
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]),
+      roughness: 0.45,
+      metalness: g.type === 'plane' ? 0.05 : 0.25,
+      transparent: g.rgba[3] < 0.99,
+      opacity: g.rgba[3],
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    meshes.push(mesh);
+  }
+}
+
+const dCanvas = document.getElementById('depthCanvas');
+const dCtx = dCanvas.getContext('2d');
+function renderDepth(d) {
+  if (!d) return;
+  if (dCanvas.width !== d.w || dCanvas.height !== d.h) { dCanvas.width = d.w; dCanvas.height = d.h; }
+  const bin = atob(d.b64_u8);
+  const img = dCtx.createImageData(d.w, d.h);
+  for (let i = 0; i < bin.length; i++) {
+    const v = bin.charCodeAt(i);
+    img.data[i*4] = Math.min(255, v * 0.4);
+    img.data[i*4+1] = v;
+    img.data[i*4+2] = Math.min(255, 40 + v * 0.9);
+    img.data[i*4+3] = 255;
+  }
+  dCtx.putImageData(img, 0, 0);
+}
+
+const tmpMat = new THREE.Matrix4();
+function applyFrame(f) {
+  document.getElementById('simClock').textContent = `t = ${f.t.toFixed(2)} s`;
+  document.getElementById('kHeight').textContent = `${f.pelvis_z.toFixed(3)} m`;
+  const maxT = Math.max(Math.abs(f.rpy_deg[0]), Math.abs(f.rpy_deg[1]));
+  document.getElementById('kTilt').textContent = `${maxT.toFixed(1)}°`;
+  document.getElementById('kTorque').textContent = `${f.max_torque_nm.toFixed(1)} Nm`;
+  document.getElementById('kTemp').textContent = `${f.max_temp_c.toFixed(1)} °C`;
+  if (f.estopped) document.getElementById('modeBadge').textContent = 'E-STOP LATCHED';
+  for (let i = 0; i < meshes.length && i < f.geom_pos.length; i++) {
+    const p = f.geom_pos[i], m = f.geom_xmat[i];
+    tmpMat.set(m[0],m[1],m[2],p[0], m[3],m[4],m[5],p[1], m[6],m[7],m[8],p[2], 0,0,0,1);
+    meshes[i].matrix.copy(tmpMat);
+  }
+  renderDepth(f.depth);
+}
+
+async function sendAct(act, payload) {
+  await fetch(`/api/action/${act}`, { method: 'POST', body: JSON.stringify(payload) });
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = vp.clientWidth / vp.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(vp.clientWidth, vp.clientHeight);
+});
+
+(function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+})();
+
+(async function boot() {
+  // Check if static replay JSON exists (GitHub Pages mode) vs live studio server
+  try {
+    const rSchema = await fetch('/api/schema');
+    if (rSchema.ok) {
+      const schema = await rSchema.json();
+      initMeshes(schema);
+      document.getElementById('modeBadge').textContent = 'LIVE WS';
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onmessage = ev => applyFrame(JSON.parse(ev.data));
+      return;
+    }
+  } catch (_) {}
+
+  // Fallback to static replay JSON for GitHub Pages showcase
+  const rRep = await fetch('./demo_replay.json');
+  const rep = await rRep.json();
+  initMeshes(rep.schema);
+  document.getElementById('liveControls').style.display = 'none';
+  document.getElementById('replayPanel').style.display = 'flex';
+  document.getElementById('replayPanel').style.flexDirection = 'column';
+  document.getElementById('modeBadge').textContent = `REPLAY (${rep.chore})`;
+  const scrub = document.getElementById('scrub');
+  scrub.max = Math.max(0, rep.frames.length - 1);
+  let idx = 0, playing = true;
+  document.getElementById('playBtn').onclick = () => { playing = !playing; };
+  scrub.oninput = () => { idx = Number(scrub.value); applyFrame(rep.frames[idx]); };
+  setInterval(() => {
+    if (!playing || !rep.frames.length) return;
+    applyFrame(rep.frames[idx]);
+    scrub.value = idx;
+    idx = (idx + 1) % rep.frames.length;
+  }, 66);
+})();
+</script>
+</body>
+</html>

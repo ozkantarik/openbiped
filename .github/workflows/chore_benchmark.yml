@@ -1,0 +1,43 @@
+name: Community Chore Benchmark Bot
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - "control/**"
+      - "cognitive/**"
+      - "perception/**"
+      - "learning/**"
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  chore-scorecard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+      - name: Install OpenBiped
+        run: uv pip install --system -e ".[dev]"
+      - name: Run Sim2Real Quick Scorecard
+        run: |
+          openbiped validate
+          openbiped benchmark --quick
+      - name: Comment PR Scorecard
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('LEADERBOARD.md')) return;
+            const body = '## 🤖 OpenBiped Sim2Real PR Scorecard\n\n' + fs.readFileSync('LEADERBOARD.md', 'utf8');
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
