@@ -128,9 +128,15 @@ class MLPActorCritic:
 class PPOTrainer:
     """Trains an OpenBiped locomotion policy with PPO and observation normalization."""
 
-    def __init__(self, env_cfg: EnvConfig | None = None, ppo_cfg: PPOConfig | None = None) -> None:
+    def __init__(
+        self,
+        env_cfg: EnvConfig | None = None,
+        ppo_cfg: PPOConfig | None = None,
+        env: HumanoidLocomotionEnv | None = None,
+    ) -> None:
         self.ppo_cfg = ppo_cfg or PPOConfig()
-        self.env = HumanoidLocomotionEnv(env_cfg, seed=self.ppo_cfg.seed)
+        # An explicit env (e.g. ResidualLocomotionEnv) takes precedence over env_cfg.
+        self.env = env if env is not None else HumanoidLocomotionEnv(env_cfg, seed=self.ppo_cfg.seed)
         self.rng = np.random.default_rng(self.ppo_cfg.seed)
         self.obs_rms = RunningMeanStd((self.env.obs_dim,))
         self.ac = MLPActorCritic(

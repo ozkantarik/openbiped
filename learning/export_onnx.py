@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -64,15 +65,36 @@ def export_policy_to_onnx(trainer: PPOTrainer, out_path: Path) -> Path:
     model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
     model.ir_version = 9
 
+    # Residual envs (learning/residual_env.py) command only the locomotion
+    # joints on top of the gait/balance baseline; describe that in metadata.
+    residual_names = getattr(trainer.env, "residual_joint_names", None)
+    residual_indices = getattr(trainer.env, "residual_joint_indices", None)
+    is_residual = residual_names is not None and residual_indices is not None
+    residual_cfg = getattr(trainer.env, "residual_cfg", None)
     meta: dict[str, Any] = {
         "robot": "openbiped",
-        "joint_order": trainer.env.engine.joint_names,
-        "default_q": trainer.env.engine.default_q.tolist(),
-        "action_scale_rad": trainer.env.cfg.action_scale_rad,
+        "policy_type": "residual" if is_residual else "full",
+        "joint_order": list(residual_names) if is_residual else trainer.env.engine.joint_names,
+        "full_joint_order": trainer.env.engine.joint_names,
+        "default_q": (
+            trainer.env.engine.default_q[list(residual_indices)].tolist()
+            if is_residual
+            else trainer.env.engine.default_q.tolist()
+        ),
+        "action_scale_rad": (
+            float(residual_cfg.residual_scale_rad) if residual_cfg is not None else trainer.env.cfg.action_scale_rad
+        ),
         "control_hz": int(round(1.0 / (trainer.env.engine.dt * trainer.env.engine.decimation))),
         "obs_dim": obs_dim,
         "act_dim": act_dim,
     }
+    if is_residual:
+        meta["residual_joint_names"] = list(residual_names)
+        meta["residual_joint_indices"] = [int(i) for i in residual_indices]
+        meta["baseline"] = "LIPM/DCM gait planner + whole-body balance controller"
+        curriculum = getattr(trainer.env, "push_curriculum", None)
+        if curriculum is not None:
+            meta["push_curriculum"] = asdict(curriculum.cfg)
     for k, v in meta.items():
         prop = model.metadata_props.add()
         prop.key = k
