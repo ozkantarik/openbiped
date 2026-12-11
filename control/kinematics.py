@@ -144,6 +144,22 @@ class HumanoidKinematics:
             float(q[self.jidx["waist_pitch"]]),
         )
 
+    def head_camera_pose(self, q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Compute head_camera_site (pos_3, rot_3x3) in pelvis frame from joint angles q."""
+        d = self.dims
+        wy = float(q[self.jidx["waist_yaw"]])
+        wp = float(q[self.jidx["waist_pitch"]])
+        ny = float(q[self.jidx["neck_yaw"]])
+        npitch = float(q[self.jidx["neck_pitch"]])
+        p_torso, R_torso = self._torso_frame(wy, wp)
+        p_neck = p_torso + R_torso @ np.array([0.0, 0.0, d["neck_offset_z_m"]], dtype=np.float64)
+        R_neck = R_torso @ _rotz(ny)
+        p_head_base = p_neck + R_neck @ np.array([0.0, 0.0, 0.04], dtype=np.float64)
+        R_head = R_neck @ _roty(npitch)
+        hr = d["head_radius_m"]
+        p_cam = p_head_base + R_head @ np.array([hr, 0.0, hr], dtype=np.float64)
+        return p_cam, R_head
+
     def compute_leg_jacobian(self, side: str, q_leg: np.ndarray) -> np.ndarray:
         """Compute 6x6 analytical geometric Jacobian [linear; angular] in pelvis frame."""
         sign = 1.0 if side == "left" else -1.0

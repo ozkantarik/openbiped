@@ -135,8 +135,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         type="box",
         size=f"{px/2:.6f} {py/2:.6f} {pz/2:.6f}",
         rgba="0.22 0.26 0.32 1",
-        contype="4",
-        conaffinity="1",
+        contype="5",
+        conaffinity="13",
     )
     ET.SubElement(pelvis, "site", name="imu_site", pos="0 0 0", size="0.015")
 
@@ -192,8 +192,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             fromto=f"0 0 -0.02 0 0 {-th_l + 0.02:.6f}",
             size=f"{th_r:.6f}",
             rgba="0.18 0.42 0.68 1",
-            contype="4",
-            conaffinity="1",
+            contype="5",
+            conaffinity="13",
         )
 
         sh_l, sh_r = dims["shin_length_m"], dims["shin_radius_m"]
@@ -208,8 +208,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             fromto=f"0 0 -0.02 0 0 {-sh_l + 0.02:.6f}",
             size=f"{sh_r:.6f}",
             rgba="0.25 0.55 0.80 1",
-            contype="4",
-            conaffinity="1",
+            contype="5",
+            conaffinity="13",
         )
 
         b_ap = ET.SubElement(b_sh, "body", name=f"{side}_ankle_pitch_link", pos=f"0 0 {-sh_l:.6f}")
@@ -282,8 +282,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
         pos=f"0 0 {tz * 0.5:.6f}",
         size=f"{tx/2:.6f} {ty/2:.6f} {tz/2:.6f}",
         rgba="0.26 0.30 0.37 1",
-        contype="4",
-        conaffinity="1",
+        contype="5",
+        conaffinity="13",
     )
     contact_excludes.append(("pelvis", "torso_link"))
 
@@ -316,8 +316,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             fromto=f"0 0 -0.02 0 0 {-ua_l + 0.02:.6f}",
             size=f"{ua_r:.6f}",
             rgba="0.18 0.42 0.68 1",
-            contype="4",
-            conaffinity="1",
+            contype="5",
+            conaffinity="13",
         )
 
         b_fa = ET.SubElement(b_ua, "body", name=f"{side}_forearm_link", pos=f"0 0 {-ua_l:.6f}")
@@ -331,8 +331,8 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             fromto=f"0 0 -0.02 0 0 {-fa_l + 0.02:.6f}",
             size=f"{fa_r:.6f}",
             rgba="0.25 0.55 0.80 1",
-            contype="4",
-            conaffinity="1",
+            contype="5",
+            conaffinity="13",
         )
 
         b_wry = ET.SubElement(b_fa, "body", name=f"{side}_wrist_yaw_link", pos=f"0 0 {-fa_l:.6f}")
@@ -355,6 +355,14 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
             conaffinity="8",
         )
         ET.SubElement(b_palm, "site", name=f"{side}_hand_site", pos=f"0 0 {-palm_l:.6f}", size="0.012")
+        ET.SubElement(
+            b_palm,
+            "camera",
+            name=f"{side}_wrist_cam",
+            pos="0.025 0 -0.020",
+            fovy="65",
+            xyaxes="0 -1 0 0 0 1",
+        )
 
         # Parallel gripper fingers (contype=8, conaffinity=8 interacts with household objects!)
         for ftag, fsign in (("left", 1.0), ("right", -1.0)):
@@ -395,8 +403,16 @@ def generate_mjcf(spec: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     b_head = ET.SubElement(b_ny, "body", name="head_link", pos="0 0 0.04")
     add_joint(b_head, "neck_pitch")
     add_inertial(b_head, (0, 0, hr), head_mass, sphere_inertia(head_mass, hr))
-    ET.SubElement(b_head, "geom", name="head_geom", type="sphere", pos=f"0 0 {hr:.6f}", size=f"{hr:.6f}", rgba="0.88 0.90 0.94 1", contype="4", conaffinity="1")
+    ET.SubElement(b_head, "geom", name="head_geom", type="sphere", pos=f"0 0 {hr:.6f}", size=f"{hr:.6f}", rgba="0.88 0.90 0.94 1", contype="5", conaffinity="13")
     ET.SubElement(b_head, "site", name="head_camera_site", pos=f"{hr:.6f} 0 {hr:.6f}", size="0.012")
+    ET.SubElement(
+        b_head,
+        "camera",
+        name="head_rgbd",
+        pos=f"{hr:.6f} 0 {hr:.6f}",
+        fovy="58",
+        xyaxes="0 -1 0 0 0 1",
+    )
     contact_excludes.append(("torso_link", "head_link"))
 
     contact = ET.SubElement(mj, "contact")

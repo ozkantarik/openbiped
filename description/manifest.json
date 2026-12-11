@@ -5,9 +5,9 @@
   "standing_pelvis_z_m": 0.74384,
   "checksums": {
     "config/robot_spec.yaml": "cae1f3d1c7ed8bdf0cbebe4899fac9cfa0beebde12218a9cada723a6fc99f105",
-    "description/mjcf/openbiped.xml": "14ea93667440937174c1a66bb385bf41da7db284e1558719249483c124d7937e",
+    "description/mjcf/openbiped.xml": "407fb7f35e7f9d920da5be2d39981a8ca8192579fbfde5d6ebfbadc3ecd44f34",
     "description/mjcf/scene.xml": "e5a9f2e72b9b7887bfd988621d27425697e7a41c1d86eea01e4b1be39dcce300",
-    "description/mjcf/household_scene.xml": "8621f579be29192f1bbb8a861ac0444f3ab965870bd3935f8e23bfb93a05f794",
+    "description/mjcf/household_scene.xml": "7f0913251b8e3798363d5620aa280d3cfa6a3b0f9dbf84fdb45d8247060c5019",
     "description/urdf/openbiped.urdf": "8ae6bf5ff3c738ccb4f5d8efcb48a9385018ab8dcc72124ac9f037c75033d34f"
   }
 }

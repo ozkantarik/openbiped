@@ -66,21 +66,25 @@ class WholeBodyBalanceController:
             f_foot = np.array([0.0, 0.0, -w * self.supported_mass * self.g], dtype=np.float64)
             tau_ff[idx] = J_leg.T @ f_foot
 
-        # Upper-body gravity compensation for shoulder pitch and waist pitch
-        m_arm = (
-            self.kin.masses["upper_arm"]
-            + self.kin.masses["forearm"]
-            + self.kin.masses["wrist_yaw_link"]
+        # Upper-body gravity compensation via arm Jacobians + waist pitch moment arm
+        m_wrist_hand = (
+            self.kin.masses["wrist_yaw_link"]
             + self.kin.masses["hand_palm"]
             + 2.0 * self.kin.masses["finger"]
+            + 0.5 * self.kin.masses["forearm"]
         )
-        l_arm_eff = 0.23
+        m_arm_total = self.kin.masses["upper_arm"] + self.kin.masses["forearm"] + self.kin.masses["wrist_yaw_link"] + self.kin.masses["hand_palm"] + 2.0 * self.kin.masses["finger"]
         wp = float(q[self.kin.jidx["waist_pitch"]])
-        m_upper = self.kin.masses["torso"] + self.kin.masses["head"] + 2.0 * m_arm
+        wy = float(q[self.kin.jidx["waist_yaw"]])
+        m_upper = self.kin.masses["torso"] + self.kin.masses["head"] + 2.0 * m_arm_total
         tau_ff[self.kin.jidx["waist_pitch"]] = -m_upper * self.g * 0.18 * np.sin(wp)
+        f_up_arm = np.array([0.0, 0.0, m_wrist_hand * self.g], dtype=np.float64)
         for side in ("left", "right"):
+            arm_idx = self.kin.arm_indices[side]
+            J_arm = self.kin.compute_hand_jacobian(side, q[arm_idx], waist_yaw=wy, waist_pitch=wp)[:3, :]
+            tau_ff[arm_idx] = J_arm.T @ f_up_arm
             sp_i = self.kin.jidx[f"{side}_shoulder_pitch"]
-            tau_ff[sp_i] = m_arm * self.g * l_arm_eff * np.sin(q[sp_i] + wp) * 0.5
+            tau_ff[sp_i] += self.kin.masses["upper_arm"] * self.g * 0.115 * np.sin(q[sp_i] + wp)
         return tau_ff
 
     def step(
@@ -115,15 +119,17 @@ class WholeBodyBalanceController:
         err_com_x = targets.com_x_offset_m - float(com_rel_world[0])
         err_com_y = targets.com_y_offset_m - float(com_rel_world[1])
 
+        v_body = est.rot_wb.T @ est.pelvis_vel
+
         # Ankle + Hip strategy corrections (sign-verified against +X forward, +Y left, +Z up)
         # Backward lean (pitch < 0, err_pitch > 0, err_com_x > 0) -> dorsiflex ankle (< 0), flex hip (> 0)
-        err_vx = targets.com_vel_x_ref - float(est.pelvis_vel[0])
+        err_vx = targets.com_vel_x_ref - float(v_body[0])
         pitch_effort = 0.70 * err_pitch - 0.08 * wy + 0.85 * err_com_x + 0.10 * err_vx
         pitch_fb_ankle = -pitch_effort
         pitch_fb_hip = 0.45 * pitch_effort
 
         # Right tilt (roll > 0, err_roll < 0, com_y < 0 -> err_com_y > 0) -> positive ankle_roll/hip_roll pushes left (+Y)
-        err_vy = targets.com_vel_y_ref - float(est.pelvis_vel[1])
+        err_vy = targets.com_vel_y_ref - float(v_body[1])
         roll_effort = 0.70 * err_roll - 0.08 * wx - 1.5 * err_com_y - 0.10 * err_vy
         roll_fb_ankle = -roll_effort
         roll_fb_hip = -0.35 * err_roll + 0.04 * wx

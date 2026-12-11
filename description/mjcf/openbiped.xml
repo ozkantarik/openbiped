@@ -10,7 +10,7 @@
     <body name="pelvis" pos="0 0 0.743840">
       <freejoint name="floating_base" />
       <inertial pos="0 0 0" mass="4.300000" diaginertia="2.013833e-02 1.135917e-02 2.282583e-02" />
-      <geom name="pelvis_geom" type="box" size="0.070000 0.105000 0.055000" rgba="0.22 0.26 0.32 1" contype="4" conaffinity="1" />
+      <geom name="pelvis_geom" type="box" size="0.070000 0.105000 0.055000" rgba="0.22 0.26 0.32 1" contype="5" conaffinity="13" />
       <site name="imu_site" pos="0 0 0" size="0.015" />
       <body name="left_hip_yaw_link" pos="0 0.105000 -0.045000">
         <joint name="left_hip_yaw" type="hinge" axis="0 0 1" range="-0.6 0.6" armature="0.015000" damping="0.800000" />
@@ -23,11 +23,11 @@
           <body name="left_thigh_link" pos="0 0 0">
             <joint name="left_hip_pitch" type="hinge" axis="0 1 0" range="-1.8 0.8" armature="0.025000" damping="1.200000" />
             <inertial pos="0 0 -0.153" mass="2.700000" diaginertia="2.756520e-02 2.756520e-02 3.110400e-03" />
-            <geom name="left_thigh_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.320000" size="0.048000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+            <geom name="left_thigh_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.320000" size="0.048000" rgba="0.18 0.42 0.68 1" contype="5" conaffinity="13" />
             <body name="left_shin_link" pos="0 0 -0.340000">
               <joint name="left_knee_pitch" type="hinge" axis="0 1 0" range="0 2.25" armature="0.025000" damping="1.200000" />
               <inertial pos="0 0 -0.1485" mass="1.500000" diaginertia="1.415400e-02 1.415400e-02 1.083000e-03" />
-              <geom name="left_shin_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.310000" size="0.038000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+              <geom name="left_shin_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.310000" size="0.038000" rgba="0.25 0.55 0.80 1" contype="5" conaffinity="13" />
               <body name="left_ankle_pitch_link" pos="0 0 -0.330000">
                 <joint name="left_ankle_pitch" type="hinge" axis="0 1 0" range="-0.85 0.85" armature="0.015000" damping="0.800000" />
                 <inertial pos="0 0 0" mass="0.200000" diaginertia="5.000000e-05 5.000000e-05 5.000000e-05" />
@@ -62,11 +62,11 @@
           <body name="right_thigh_link" pos="0 0 0">
             <joint name="right_hip_pitch" type="hinge" axis="0 1 0" range="-1.8 0.8" armature="0.025000" damping="1.200000" />
             <inertial pos="0 0 -0.153" mass="2.700000" diaginertia="2.756520e-02 2.756520e-02 3.110400e-03" />
-            <geom name="right_thigh_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.320000" size="0.048000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+            <geom name="right_thigh_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.320000" size="0.048000" rgba="0.18 0.42 0.68 1" contype="5" conaffinity="13" />
             <body name="right_shin_link" pos="0 0 -0.340000">
               <joint name="right_knee_pitch" type="hinge" axis="0 1 0" range="0 2.25" armature="0.025000" damping="1.200000" />
               <inertial pos="0 0 -0.1485" mass="1.500000" diaginertia="1.415400e-02 1.415400e-02 1.083000e-03" />
-              <geom name="right_shin_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.310000" size="0.038000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+              <geom name="right_shin_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.310000" size="0.038000" rgba="0.25 0.55 0.80 1" contype="5" conaffinity="13" />
               <body name="right_ankle_pitch_link" pos="0 0 -0.330000">
                 <joint name="right_ankle_pitch" type="hinge" axis="0 1 0" range="-0.85 0.85" armature="0.015000" damping="0.800000" />
                 <inertial pos="0 0 0" mass="0.200000" diaginertia="5.000000e-05 5.000000e-05 5.000000e-05" />
@@ -97,7 +97,7 @@
         <body name="torso_link" pos="0 0 0.040000">
           <joint name="waist_pitch" type="hinge" axis="0 1 0" range="-0.35 0.95" armature="0.025000" damping="1.200000" />
           <inertial pos="0 0 0.16" mass="7.400000" diaginertia="1.048333e-01 7.893333e-02 5.747333e-02" />
-          <geom name="torso_geom" type="box" pos="0 0 0.160000" size="0.080000 0.130000 0.160000" rgba="0.26 0.30 0.37 1" contype="4" conaffinity="1" />
+          <geom name="torso_geom" type="box" pos="0 0 0.160000" size="0.080000 0.130000 0.160000" rgba="0.26 0.30 0.37 1" contype="5" conaffinity="13" />
           <body name="left_shoulder_pitch_link" pos="0 0.175000 0.280000">
             <joint name="left_shoulder_pitch" type="hinge" axis="0 1 0" range="-2.5 1.4" armature="0.006000" damping="0.400000" />
             <inertial pos="0 0 0" mass="0.280000" diaginertia="1.008000e-04 1.008000e-04 1.008000e-04" />
@@ -109,11 +109,11 @@
               <body name="left_upper_arm_link" pos="0 0 0">
                 <joint name="left_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.5 1.5" armature="0.002000" damping="0.200000" />
                 <inertial pos="0 0 -0.115" mass="0.740000" diaginertia="3.451607e-03 3.451607e-03 3.788800e-04" />
-                <geom name="left_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+                <geom name="left_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="5" conaffinity="13" />
                 <body name="left_forearm_link" pos="0 0 -0.230000">
                   <joint name="left_elbow_pitch" type="hinge" axis="0 1 0" range="-2.2 0.1" armature="0.002000" damping="0.200000" />
                   <inertial pos="0 0 -0.105" mass="0.500000" diaginertia="1.915625e-03 1.915625e-03 1.562500e-04" />
-                  <geom name="left_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+                  <geom name="left_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="5" conaffinity="13" />
                   <body name="left_wrist_yaw_link" pos="0 0 -0.210000">
                     <joint name="left_wrist_yaw" type="hinge" axis="0 0 1" range="-2.2 2.2" armature="0.002000" damping="0.200000" />
                     <inertial pos="0 0 0" mass="0.120000" diaginertia="1.920000e-05 1.920000e-05 1.920000e-05" />
@@ -123,6 +123,7 @@
                       <inertial pos="0 0 -0.02" mass="0.200000" diaginertia="1.554167e-04 5.416667e-05 1.687500e-04" />
                       <geom name="left_palm_geom" type="box" pos="0 0 -0.018" size="0.022 0.046 0.016" rgba="0.20 0.24 0.30 1" contype="8" conaffinity="8" />
                       <site name="left_hand_site" pos="0 0 -0.075000" size="0.012" />
+                      <camera name="left_wrist_cam" pos="0.025 0 -0.020" fovy="65" xyaxes="0 -1 0 0 0 1" />
                       <body name="left_finger_left_link" pos="0 0 -0.062500">
                         <joint name="left_finger_left" type="slide" axis="0 1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
                         <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
@@ -152,11 +153,11 @@
               <body name="right_upper_arm_link" pos="0 0 0">
                 <joint name="right_shoulder_yaw" type="hinge" axis="0 0 1" range="-1.5 1.5" armature="0.002000" damping="0.200000" />
                 <inertial pos="0 0 -0.115" mass="0.740000" diaginertia="3.451607e-03 3.451607e-03 3.788800e-04" />
-                <geom name="right_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="4" conaffinity="1" />
+                <geom name="right_upper_arm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.210000" size="0.032000" rgba="0.18 0.42 0.68 1" contype="5" conaffinity="13" />
                 <body name="right_forearm_link" pos="0 0 -0.230000">
                   <joint name="right_elbow_pitch" type="hinge" axis="0 1 0" range="-2.2 0.1" armature="0.002000" damping="0.200000" />
                   <inertial pos="0 0 -0.105" mass="0.500000" diaginertia="1.915625e-03 1.915625e-03 1.562500e-04" />
-                  <geom name="right_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="4" conaffinity="1" />
+                  <geom name="right_forearm_geom" type="capsule" fromto="0 0 -0.02 0 0 -0.190000" size="0.025000" rgba="0.25 0.55 0.80 1" contype="5" conaffinity="13" />
                   <body name="right_wrist_yaw_link" pos="0 0 -0.210000">
                     <joint name="right_wrist_yaw" type="hinge" axis="0 0 1" range="-2.2 2.2" armature="0.002000" damping="0.200000" />
                     <inertial pos="0 0 0" mass="0.120000" diaginertia="1.920000e-05 1.920000e-05 1.920000e-05" />
@@ -166,6 +167,7 @@
                       <inertial pos="0 0 -0.02" mass="0.200000" diaginertia="1.554167e-04 5.416667e-05 1.687500e-04" />
                       <geom name="right_palm_geom" type="box" pos="0 0 -0.018" size="0.022 0.046 0.016" rgba="0.20 0.24 0.30 1" contype="8" conaffinity="8" />
                       <site name="right_hand_site" pos="0 0 -0.075000" size="0.012" />
+                      <camera name="right_wrist_cam" pos="0.025 0 -0.020" fovy="65" xyaxes="0 -1 0 0 0 1" />
                       <body name="right_finger_left_link" pos="0 0 -0.062500">
                         <joint name="right_finger_left" type="slide" axis="0 1 0" range="0.004 0.045" armature="0.080000" damping="3.000000" />
                         <inertial pos="0 0 0" mass="0.060000" diaginertia="1.584500e-05 2.024500e-05 5.840000e-06" />
@@ -191,8 +193,9 @@
             <body name="head_link" pos="0 0 0.04">
               <joint name="neck_pitch" type="hinge" axis="0 1 0" range="-0.55 0.7" armature="0.002000" damping="0.200000" />
               <inertial pos="0 0 0.075" mass="1.000000" diaginertia="2.250000e-03 2.250000e-03 2.250000e-03" />
-              <geom name="head_geom" type="sphere" pos="0 0 0.075000" size="0.075000" rgba="0.88 0.90 0.94 1" contype="4" conaffinity="1" />
+              <geom name="head_geom" type="sphere" pos="0 0 0.075000" size="0.075000" rgba="0.88 0.90 0.94 1" contype="5" conaffinity="13" />
               <site name="head_camera_site" pos="0.075000 0 0.075000" size="0.012" />
+              <camera name="head_rgbd" pos="0.075000 0 0.075000" fovy="58" xyaxes="0 -1 0 0 0 1" />
             </body>
           </body>
         </body>
