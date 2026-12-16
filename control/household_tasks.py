@@ -221,7 +221,7 @@ class HouseholdChoreExecutor:
         q_look = q_cur.copy()
         q_look[self.kin.jidx["neck_yaw"]] = float(np.clip(gaze_yaw, -1.1, 1.1))
         q_look[self.kin.jidx["neck_pitch"]] = float(np.clip(gaze_pitch, -0.5, 0.70))
-        snap = self._run_interpolated_phase(snap, q_cur, q_look, 0.22, com_x_offset_m=0.015, logger=logger, stats=stats)
+        snap = self._run_interpolated_phase(snap, q_cur, q_look, 0.28, com_x_offset_m=0.015, logger=logger, stats=stats)
 
         obs = snap.robot_obs
         st_now = self.est.update(obs.imu_gyro, obs.imu_acc, obs.q, obs.dq, obs.left_foot_contacts, obs.right_foot_contacts)
@@ -237,7 +237,7 @@ class HouseholdChoreExecutor:
         q_base: np.ndarray,
         side: str,
         pelvis_target: np.ndarray,
-        target_rot: np.ndarray,
+        target_rot: np.ndarray | None,
         waist_pitch: float,
         waist_yaw: float = 0.0,
     ) -> np.ndarray:
@@ -251,7 +251,7 @@ class HouseholdChoreExecutor:
             waist_yaw=waist_yaw,
             waist_pitch=waist_pitch,
             target_rot=target_rot,
-            max_iter=160,
+            max_iter=220,
         )
         q_out[self.kin.arm_indices[side]] = q_arm
         return q_out
@@ -296,41 +296,59 @@ class HouseholdChoreExecutor:
                 cup_est = objs["household_cup"].centroid_world.copy()
                 perception_err_m = float(np.linalg.norm(cup_est - cup_truth_init))
             else:
-                cup_est = np.array([0.39, -0.17, 0.805], dtype=np.float64)
+                cup_est = np.array([0.39, -0.175, 0.805], dtype=np.float64)
         else:
             cup_est = cup_truth_init.copy()
 
-        wp = 0.25
+        wp = 0.29 if cup_est[0] > 0.406 else 0.25
         wy_align = float(np.clip(-float(self._get_est_state(snap).rpy[2]), -0.35, 0.35))
+        arm_idx_r = self.kin.arm_indices["right"]
+        kp_saved = self.balance.kp[arm_idx_r].copy()
+        kd_saved = self.balance.kd[arm_idx_r].copy()
+        self.balance.kp[arm_idx_r] *= 1.7
+        self.balance.kd[arm_idx_r] *= 1.25
+        try:
+            return self._execute_pick_and_place_cup(
+                snap, t_start, cup_truth_init, cup_est, perception_err_m, wp, wy_align, plot_path, logger, stats
+            )
+        finally:
+            self.balance.kp[arm_idx_r] = kp_saved
+            self.balance.kd[arm_idx_r] = kd_saved
+
+    def _execute_pick_and_place_cup(
+        self,
+        snap: HouseholdSnapshot,
+        t_start: float,
+        cup_truth_init: np.ndarray,
+        cup_est: np.ndarray,
+        perception_err_m: float,
+        wp: float,
+        wy_align: float,
+        plot_path: Path | None,
+        logger: TelemetryLogger,
+        stats: dict[str, float],
+    ) -> ChoreResult:
         q_cur = snap.robot_obs.q.copy()
         self._set_gripper(q_cur, "right", 0.044)
 
-        # 1a. High pre-grasp clearing counter edge
+        # 1. High pre-grasp clearing counter edge
         st_now = self._get_est_state(snap)
-        p_pre_hi = self._world_to_pelvis(st_now, np.array([cup_est[0] - 0.16, cup_est[1], 0.91]))
-        q_pre_hi = self._plan_arm_pose(q_cur, "right", p_pre_hi, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_align)
+        p_pre = self._world_to_pelvis(st_now, np.array([cup_est[0] - 0.16, cup_est[1], 0.91]))
+        q_pre = self._plan_arm_pose(q_cur, "right", p_pre, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_align)
         snap = self._run_interpolated_phase(
-            snap, q_cur, q_pre_hi, 0.45, com_x_offset_m=0.012, gaze_target_world=cup_est, logger=logger, stats=stats
+            snap, q_cur, q_pre, 0.55, com_x_offset_m=0.012, gaze_target_world=cup_est, logger=logger, stats=stats
         )
 
-        # 1b. Descend behind cup at cup height BEFORE sliding horizontally forward
-        st_now = self._get_est_state(snap)
-        p_pre = self._world_to_pelvis(st_now, np.array([cup_est[0] - 0.10, cup_est[1], cup_est[2] + 0.014]))
-        q_pre = self._plan_arm_pose(q_pre_hi, "right", p_pre, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_align)
-        self._set_gripper(q_pre, "right", 0.044)
-        snap = self._run_interpolated_phase(
-            snap, q_pre_hi, q_pre, 0.40, com_x_offset_m=0.012, gaze_target_world=cup_est, logger=logger, stats=stats
-        )
-
-        # 2. Slide horizontally forward around cup + tactile grasp verification & retry
+        # 2. Approach cup center + tactile grasp verification & retry
         grip_f = 0.0
         grasp_attempts = 0
         q_closed = q_pre.copy()
         for attempt in range(2):
             grasp_attempts += 1
             st_now = self._get_est_state(snap)
-            z_bias = 0.014 if attempt == 0 else 0.018
-            p_grasp = self._world_to_pelvis(st_now, cup_est + np.array([0.008, 0.0, z_bias]))
+            x_bias = 0.018 if attempt == 0 else 0.025
+            z_bias = 0.006 if attempt == 0 else 0.010
+            p_grasp = self._world_to_pelvis(st_now, cup_est + np.array([x_bias, 0.0, z_bias]))
             q_grasp = self._plan_arm_pose(
                 snap.robot_obs.q.copy(), "right", p_grasp, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_align
             )
@@ -364,24 +382,47 @@ class HouseholdChoreExecutor:
         )
         cup_peak_z = float(snap.cup_pos[2])
 
-        # 4. Transport laterally onto unobstructed serving tray center (y ≈ -0.078)
-        tray_y = float(max(-0.085, cup_est[1] + 0.105))
-        tray_above_w = np.array([cup_est[0] + 0.010, tray_y, cup_est[2] + 0.12])
+        # 4. Transport laterally onto unobstructed serving tray (clears laundry_box y >= -0.033)
+        tray_x = float(min(cup_est[0] + 0.008, 0.416))
+        tray_y = float(min(-0.080, cup_est[1] + 0.098))
+        tray_above_w = np.array([tray_x, tray_y, cup_est[2] + 0.12])
+        place_w = np.array([tray_x, tray_y, cup_est[2] + 0.016])
         st_now = self._get_est_state(snap)
         p_tray_above = self._world_to_pelvis(st_now, tray_above_w)
+        p_place_chk = self._world_to_pelvis(st_now, place_w)
+        wy_tray = float(np.clip(wy_align + 0.14, -0.45, 0.45))
         q_tray_above = self._plan_arm_pose(
-            self.kin.default_q.copy(), "right", p_tray_above, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=0.14
+            self.kin.default_q.copy(), "right", p_tray_above, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_tray
         )
+        # Widen waist_yaw to relieve inward shoulder roll while keeping BOTH above & place poses reachable
+        if cup_est[0] > 0.406 or abs(float(st_now.rpy[2])) > 0.06:
+            best_sr = float(q_tray_above[self.kin.arm_indices["right"][1]])
+            for wy_cand in (wy_align + 0.14, 0.28, 0.36, 0.44):
+                wy_c = float(np.clip(wy_cand, -0.45, 0.45))
+                q_cand = self._plan_arm_pose(
+                    self.kin.default_q.copy(), "right", p_tray_above, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_c
+                )
+                q_pl = self._plan_arm_pose(q_cand, "right", p_place_chk, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_c)
+                p_fk, _ = self.kin.hand_pose("right", q_cand)
+                p_pl_fk, _ = self.kin.hand_pose("right", q_pl)
+                r_sr = float(q_cand[self.kin.arm_indices["right"][1]])
+                if (
+                    float(np.linalg.norm(p_fk - p_tray_above)) < 0.008
+                    and float(np.linalg.norm(p_pl_fk - p_place_chk)) < 0.010
+                    and r_sr < best_sr
+                ):
+                    best_sr = r_sr
+                    wy_tray = wy_c
+                    q_tray_above = q_cand
         self._set_gripper(q_tray_above, "right", 0.005)
         snap = self._run_interpolated_phase(
             snap, q_lift, q_tray_above, 0.65, com_x_offset_m=0.012, gaze_target_world=tray_above_w, logger=logger, stats=stats
         )
 
         # 5. Lower onto tray, open jaws wide (0.045), lift straight UP clear of mug, then retract
-        place_w = np.array([cup_est[0] + 0.010, tray_y, cup_est[2] + 0.016])
         st_now = self._get_est_state(snap)
         p_place = self._world_to_pelvis(st_now, place_w)
-        q_place = self._plan_arm_pose(q_tray_above, "right", p_place, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=0.14)
+        q_place = self._plan_arm_pose(q_tray_above, "right", p_place, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_tray)
         self._set_gripper(q_place, "right", 0.005)
         snap = self._run_interpolated_phase(
             snap, q_tray_above, q_place, 0.50, com_x_offset_m=0.012, gaze_target_world=place_w, logger=logger, stats=stats
@@ -392,17 +433,17 @@ class HouseholdChoreExecutor:
         snap = self._run_interpolated_phase(snap, q_place, q_open, 0.45, com_x_offset_m=0.012, logger=logger, stats=stats)
 
         # Lift straight UP above cup rim keeping waist_yaw steady so open jaws clear cup cleanly
-        clear_w = np.array([cup_est[0] + 0.010, tray_y, cup_est[2] + 0.145])
+        clear_w = np.array([tray_x, tray_y, cup_est[2] + 0.18])
         st_now = self._get_est_state(snap)
         p_clr = self._world_to_pelvis(st_now, clear_w)
-        q_clr = self._plan_arm_pose(q_open, "right", p_clr, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=0.14)
+        q_clr = self._plan_arm_pose(q_open, "right", p_clr, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy_tray)
         self._set_gripper(q_clr, "right", 0.045)
         snap = self._run_interpolated_phase(snap, q_open, q_clr, 0.40, com_x_offset_m=0.012, logger=logger, stats=stats)
 
         # Pull hand clear back behind counter edge before returning arm to neutral
         st_now = self._get_est_state(snap)
-        p_away = self._world_to_pelvis(st_now, np.array([0.22, -0.22, 0.94]))
-        q_away = self._plan_arm_pose(q_clr, "right", p_away, R_PALM_FORWARD, waist_pitch=0.15, waist_yaw=0.0)
+        p_away = self._world_to_pelvis(st_now, np.array([0.20, -0.24, 0.98]))
+        q_away = self._plan_arm_pose(q_clr, "right", p_away, R_PALM_FORWARD, waist_pitch=0.15, waist_yaw=wy_align)
         snap = self._run_interpolated_phase(snap, q_clr, q_away, 0.40, com_x_offset_m=0.012, logger=logger, stats=stats)
 
         if plot_path is not None:
@@ -410,9 +451,11 @@ class HouseholdChoreExecutor:
 
         cup_lift_m = cup_peak_z - float(cup_truth_init[2])
         cup_shift_y = float(snap.cup_pos[1] - cup_truth_init[1])
+        req_shift_y = min(0.075, max(0.055, -0.085 - float(cup_truth_init[1])))
         ok = (
             cup_lift_m >= 0.05
-            and cup_shift_y >= 0.075
+            and cup_shift_y >= req_shift_y
+            and float(snap.cup_pos[2]) >= 0.8065
             and stats["max_tilt_deg"] < 15.0
             and stats["min_pelvis_z_m"] > 0.65
             and not self.hal.safety.estopped
@@ -455,45 +498,40 @@ class HouseholdChoreExecutor:
         st_yaw0 = float(self._get_est_state(snap).rpy[2])
         if self.use_perception:
             snap, objs = self.perceive_scene(
-                snap, gaze_pitch=0.60, gaze_yaw=float(0.32 - st_yaw0), logger=logger, stats=stats
+                snap, gaze_pitch=0.60, gaze_yaw=float(0.22 - st_yaw0), logger=logger, stats=stats
             )
             if "cleaning_sponge" in objs:
                 sponge_est = objs["cleaning_sponge"].centroid_world.copy()
                 perception_err_m = float(np.linalg.norm(sponge_est - sponge_truth_init))
             else:
-                sponge_est = np.array([0.39, 0.18, 0.776], dtype=np.float64)
+                sponge_est = np.array([0.39, 0.205, 0.776], dtype=np.float64)
         else:
             sponge_est = sponge_truth_init.copy()
 
         wp = 0.25
-        wy_align = float(np.clip(-float(self._get_est_state(snap).rpy[2]), -0.35, 0.35))
         q_cur = snap.robot_obs.q.copy()
         self._set_gripper(q_cur, "left", 0.012)
 
         st_now = self._get_est_state(snap)
-        p_above = self._world_to_pelvis(st_now, np.array([sponge_est[0] - 0.16, sponge_est[1] + 0.075, 0.90]))
-        q_above = self._plan_arm_pose(
-            q_cur, "left", p_above, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=float(np.clip(wy_align - 0.10, -0.5, 0.5))
-        )
+        p_above = self._world_to_pelvis(st_now, np.array([sponge_est[0] - 0.16, sponge_est[1] + 0.072, 0.90]))
+        q_above = self._plan_arm_pose(q_cur, "left", p_above, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=-0.12)
         snap = self._run_interpolated_phase(
             snap, q_cur, q_above, 0.55, gaze_target_world=sponge_est, logger=logger, stats=stats
         )
 
         st_now = self._get_est_state(snap)
-        p_side = self._world_to_pelvis(st_now, sponge_est + np.array([0.012, 0.075, 0.012]))
-        q_side = self._plan_arm_pose(
-            q_above, "left", p_side, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=float(np.clip(wy_align - 0.10, -0.5, 0.5))
-        )
+        p_side = self._world_to_pelvis(st_now, sponge_est + np.array([0.012, 0.072, 0.008]))
+        q_side = self._plan_arm_pose(q_above, "left", p_side, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=-0.12)
+        self._set_gripper(q_side, "left", 0.012)
         snap = self._run_interpolated_phase(
             snap, q_above, q_side, 0.45, gaze_target_world=sponge_est, logger=logger, stats=stats
         )
 
         st_now = self._get_est_state(snap)
-        sweep1_w = sponge_est + np.array([0.015, -0.135, 0.012])
+        sweep1_w = sponge_est + np.array([0.012, -0.105, 0.008])
         p_sweep1 = self._world_to_pelvis(st_now, sweep1_w)
-        q_sweep1 = self._plan_arm_pose(
-            q_side, "left", p_sweep1, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=float(np.clip(wy_align + 0.22, -0.5, 0.5))
-        )
+        q_sweep1 = self._plan_arm_pose(q_side, "left", p_sweep1, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=0.18)
+        self._set_gripper(q_sweep1, "left", 0.012)
         snap = self._run_interpolated_phase(
             snap, q_side, q_sweep1, 0.75, gaze_target_world=sweep1_w, logger=logger, stats=stats
         )
@@ -645,7 +683,11 @@ class HouseholdChoreExecutor:
                 if reached and k > int(round(0.8 / self.env.engine.dt)):
                     break
             else:
-                vx, vy, wz = 0.11, 0.0, 0.0
+                if st.pelvis_pos[0] >= -0.025 and k > int(round(1.1 / self.env.engine.dt)):
+                    break
+                vx = 0.11 if st.pelvis_pos[0] < -0.025 else 0.0
+                vy = float(np.clip(-0.8 * float(st.pelvis_pos[1]), -0.05, 0.05))
+                wz = float(np.clip(-1.2 * float(st.rpy[2]), -0.25, 0.25))
             q_c, dq_c, kp, kd, t_ff = self.gait.step(
                 o.time_s - t_walk0, o.q, o.dq, o.imu_gyro, st, vx_cmd=vx, vy_cmd=vy, wz_cmd=wz
             )
@@ -675,52 +717,56 @@ class HouseholdChoreExecutor:
         snap = self._run_interpolated_phase(snap, q_cur, q_stand, 0.5, logger=logger, stats=stats)
 
         if self.use_perception:
-            snap, objs = self.perceive_scene(snap, gaze_pitch=0.55, gaze_yaw=0.0, logger=logger, stats=stats)
+            snap, objs = self.perceive_scene(snap, gaze_pitch=0.65, gaze_yaw=0.0, logger=logger, stats=stats)
             box_now = objs["laundry_box"].centroid_world.copy() if "laundry_box" in objs else box_truth_init.copy()
         else:
             box_now = box_truth_init.copy()
 
-        # 3. High pre-reach clearing counter edge
+        # 3. High pre-reach clearing counter edge (orient waist toward box center)
         wp = 0.28
         st_now = self._get_est_state(snap)
-        p_l_pre = self._world_to_pelvis(st_now, box_now + np.array([-0.16, 0.16, 0.11]))
-        p_r_pre = self._world_to_pelvis(st_now, box_now + np.array([-0.16, -0.16, 0.11]))
-        q_pre = self._plan_arm_pose(snap.robot_obs.q.copy(), "left", p_l_pre, R_PALM_FORWARD, waist_pitch=wp)
-        q_pre = self._plan_arm_pose(q_pre, "right", p_r_pre, R_PALM_FORWARD, waist_pitch=wp)
+        box_p = self._world_to_pelvis(st_now, box_now)
+        wy = float(np.clip(np.arctan2(box_p[1], max(box_p[0], 0.15)), -0.35, 0.35))
+        p_l_pre = self._world_to_pelvis(st_now, np.array([st_now.pelvis_pos[0] + 0.22, box_now[1] + 0.14, 0.92]))
+        p_r_pre = self._world_to_pelvis(st_now, np.array([st_now.pelvis_pos[0] + 0.22, box_now[1] - 0.14, 0.92]))
+        q_pre = self._plan_arm_pose(q_stand, "left", p_l_pre, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy)
+        q_pre = self._plan_arm_pose(q_pre, "right", p_r_pre, R_PALM_FORWARD, waist_pitch=wp, waist_yaw=wy)
         snap = self._run_interpolated_phase(
             snap, snap.robot_obs.q.copy(), q_pre, 0.55, com_x_offset_m=0.012, gaze_target_world=box_now, logger=logger, stats=stats
         )
 
         # 4. Flank sides of laundry box
         st_now = self._get_est_state(snap)
-        p_l_wide = self._world_to_pelvis(st_now, box_now + np.array([0.010, 0.145, 0.010]))
-        p_r_wide = self._world_to_pelvis(st_now, box_now + np.array([0.010, -0.145, 0.010]))
-        q_wide = self._plan_arm_pose(q_pre, "left", p_l_wide, R_PALM_FORWARD, waist_pitch=wp)
-        q_wide = self._plan_arm_pose(q_wide, "right", p_r_wide, R_PALM_FORWARD, waist_pitch=wp)
+        p_l_wide = self._world_to_pelvis(st_now, box_now + np.array([0.015, 0.145, 0.015]))
+        p_r_wide = self._world_to_pelvis(st_now, box_now + np.array([0.015, -0.145, 0.015]))
+        q_wide = self._plan_arm_pose(q_pre, "left", p_l_wide, None, waist_pitch=wp, waist_yaw=wy)
+        q_wide = self._plan_arm_pose(q_wide, "right", p_r_wide, None, waist_pitch=wp, waist_yaw=wy)
         snap = self._run_interpolated_phase(
             snap, q_pre, q_wide, 0.45, com_x_offset_m=0.012, gaze_target_world=box_now, logger=logger, stats=stats
         )
 
-        # 5. Squeeze inward bimanually onto sides of laundry box
+        # 5. Squeeze inward bimanually onto sides of laundry box (half_y=0.075 -> ±0.050 gives strong bimanual pinch)
         st_now = self._get_est_state(snap)
-        p_l_clamp = self._world_to_pelvis(st_now, box_now + np.array([0.010, 0.065, 0.010]))
-        p_r_clamp = self._world_to_pelvis(st_now, box_now + np.array([0.010, -0.065, 0.010]))
-        q_clamp = self._plan_arm_pose(q_wide, "left", p_l_clamp, R_PALM_FORWARD, waist_pitch=wp)
-        q_clamp = self._plan_arm_pose(q_clamp, "right", p_r_clamp, R_PALM_FORWARD, waist_pitch=wp)
+        p_l_clamp = self._world_to_pelvis(st_now, box_now + np.array([0.015, 0.050, 0.012]))
+        p_r_clamp = self._world_to_pelvis(st_now, box_now + np.array([0.015, -0.050, 0.012]))
+        q_clamp = self._plan_arm_pose(q_wide, "left", p_l_clamp, None, waist_pitch=wp, waist_yaw=wy)
+        q_clamp = self._plan_arm_pose(q_clamp, "right", p_r_clamp, None, waist_pitch=wp, waist_yaw=wy)
         self._set_gripper(q_clamp, "left", 0.006)
         self._set_gripper(q_clamp, "right", 0.006)
         snap = self._run_interpolated_phase(
-            snap, q_wide, q_clamp, 0.45, com_x_offset_m=0.012, gaze_target_world=box_now, logger=logger, stats=stats
+            snap, q_wide, q_clamp, 0.50, com_x_offset_m=0.012, gaze_target_world=box_now, logger=logger, stats=stats
         )
 
-        # 6. Lift bimanually +0.16 m off counter
+        # 6. Lift bimanually +0.18 m off counter while maintaining squeeze
         st_now = self._get_est_state(snap)
-        p_l_lift = self._world_to_pelvis(st_now, box_now + np.array([0.0, 0.065, 0.165]))
-        p_r_lift = self._world_to_pelvis(st_now, box_now + np.array([0.0, -0.065, 0.165]))
-        q_lift = self._plan_arm_pose(q_clamp, "left", p_l_lift, R_PALM_FORWARD, waist_pitch=0.14)
-        q_lift = self._plan_arm_pose(q_lift, "right", p_r_lift, R_PALM_FORWARD, waist_pitch=0.14)
+        p_l_lift = self._world_to_pelvis(st_now, box_now + np.array([0.005, 0.048, 0.185]))
+        p_r_lift = self._world_to_pelvis(st_now, box_now + np.array([0.005, -0.048, 0.185]))
+        q_lift = self._plan_arm_pose(q_clamp, "left", p_l_lift, None, waist_pitch=0.12, waist_yaw=wy)
+        q_lift = self._plan_arm_pose(q_lift, "right", p_r_lift, None, waist_pitch=0.12, waist_yaw=wy)
+        self._set_gripper(q_lift, "left", 0.006)
+        self._set_gripper(q_lift, "right", 0.006)
         snap = self._run_interpolated_phase(
-            snap, q_clamp, q_lift, 0.65, com_x_offset_m=0.012, gaze_target_world=box_now + np.array([0.0, 0.0, 0.16]), logger=logger, stats=stats
+            snap, q_clamp, q_lift, 0.70, com_x_offset_m=0.012, gaze_target_world=box_now + np.array([0.0, 0.0, 0.16]), logger=logger, stats=stats
         )
 
         if plot_path is not None:

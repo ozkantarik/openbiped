@@ -244,8 +244,9 @@ class LIPMGaitPlanner:
         self._last_sw_dy = cur_sw_dy
         self._last_st_dy = cur_st_dy
 
-        swing_x = self.cfg.foot_forward_offset_m + cur_sw_dx
-        stance_x = self.cfg.foot_forward_offset_m + cur_st_dx
+        foff_eff = float(np.clip(self.cfg.foot_forward_offset_m * (vx_eff / 0.08), -0.005, self.cfg.foot_forward_offset_m))
+        swing_x = foff_eff + cur_sw_dx
+        stance_x = foff_eff + cur_st_dx
 
         p_feet_des = {}
         for side, sign in (("left", 1.0), ("right", -1.0)):
@@ -271,14 +272,14 @@ class LIPMGaitPlanner:
 
         com_des = self.kin.compute_com(q_des)
         p_ref_des = left_w * p_feet_des["left"] + right_w * p_feet_des["right"]
-        com_x_ref = float(com_des[0] - p_ref_des[0])
         com_y_ref = float(com_des[1] - p_ref_des[1])
 
         self._last_q_ik = q_des.copy()
         self._last_ik_time = t_s
+        com_x_low = float(np.clip(0.012 + 0.08 * vx_eff, 0.004, 0.018))
         self._cached_targets = BalanceTargets(
             q_des=q_des,
-            com_x_offset_m=0.018 if vx_eff > 0.02 else com_x_ref,
+            com_x_offset_m=0.018 if vx_eff > 0.02 else com_x_low,
             com_y_offset_m=com_y_ref,
             com_vel_x_ref=vx_eff,
             com_vel_y_ref=com_vel_y_ref + vy_eff,

@@ -68,14 +68,14 @@ def generate_household_scene(out_dir: Path) -> Path:
         contype="1",
         conaffinity="9",
     )
-    # Serving tray marker on counter (visual + slight rim)
+    # Serving tray marker on counter (y in [-0.142, -0.038], clear of laundry_box & mug)
     ET.SubElement(
         counter,
         "geom",
         name="serving_tray",
         type="box",
-        pos="-0.15 -0.075 0.762",
-        size="0.065 0.075 0.002",
+        pos="-0.15 -0.090 0.762",
+        size="0.065 0.052 0.002",
         rgba="0.20 0.55 0.45 1",
         contype="1",
         conaffinity="9",
@@ -147,7 +147,7 @@ def generate_household_scene(out_dir: Path) -> Path:
     )
 
     # Dynamic Object 1: Ceramic Mug / Cup on counter (z_center = 0.76 + 0.045 = 0.805)
-    cup = ET.SubElement(wb, "body", name="household_cup", pos="0.39 -0.17 0.805")
+    cup = ET.SubElement(wb, "body", name="household_cup", pos="0.39 -0.175 0.805")
     ET.SubElement(cup, "freejoint", name="cup_joint")
     ET.SubElement(cup, "inertial", pos="0 0 0", mass="0.18", diaginertia="0.0002 0.0002 0.00015")
     ET.SubElement(
@@ -163,8 +163,8 @@ def generate_household_scene(out_dir: Path) -> Path:
         solref="0.005 1.0",
     )
 
-    # Dynamic Object 2: Cleaning Sponge on left side of counter (z_center = 0.76 + 0.016 = 0.776)
-    sponge = ET.SubElement(wb, "body", name="cleaning_sponge", pos="0.39 0.18 0.776")
+    # Dynamic Object 2: Cleaning Sponge on left side of counter (z_center = 0.76 + 0.016 = 0.776, clear of laundry_box)
+    sponge = ET.SubElement(wb, "body", name="cleaning_sponge", pos="0.39 0.205 0.776")
     ET.SubElement(sponge, "freejoint", name="sponge_joint")
     ET.SubElement(sponge, "inertial", pos="0 0 0", mass="0.10", diaginertia="0.0001 0.0001 0.0001")
     ET.SubElement(
@@ -179,8 +179,8 @@ def generate_household_scene(out_dir: Path) -> Path:
         friction="0.6 0.01 0.001",
     )
 
-    # Dynamic Object 3: Bimanual Laundry / Parcel Box on counter center-left (unobstructed tray & sponge clearance)
-    laundry = ET.SubElement(wb, "body", name="laundry_box", pos="0.39 0.04 0.81")
+    # Dynamic Object 3: Bimanual Laundry / Parcel Box on counter center-left (y in [-0.033, +0.117])
+    laundry = ET.SubElement(wb, "body", name="laundry_box", pos="0.39 0.042 0.81")
     ET.SubElement(laundry, "freejoint", name="laundry_joint")
     ET.SubElement(laundry, "inertial", pos="0 0 0", mass="0.35", diaginertia="0.0015 0.0015 0.0015")
     ET.SubElement(
@@ -188,7 +188,7 @@ def generate_household_scene(out_dir: Path) -> Path:
         "geom",
         name="laundry_geom",
         type="box",
-        size="0.065 0.085 0.050",
+        size="0.065 0.075 0.050",
         rgba="0.25 0.55 0.88 1",
         contype="8",
         conaffinity="9",

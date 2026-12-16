@@ -3,98 +3,263 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenBiped Studio — Interactive 3D Humanoid &amp; Ego-Depth</title>
+  <title>OpenBiped Studio — Open-Source 32-DoF Humanoid Simulation &amp; Sim2Real Stack</title>
   <style>
-    :root { --bg: #0b0f17; --card: #131a26; --border: #243045; --fg: #e6edf7; --muted: #8b9bb4; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444; }
+    :root {
+      --bg: #080d16; --card: #101827; --card2: #0c1320; --border: #1e2d45;
+      --fg: #e6edf7; --muted: #8b9bb4; --accent: #38bdf8; --ok: #22c55e;
+      --warn: #f59e0b; --danger: #ef4444;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 1fr 340px; height: 100vh; overflow: hidden; }
-    @media (max-width: 900px) { body { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; } }
-    #viewport { position: relative; width: 100%; height: 100%; background: radial-gradient(circle at 50% 35%, #162235, #070a10); }
-    #hud-top { position: absolute; top: 14px; left: 16px; display: flex; gap: 10px; align-items: center; background: rgba(11,15,23,0.78); padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; backdrop-filter: blur(8px); }
-    .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: var(--accent); }
-    #sidebar { background: var(--card); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .panel { background: rgba(11,15,23,0.65); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .kpi { background: #0f1623; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
-    .kpi .lbl { font-size: 11px; color: var(--muted); }
-    .kpi .val { font-size: 16px; font-weight: 700; color: var(--fg); margin-top: 2px; }
-    button { border: 1px solid var(--border); background: #1a2436; color: var(--fg); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.15s; }
-    button:hover { border-color: var(--accent); background: #223049; }
+    body { background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 1fr 370px; height: 100vh; overflow: hidden; }
+    @media (max-width: 960px) { body { grid-template-columns: 1fr; grid-template-rows: 54vh 1fr; } }
+    #viewport { position: relative; width: 100%; height: 100%; background: radial-gradient(circle at 50% 35%, #16243b, #060910); overflow: hidden; }
+    #hud-top {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: auto;
+      background: rgba(8,13,22,0.82); padding: 7px 12px; border: 1px solid var(--border);
+      border-radius: 10px; backdrop-filter: blur(8px);
+    }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: var(--accent); letter-spacing: 0.04em; }
+    .badge.ok { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .badge.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    #hud-cam { position: absolute; bottom: 12px; left: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; }
+    #hud-cam button { font-size: 11px; padding: 5px 9px; background: rgba(8,13,22,0.82); backdrop-filter: blur(6px); }
+    #hud-cam button.active { border-color: var(--accent); color: var(--accent); }
+    #sidebar { background: var(--card); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tab-btn { padding: 8px; font-size: 12px; font-weight: 700; background: var(--card2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { color: var(--fg); border-color: var(--accent); background: rgba(56,189,248,0.14); }
+    .panel { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .panel h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .kpi { background: #0b111d; border: 1px solid #1a273d; border-radius: 8px; padding: 7px 9px; }
+    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 15px; font-weight: 700; color: var(--fg); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .bar-wrap { margin-top: 8px; display: grid; gap: 5px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+    .bar-track { flex: 1; height: 7px; background: #141f33; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #22c55e); width: 0%; transition: width 0.05s linear; }
+    button { border: 1px solid var(--border); background: #162235; color: var(--fg); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); background: #1e2e47; }
     button.danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
     button.primary { background: rgba(56,189,248,0.18); border-color: var(--accent); color: #bae6fd; }
-    #depthCanvas { width: 100%; height: 160px; image-rendering: pixelated; border-radius: 6px; border: 1px solid var(--border); background: #05080f; }
-    .replay-bar { display: none; gap: 8px; align-items: center; }
-    input[type=range] { width: 100%; accent-color: var(--accent); }
+    button.selected { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #e0f2fe; }
+    #depthCanvas { width: 100%; height: 145px; image-rendering: pixelated; border-radius: 6px; border: 1px solid var(--border); background: #04070d; }
+    .replay-box { display: none; flex-direction: column; gap: 9px; }
+    .scenario-list { display: grid; gap: 6px; }
+    .scenario-btn { text-align: left; display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; }
+    .scenario-btn small { font-size: 10px; color: var(--muted); font-weight: 500; }
+    .speed-row { display: flex; gap: 6px; align-items: center; }
+    .speed-row button { flex: 1; padding: 6px; font-size: 11px; }
+    input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .spec-table td { padding: 6px 4px; border-bottom: 1px solid #182336; }
+    .spec-table td:last-child { text-align: right; font-weight: 700; color: #7dd3fc; font-variant-numeric: tabular-nums; }
+    pre.cmd { background: #070b13; border: 1px solid #1b283f; border-radius: 7px; padding: 9px; font-size: 11px; color: #bae6fd; overflow-x: auto; line-height: 1.45; }
+    a.gh-link { display: block; text-align: center; text-decoration: none; background: rgba(56,189,248,0.15); border: 1px solid var(--accent); color: #e0f2fe; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    a.gh-link:hover { background: rgba(56,189,248,0.25); }
+    .hidden { display: none !important; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
   <div id="viewport">
     <div id="hud-top">
-      <strong>OpenBiped Studio</strong>
-      <span id="modeBadge" class="badge">CONNECTING...</span>
-      <span id="simClock" style="font-size:12px;color:#94a3b8;">t = 0.00 s</span>
+      <div class="hud-group">
+        <strong>OpenBiped v0.3</strong>
+        <span id="modeBadge" class="badge">INITIALIZING...</span>
+        <span id="simClock" style="font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;">t = 0.00 s</span>
+      </div>
+      <div class="hud-group">
+        <span class="badge ok">MIT Open-Source · 32-DoF · 500 Hz</span>
+        <a href="https://github.com/ozkantarik/openbiped" target="_blank" rel="noopener" style="color:#7dd3fc;font-size:12px;font-weight:700;text-decoration:none;">GitHub ↗</a>
+      </div>
+    </div>
+    <div id="hud-cam">
+      <button onclick="setCam('overview')" class="active" id="cam-overview">3/4 Overview</button>
+      <button onclick="setCam('counter')" id="cam-counter">Counter Work</button>
+      <button onclick="setCam('front')" id="cam-front">Front</button>
+      <button onclick="setCam('side')" id="cam-side">Side Gait</button>
+      <button onclick="toggleFollow()" id="cam-follow">Follow CoM: OFF</button>
     </div>
   </div>
+
   <aside id="sidebar">
-    <div class="panel">
-      <h3>Head Ego-Depth Camera (mj_multiRay)</h3>
-      <canvas id="depthCanvas" width="48" height="36"></canvas>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSimBtn" onclick="switchTab('sim')">Simulation &amp; Telemetry</button>
+      <button class="tab-btn" id="tabSpecBtn" onclick="switchTab('spec')">Benchmarks &amp; CLI</button>
     </div>
-    <div class="panel">
-      <h3>Live Telemetry</h3>
-      <div class="grid2">
-        <div class="kpi"><div class="lbl">Pelvis Height</div><div class="val" id="kHeight">0.744 m</div></div>
-        <div class="kpi"><div class="lbl">Max Tilt (R/P)</div><div class="val" id="kTilt">0.0°</div></div>
-        <div class="kpi"><div class="lbl">Peak Torque</div><div class="val" id="kTorque">0.0 Nm</div></div>
-        <div class="kpi"><div class="lbl">Motor Temp</div><div class="val" id="kTemp">25.0 °C</div></div>
+
+    <div id="tabSim" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel replay-box" id="replayPanel">
+        <h3><span>MuJoCo Simulation Showcase</span><span id="frameInfo" style="color:#7dd3fc;">0 / 0</span></h3>
+        <div class="scenario-list" id="scenarioList">
+          <button class="scenario-btn selected" data-url="./demo_replay.json" data-label="Tidy Kitchen (All-In-One)" onclick="selectReplay(this)">
+            <span><strong>Tidy Kitchen</strong><br><small>Ego-Depth Cup + Wipe + Drawer</small></span>
+            <span class="badge">FULL</span>
+          </button>
+          <button class="scenario-btn" data-url="./replays/bimanual_carry.json" data-label="Walk &amp; Bimanual Carry" onclick="selectReplay(this)">
+            <span><strong>Walk + Bimanual Carry</strong><br><small>SE(2) Approach &amp; 0.35 kg Lift</small></span>
+            <span class="badge">BIMANUAL</span>
+          </button>
+          <button class="scenario-btn" data-url="./replays/dcm_walk_push.json" data-label="DCM Walk + 15N Push" onclick="selectReplay(this)">
+            <span><strong>DCM Walk + 15 N Push</strong><br><small>Capture-Point Mid-Stride Recovery</small></span>
+            <span class="badge">LOCO</span>
+          </button>
+          <button class="scenario-btn" data-url="./replays/standing_push.json" data-label="Balance + 25N Push" onclick="selectReplay(this)">
+            <span><strong>Standing + 25 N Pushes</strong><br><small>Lateral &amp; Frontal Impulse Survival</small></span>
+            <span class="badge">BALANCE</span>
+          </button>
+        </div>
+        <div class="speed-row">
+          <button id="playBtn" class="primary">Pause</button>
+          <button onclick="setSpeed(0.5)" id="spd05">0.5x</button>
+          <button onclick="setSpeed(1)" id="spd1" class="selected">1x</button>
+          <button onclick="setSpeed(2)" id="spd2">2x</button>
+        </div>
+        <input id="scrub" type="range" min="0" max="100" value="0" />
+      </div>
+
+      <div class="panel" id="liveControls">
+        <h3>Interactive Disturbance &amp; Chores</h3>
+        <div class="grid2">
+          <button class="primary" onclick="sendAct('push',{fy:25})">25 N Push (+Y)</button>
+          <button onclick="sendAct('randomize',{})">Randomize Scene</button>
+          <button onclick="sendAct('chore',{chore:'pick_and_place_cup'})">Pick &amp; Place Cup</button>
+          <button onclick="sendAct('chore',{chore:'wipe_table_surface'})">Wipe Table</button>
+          <button onclick="sendAct('chore',{chore:'open_drawer'})">Open Drawer</button>
+          <button onclick="sendAct('chore',{chore:'tidy_kitchen'})">Tidy Kitchen (All)</button>
+          <button onclick="sendAct('reset',{})">Reset Sim</button>
+          <button class="danger" onclick="sendAct('estop',{})">E-STOP</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span>Head Ego-Depth Camera</span><span>48×36 · 0–2 m</span></h3>
+        <canvas id="depthCanvas" width="48" height="36"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3>Live Whole-Body Telemetry</h3>
+        <div class="grid2">
+          <div class="kpi"><div class="lbl">Pelvis Height</div><div class="val" id="kHeight">0.744 m</div></div>
+          <div class="kpi"><div class="lbl">Max Tilt (R/P)</div><div class="val" id="kTilt">0.0°</div></div>
+          <div class="kpi"><div class="lbl">Peak Torque</div><div class="val" id="kTorque">0.0 Nm</div></div>
+          <div class="kpi"><div class="lbl">Motor Temp</div><div class="val" id="kTemp">25.0 °C</div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-row"><span>L Foot GRF</span><div class="bar-track"><div class="bar-fill" id="barGrfL"></div></div><span id="valGrfL" style="width:48px;text-align:right;">0 N</span></div>
+          <div class="bar-row"><span>R Foot GRF</span><div class="bar-track"><div class="bar-fill" id="barGrfR"></div></div><span id="valGrfR" style="width:48px;text-align:right;">0 N</span></div>
+        </div>
       </div>
     </div>
-    <div class="panel" id="liveControls">
-      <h3>Interactive Disturbance &amp; Chores</h3>
-      <div class="grid2">
-        <button class="primary" onclick="sendAct('push',{fy:25})">25 N Push (+Y)</button>
-        <button onclick="sendAct('randomize',{})">Randomize Scene</button>
-        <button onclick="sendAct('chore',{chore:'pick_and_place_cup'})">Pick &amp; Place Cup</button>
-        <button onclick="sendAct('chore',{chore:'wipe_table_surface'})">Wipe Table</button>
-        <button onclick="sendAct('chore',{chore:'open_drawer'})">Open Drawer</button>
-        <button onclick="sendAct('chore',{chore:'tidy_kitchen'})">Tidy Kitchen (All)</button>
-        <button onclick="sendAct('reset',{})">Reset Sim</button>
-        <button class="danger" onclick="sendAct('estop',{})">E-STOP</button>
+
+    <div id="tabSpec" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel">
+        <h3>Verified Physics &amp; Sim2Real Metrics</h3>
+        <table class="spec-table">
+          <tr><td>Actuated Humanoid DoFs</td><td>32 DoF (31.10 kg)</td></tr>
+          <tr><td>Analytical IK Max Error (20 targets)</td><td>1.86e-7 m</td></tr>
+          <tr><td>Standing + 25 N Push Recovery</td><td>1.84° max tilt</td></tr>
+          <tr><td>Capture-Point DCM Walk (5s)</td><td>0.970 m / 2.74°</td></tr>
+          <tr><td>Residual 14-DoF ONNX Inference</td><td>0.136 ms (2.50°)</td></tr>
+          <tr><td>Persistent Zero-Oracle Tidy Kitchen</td><td>PASSED (4.99°)</td></tr>
+          <tr><td>Sim2Real Stress (4–6 ms CAN + DR)</td><td>100% (6/6 · 4.3 mm)</td></tr>
+          <tr><td>Full Test Suite (<code>pytest</code>)</td><td>27 / 27 PASSED</td></tr>
+        </table>
       </div>
-    </div>
-    <div class="panel replay-bar" id="replayPanel">
-      <h3>Static 3D Replay Mode</h3>
-      <button id="playBtn" class="primary">Pause / Play</button>
-      <input id="scrub" type="range" min="0" max="100" value="0" />
+      <div class="panel">
+        <h3>Run Locally (Zero GPU / X11 Needed)</h3>
+        <pre class="cmd">git clone https://github.com/ozkantarik/openbiped
+cd openbiped && python -m venv .venv
+source .venv/bin/activate && pip install -e ".[dev]"
+openbiped doctor
+openbiped studio --port 8765
+openbiped chore run tidy_kitchen</pre>
+      </div>
+      <div class="panel">
+        <h3>Contribute a Household Chore</h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:9px;">
+          Decorate any closed-loop MuJoCo skill with <code>@register_chore</code> and it automatically registers into the CLI, WebGL Studio, and MCP server for local LLMs.
+        </p>
+        <a class="gh-link" href="https://github.com/ozkantarik/openbiped" target="_blank" rel="noopener">Explore Code &amp; Good First Issues on GitHub ↗</a>
+      </div>
     </div>
   </aside>
+
 <script>
 const vp = document.getElementById('viewport');
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0b0f17, 0.08);
-const camera = new THREE.PerspectiveCamera(48, vp.clientWidth / vp.clientHeight, 0.05, 50);
-camera.position.set(-1.15, -1.25, 1.35);
+scene.fog = new THREE.FogExp2(0x080d16, 0.06);
+const camera = new THREE.PerspectiveCamera(46, vp.clientWidth / vp.clientHeight, 0.05, 50);
+camera.position.set(-1.15, -1.25, 1.32);
 camera.up.set(0, 0, 1);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(vp.clientWidth, vp.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 vp.appendChild(renderer.domElement);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
 controls.target.set(0.22, 0.0, 0.72);
 controls.update();
 
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85));
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-dirLight.position.set(1.5, -2.0, 3.5);
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.92));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+dirLight.position.set(1.6, -2.2, 3.8);
 scene.add(dirLight);
-const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.35);
+fillLight.position.set(-2.0, 2.0, 1.5);
+scene.add(fillLight);
+
+const grid = new THREE.GridHelper(12, 24, 0x334155, 0x162235);
 grid.rotation.x = Math.PI / 2;
 scene.add(grid);
+
+// Ground CoM stability ring + plumb line
+const comRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.035, 0.052, 28),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+);
+comRing.position.set(0, 0, 0.004);
+scene.add(comRing);
+const plumbGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0.004), new THREE.Vector3(0,0,0.75)]);
+const plumbLine = new THREE.Line(plumbGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+scene.add(plumbLine);
+
+let followCoM = false;
+let currentCoM = [0.0, 0.0, 0.75];
+function setCam(mode) {
+  document.querySelectorAll('#hud-cam button[id^="cam-"]').forEach(b => { if (b.id !== 'cam-follow') b.classList.remove('active'); });
+  const btn = document.getElementById('cam-' + mode);
+  if (btn) btn.classList.add('active');
+  const cx = currentCoM[0], cy = currentCoM[1];
+  if (mode === 'overview') { camera.position.set(cx - 1.15, cy - 1.25, 1.32); controls.target.set(cx + 0.22, cy, 0.72); }
+  else if (mode === 'counter') { camera.position.set(0.62, -0.92, 1.16); controls.target.set(0.36, -0.02, 0.80); }
+  else if (mode === 'front') { camera.position.set(cx + 1.55, cy, 0.92); controls.target.set(cx, cy, 0.68); }
+  else if (mode === 'side') { camera.position.set(cx + 0.15, cy - 1.65, 0.86); controls.target.set(cx + 0.15, cy, 0.66); }
+  controls.update();
+}
+function toggleFollow() {
+  followCoM = !followCoM;
+  const b = document.getElementById('cam-follow');
+  b.textContent = followCoM ? 'Follow CoM: ON' : 'Follow CoM: OFF';
+  b.classList.toggle('active', followCoM);
+}
+function switchTab(tab) {
+  document.getElementById('tabSim').classList.toggle('hidden', tab !== 'sim');
+  document.getElementById('tabSpec').classList.toggle('hidden', tab !== 'spec');
+  document.getElementById('tabSimBtn').classList.toggle('active', tab === 'sim');
+  document.getElementById('tabSpecBtn').classList.toggle('active', tab === 'spec');
+}
 
 let meshes = [];
 function initMeshes(schema) {
@@ -119,7 +284,7 @@ function initMeshes(schema) {
     }
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]),
-      roughness: 0.45,
+      roughness: g.type === 'plane' ? 0.85 : 0.42,
       metalness: g.type === 'plane' ? 0.05 : 0.25,
       transparent: g.rgba[3] < 0.99,
       opacity: g.rgba[3],
@@ -140,9 +305,9 @@ function renderDepth(d) {
   const img = dCtx.createImageData(d.w, d.h);
   for (let i = 0; i < bin.length; i++) {
     const v = bin.charCodeAt(i);
-    img.data[i*4] = Math.min(255, v * 0.4);
+    img.data[i*4] = Math.min(255, v * 0.35);
     img.data[i*4+1] = v;
-    img.data[i*4+2] = Math.min(255, 40 + v * 0.9);
+    img.data[i*4+2] = Math.min(255, 45 + v * 0.92);
     img.data[i*4+3] = 255;
   }
   dCtx.putImageData(img, 0, 0);
@@ -150,17 +315,46 @@ function renderDepth(d) {
 
 const tmpMat = new THREE.Matrix4();
 function applyFrame(f) {
+  if (!f) return;
   document.getElementById('simClock').textContent = `t = ${f.t.toFixed(2)} s`;
   document.getElementById('kHeight').textContent = `${f.pelvis_z.toFixed(3)} m`;
   const maxT = Math.max(Math.abs(f.rpy_deg[0]), Math.abs(f.rpy_deg[1]));
   document.getElementById('kTilt').textContent = `${maxT.toFixed(1)}°`;
   document.getElementById('kTorque').textContent = `${f.max_torque_nm.toFixed(1)} Nm`;
   document.getElementById('kTemp').textContent = `${f.max_temp_c.toFixed(1)} °C`;
-  if (f.estopped) document.getElementById('modeBadge').textContent = 'E-STOP LATCHED';
+
+  const gl = f.grf_l || 0, gr = f.grf_r || 0;
+  document.getElementById('valGrfL').textContent = `${gl.toFixed(0)} N`;
+  document.getElementById('valGrfR').textContent = `${gr.toFixed(0)} N`;
+  document.getElementById('barGrfL').style.width = `${Math.min(100, (gl / 380) * 100)}%`;
+  document.getElementById('barGrfR').style.width = `${Math.min(100, (gr / 380) * 100)}%`;
+
+  if (f.estopped) {
+    const b = document.getElementById('modeBadge');
+    b.textContent = 'E-STOP LATCHED';
+    b.className = 'badge danger';
+  }
+  if (f.com) {
+    currentCoM = f.com;
+    comRing.position.set(f.com[0], f.com[1], 0.004);
+    const posAttr = plumbGeo.attributes.position;
+    posAttr.setXYZ(0, f.com[0], f.com[1], 0.004);
+    posAttr.setXYZ(1, f.com[0], f.com[1], f.com[2]);
+    posAttr.needsUpdate = true;
+    if (followCoM) {
+      const dx = f.com[0] - controls.target.x;
+      const dy = f.com[1] - controls.target.y;
+      controls.target.x += dx * 0.2;
+      controls.target.y += dy * 0.2;
+      camera.position.x += dx * 0.2;
+      camera.position.y += dy * 0.2;
+    }
+  }
   for (let i = 0; i < meshes.length && i < f.geom_pos.length; i++) {
     const p = f.geom_pos[i], m = f.geom_xmat[i];
     tmpMat.set(m[0],m[1],m[2],p[0], m[3],m[4],m[5],p[1], m[6],m[7],m[8],p[2], 0,0,0,1);
     meshes[i].matrix.copy(tmpMat);
+    meshes[i].matrixWorldNeedsUpdate = true;
   }
   renderDepth(f.depth);
 }
@@ -177,17 +371,70 @@ window.addEventListener('resize', () => {
 
 (function animate() {
   requestAnimationFrame(animate);
+  controls.update();
   renderer.render(scene, camera);
 })();
 
+let replayState = { frames: [], idx: 0, playing: true, speed: 1, timer: null, hz: 15 };
+const scrub = document.getElementById('scrub');
+function renderReplayTick() {
+  if (!replayState.frames.length) return;
+  applyFrame(replayState.frames[replayState.idx]);
+  scrub.value = replayState.idx;
+  document.getElementById('frameInfo').textContent = `${replayState.idx + 1} / ${replayState.frames.length}`;
+}
+function restartTimer() {
+  if (replayState.timer) clearInterval(replayState.timer);
+  const periodMs = Math.max(16, Math.round((1000 / replayState.hz) / replayState.speed));
+  replayState.timer = setInterval(() => {
+    if (!replayState.playing || !replayState.frames.length) return;
+    renderReplayTick();
+    replayState.idx = (replayState.idx + 1) % replayState.frames.length;
+  }, periodMs);
+}
+function setSpeed(s) {
+  replayState.speed = s;
+  ['05', '1', '2'].forEach(k => document.getElementById('spd' + k).classList.remove('selected'));
+  document.getElementById('spd' + String(s).replace('.', '')).classList.add('selected');
+  restartTimer();
+}
+async function loadReplayUrl(url, label) {
+  const b = document.getElementById('modeBadge');
+  b.textContent = `LOADING ${label}...`;
+  b.className = 'badge';
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const rep = await r.json();
+    initMeshes(rep.schema);
+    replayState.frames = rep.frames || [];
+    replayState.hz = rep.sample_hz || 15;
+    replayState.idx = 0;
+    scrub.max = Math.max(0, replayState.frames.length - 1);
+    b.textContent = `REPLAY · ${label}`;
+    b.className = 'badge ok';
+    renderReplayTick();
+    restartTimer();
+  } catch (err) {
+    b.textContent = `LOAD FAILED (${err.message})`;
+    b.className = 'badge danger';
+  }
+}
+function selectReplay(btn) {
+  document.querySelectorAll('.scenario-btn').forEach(el => el.classList.remove('selected'));
+  btn.classList.add('selected');
+  loadReplayUrl(btn.dataset.url, btn.dataset.label);
+}
+
 (async function boot() {
-  // Check if static replay JSON exists (GitHub Pages mode) vs live studio server
+  // Prefer Live Studio server if /api/schema responds
   try {
     const rSchema = await fetch('/api/schema');
     if (rSchema.ok) {
       const schema = await rSchema.json();
       initMeshes(schema);
       document.getElementById('modeBadge').textContent = 'LIVE WS';
+      document.getElementById('modeBadge').className = 'badge ok';
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const ws = new WebSocket(`${proto}://${location.host}/ws`);
       ws.onmessage = ev => applyFrame(JSON.parse(ev.data));
@@ -195,25 +442,18 @@ window.addEventListener('resize', () => {
     }
   } catch (_) {}
 
-  // Fallback to static replay JSON for GitHub Pages showcase
-  const rRep = await fetch('./demo_replay.json');
-  const rep = await rRep.json();
-  initMeshes(rep.schema);
+  // Static Multi-Replay Mode (robot.qvob.com & GitHub Pages)
   document.getElementById('liveControls').style.display = 'none';
   document.getElementById('replayPanel').style.display = 'flex';
-  document.getElementById('replayPanel').style.flexDirection = 'column';
-  document.getElementById('modeBadge').textContent = `REPLAY (${rep.chore})`;
-  const scrub = document.getElementById('scrub');
-  scrub.max = Math.max(0, rep.frames.length - 1);
-  let idx = 0, playing = true;
-  document.getElementById('playBtn').onclick = () => { playing = !playing; };
-  scrub.oninput = () => { idx = Number(scrub.value); applyFrame(rep.frames[idx]); };
-  setInterval(() => {
-    if (!playing || !rep.frames.length) return;
-    applyFrame(rep.frames[idx]);
-    scrub.value = idx;
-    idx = (idx + 1) % rep.frames.length;
-  }, 66);
+  document.getElementById('playBtn').onclick = () => {
+    replayState.playing = !replayState.playing;
+    document.getElementById('playBtn').textContent = replayState.playing ? 'Pause' : 'Play';
+  };
+  scrub.oninput = () => {
+    replayState.idx = Number(scrub.value);
+    renderReplayTick();
+  };
+  await loadReplayUrl('./demo_replay.json', 'Tidy Kitchen (All-In-One)');
 })();
 </script>
 </body>

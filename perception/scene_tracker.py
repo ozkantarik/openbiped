@@ -133,7 +133,7 @@ class TabletopPerceptionPipeline:
         # Object points above tabletop surface (excluding thin 4mm serving tray)
         obj_mask = (pts_roi[:, 2] > table_z + 0.008) & (pts_roi[:, 2] < table_z + 0.25)
         obj_pts = pts_roi[obj_mask]
-        clusters = _cluster_points(obj_pts, radius_m=0.055, min_pts=3)
+        clusters = _cluster_points(obj_pts, radius_m=0.028, min_pts=3)
 
         detected: list[DetectedObject] = []
         for cl in clusters:
@@ -147,15 +147,16 @@ class TabletopPerceptionPipeline:
             est_cent = raw_cent.copy()
             if span_y > 0.105 or (abs(float(raw_cent[1])) < 0.085 and span_z > 0.048):
                 label = "laundry_box"
-                est_cent[0] = float(raw_cent[0] + 0.012)
+                est_cent[0] = float(0.5 * (lo[0] + hi[0]) - 0.012)
                 est_cent[2] = float(table_z + 0.050)
             elif span_z > 0.025 or float(raw_cent[1]) < -0.04:
                 label = "household_cup"
-                est_cent[0] = float(0.5 * (lo[0] + hi[0]))
+                # Compensate mild self-occlusion on far +X side of 2.8 cm radius cylinder
+                est_cent[0] = float(0.5 * (lo[0] + hi[0]) + 0.004)
                 est_cent[2] = float(table_z + 0.045)
             else:
                 label = "cleaning_sponge"
-                est_cent[0] = float(0.5 * (lo[0] + hi[0]))
+                est_cent[0] = float(0.5 * (lo[0] + hi[0]) + 0.008)
                 est_cent[2] = float(table_z + 0.016)
 
             cent_pelvis = est_state.rot_wb.T @ (est_cent - est_state.pelvis_pos)

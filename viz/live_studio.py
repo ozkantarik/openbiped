@@ -285,6 +285,75 @@ class LiveStudioServer:
         asyncio.run(_main())
 
 
+def _run_locomotion_replay(chore: str, env: HouseholdSimEnv, hal: MuJoCoHAL) -> dict[str, Any]:
+    """Execute verified DCM walking or standing push-recovery rollout inside HouseholdSimEnv."""
+    from control.balance_controller import BalanceTargets, WholeBodyBalanceController
+    from control.gait_planner import LIPMGaitPlanner
+    from control.kinematics import HumanoidKinematics
+    from control.state_estimator import FloatingBaseEstimator
+    from sim.disturbance import DisturbanceScheduler, PushEvent
+
+    kin = HumanoidKinematics()
+    est = FloatingBaseEstimator(kin, dt=env.engine.dt)
+    if chore == "dcm_walk_push":
+        env.engine.disturbance = DisturbanceScheduler([PushEvent(start_s=2.0, duration_s=0.1, force_xyz=(0.0, 15.0, 0.0))])
+        snap = env.reset(pelvis_x_offset=-0.80)
+        hal._last_obs = snap.robot_obs
+        hal.safety.reset_estop()
+        hal.safety.heartbeat(snap.time_s)
+        est.reset(init_z=float(snap.robot_obs.pelvis_pos[2]), init_rpy=snap.robot_obs.pelvis_rpy, init_xy=(-0.80, 0.0))
+        gait = LIPMGaitPlanner(kin)
+        gait.reset()
+        max_tilt = 0.0
+        min_z = float(snap.robot_obs.pelvis_pos[2])
+        for _ in range(int(round(4.6 / env.engine.dt))):
+            o = hal._last_obs
+            st = est.update(o.imu_gyro, o.imu_acc, o.q, o.dq, o.left_foot_contacts, o.right_foot_contacts)
+            qc, dqc, kp, kd, tff = gait.step(o.time_s, o.q, o.dq, o.imu_gyro, st, vx_cmd=0.13)
+            hal.write_commands(ActuatorCommand(q_des=qc, dq_des=dqc, kp=kp, kd=kd, t_ff=tff))
+            o2 = hal._last_obs
+            max_tilt = max(max_tilt, float(np.degrees(max(abs(o2.pelvis_rpy[0]), abs(o2.pelvis_rpy[1])))))
+            min_z = min(min_z, float(o2.pelvis_pos[2]))
+        return {
+            "ok": not hal.safety.estopped and max_tilt < 15.0 and min_z > 0.65,
+            "chore": chore,
+            "max_tilt_deg": round(max_tilt, 2),
+            "min_pelvis_z_m": round(min_z, 4),
+            "forward_m": round(float(hal._last_obs.pelvis_pos[0]) + 0.80, 3),
+        }
+
+    # standing_push: 10s-style lateral (+25 N) and frontal (+25 N) push recovery showcase
+    env.engine.disturbance = DisturbanceScheduler(
+        [
+            PushEvent(start_s=1.2, duration_s=0.1, force_xyz=(0.0, 25.0, 0.0)),
+            PushEvent(start_s=3.2, duration_s=0.1, force_xyz=(25.0, 0.0, 0.0)),
+        ]
+    )
+    snap = env.reset(pelvis_x_offset=-0.30)
+    hal._last_obs = snap.robot_obs
+    hal.safety.reset_estop()
+    hal.safety.heartbeat(snap.time_s)
+    est.reset(init_z=float(snap.robot_obs.pelvis_pos[2]), init_rpy=snap.robot_obs.pelvis_rpy, init_xy=(-0.30, 0.0))
+    ctrl = WholeBodyBalanceController(kin)
+    tgt = BalanceTargets(q_des=kin.default_q.copy())
+    max_tilt = 0.0
+    min_z = float(snap.robot_obs.pelvis_pos[2])
+    for _ in range(int(round(5.2 / env.engine.dt))):
+        o = hal._last_obs
+        st = est.update(o.imu_gyro, o.imu_acc, o.q, o.dq, o.left_foot_contacts, o.right_foot_contacts)
+        qc, dqc, kp, kd, tff = ctrl.step(o.q, o.dq, o.imu_gyro, st, tgt)
+        hal.write_commands(ActuatorCommand(q_des=qc, dq_des=dqc, kp=kp, kd=kd, t_ff=tff))
+        o2 = hal._last_obs
+        max_tilt = max(max_tilt, float(np.degrees(max(abs(o2.pelvis_rpy[0]), abs(o2.pelvis_rpy[1])))))
+        min_z = min(min_z, float(o2.pelvis_pos[2]))
+    return {
+        "ok": not hal.safety.estopped and max_tilt < 15.0 and min_z > 0.65,
+        "chore": chore,
+        "max_tilt_deg": round(max_tilt, 2),
+        "min_pelvis_z_m": round(min_z, 4),
+    }
+
+
 def export_replay_json(out_path: Path, chore: str = "tidy_kitchen", sample_hz: float = 15.0) -> Path:
     """Run a deterministic headless MuJoCo rollout and export a Three.js JSON replay file."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -314,9 +383,12 @@ def export_replay_json(out_path: Path, chore: str = "tidy_kitchen", sample_hz: f
             )
 
     hal.write_commands = _recording_write  # type: ignore[method-assign]
-    from cognitive.household_planner import HouseholdPlanner
+    if chore in ("dcm_walk_push", "standing_push"):
+        res = _run_locomotion_replay(chore, env, hal)
+    else:
+        from cognitive.household_planner import HouseholdPlanner
 
-    res = HouseholdPlanner(ex).run_chore(chore)
+        res = HouseholdPlanner(ex).run_chore(chore)
     payload = {
         "version": "0.3.0",
         "chore": chore,

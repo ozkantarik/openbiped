@@ -85,7 +85,7 @@ class MuJoCoEngine:
 
         self.domain_rand = domain_randomizer or DomainRandomizer()
         self.disturbance = disturbance or DisturbanceScheduler()
-        self._tau_queue: deque[np.ndarray] = deque()
+        self._cmd_queue: deque[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = deque()
         self._last_tau = np.zeros(self.nu, dtype=np.float64)
         self._prev_com = np.zeros(3, dtype=np.float64)
 
@@ -128,7 +128,7 @@ class MuJoCoEngine:
         self.data.qvel[:] = 0.0
         self.data.ctrl[:] = 0.0
         self.data.xfrc_applied[:] = 0.0
-        self._tau_queue.clear()
+        self._cmd_queue.clear()
         self._last_tau.fill(0.0)
         mujoco.mj_forward(self.model, self.data)
         self._prev_com = self.data.subtree_com[1].copy()
@@ -215,17 +215,20 @@ class MuJoCoEngine:
         if t_ff is None:
             t_ff = np.zeros(self.nu, dtype=np.float64)
 
+        # CAN-FD MIT-mode setpoint bus latency (on-drive local PD uses instantaneous motor encoder)
+        pkt = (q_des.copy(), dq_des.copy(), kp.copy(), kd.copy(), t_ff.copy())
+        self._cmd_queue.append(pkt)
+        if len(self._cmd_queue) > self.domain_rand.delay_steps + 1:
+            self._cmd_queue.popleft()
+        qd, dqd, kpd, kdd, tffd = (
+            self._cmd_queue[0] if len(self._cmd_queue) > self.domain_rand.delay_steps else pkt
+        )
+
         q_curr = self.data.qpos[7 : 7 + self.nu]
         dq_curr = self.data.qvel[6 : 6 + self.nu]
-        tau_cmd = kp * (q_des - q_curr) + kd * (dq_des - dq_curr) + t_ff
+        tau_cmd = kpd * (qd - q_curr) + kdd * (dqd - dq_curr) + tffd
         tau_cmd = np.clip(tau_cmd, -self.torque_limits, self.torque_limits)
-
-        # Optional latency buffer
-        self._tau_queue.append(tau_cmd)
-        if len(self._tau_queue) > self.domain_rand.delay_steps + 1:
-            self._tau_queue.popleft()
-        tau_delayed = self._tau_queue[0] if len(self._tau_queue) > self.domain_rand.delay_steps else tau_cmd
-        tau_effective = np.clip(tau_delayed * self.domain_rand.motor_scale, -self.torque_limits, self.torque_limits)
+        tau_effective = np.clip(tau_cmd * self.domain_rand.motor_scale, -self.torque_limits, self.torque_limits)
 
         # Apply external disturbance wrenches
         self.data.xfrc_applied[:] = 0.0

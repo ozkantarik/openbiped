@@ -57,14 +57,15 @@ class FloatingBaseEstimator:
         left_contacts: np.ndarray,
         right_contacts: np.ndarray,
     ) -> EstimatedState:
-        # 1. Attitude complementary filter (gyro integration + accelerometer gravity correction)
+        # 1. Attitude complementary filter (gyro integration + static-gated accelerometer correction)
         gyro_pred = self.rpy + imu_gyro * self.dt
         acc_norm = float(np.linalg.norm(imu_acc))
-        if 8.2 < acc_norm < 11.4:
+        gyro_norm = float(np.linalg.norm(imu_gyro))
+        if abs(acc_norm - 9.81) < 0.20 and gyro_norm < 0.08:
             ax, ay, az = float(imu_acc[0]), float(imu_acc[1]), float(imu_acc[2])
-            acc_roll = float(np.arctan2(ay, az))
+            acc_roll = float(np.arctan2(-ay, az))
             acc_pitch = float(np.arctan2(-ax, np.sqrt(ay * ay + az * az)))
-            alpha_att = 0.012
+            alpha_att = 0.004
             self.rpy[0] = (1.0 - alpha_att) * gyro_pred[0] + alpha_att * acc_roll
             self.rpy[1] = (1.0 - alpha_att) * gyro_pred[1] + alpha_att * acc_pitch
             self.rpy[2] = gyro_pred[2]
@@ -105,14 +106,14 @@ class FloatingBaseEstimator:
         v_pred = self.pelvis_vel + acc_world * self.dt
         if kin_vels:
             v_kin = np.mean(kin_vels, axis=0)
-            self.pelvis_vel = 0.72 * v_pred + 0.28 * v_kin
+            self.pelvis_vel = 0.70 * v_pred + 0.30 * v_kin
         else:
             self.pelvis_vel = 0.99 * v_pred
 
         self.pelvis_pos[:2] += self.pelvis_vel[:2] * self.dt
         if kin_xys:
             xy_kin = np.mean(kin_xys, axis=0)
-            self.pelvis_pos[:2] = 0.75 * self.pelvis_pos[:2] + 0.25 * xy_kin
+            self.pelvis_pos[:2] = 0.70 * self.pelvis_pos[:2] + 0.30 * xy_kin
         if kin_zs:
             z_kin = float(np.mean(kin_zs))
             self.pelvis_pos[2] = 0.8 * (self.pelvis_pos[2] + self.pelvis_vel[2] * self.dt) + 0.2 * z_kin
