@@ -13,7 +13,7 @@ You never edit link masses, inertia tensors, joint limits, or torque bounds in m
 ```bash
 git clone https://github.com/ozkantarik/openbiped.git
 cd openbiped
-uv sync --extra dev
+uv venv && uv pip install -e ".[dev]"
 openbiped doctor
 ```
 
@@ -45,7 +45,7 @@ openbiped validate
 ```
 
 This single command automatically:
-1. Generates `description/mjcf/openbiped.xml`, `scene.xml`, `household_scene.xml`, and `description/urdf/openbiped.urdf`.
+1. Generates `description/mjcf/openbiped.xml`, `scene.xml`, `household_scene.xml`, `laundry_wardrobe_scene.xml`, and `description/urdf/openbiped.urdf`.
 2. Recomputes `hardware/bom.csv`, `hardware/bom.json`, and `hardware/power_budget.md` (peak squat margin, walking runtime, battery Wh sizing).
 3. Verifies triangle-inequality inertia tensors, mass conservation, zero standing self-collisions, symmetric left/right FK, and updates `description/manifest.json` SHA-256 checksums.
 

@@ -47,6 +47,11 @@ def test_spatial_memory_multilingual_and_persistence(tmp_path: Path) -> None:
     assert rec_item.item_name == "utility_item"
     assert rec_item.door_joint is None
 
+    assert mem2.summary() == mem2.all_records()
+    assert "laundry_garment" in mem2.summary()
+    mem2.clear()
+    assert not db.is_file()
+
 
 def test_laundry_wardrobe_presets_physics() -> None:
     ex = LaundryWardrobeExecutor()
@@ -128,6 +133,17 @@ def test_mcp_and_planner_laundry_wardrobe_dispatch() -> None:
     )
     pmem = json.loads(r_mem["result"]["content"][0]["text"])
     assert pmem["ok"] is True and pmem["found"] is True
+
+    r_mem_all = srv.handle_request(
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "query_spatial_memory", "arguments": {}},
+        }
+    )
+    pmem_all = json.loads(r_mem_all["result"]["content"][0]["text"])
+    assert pmem_all["ok"] is True and "laundry_garment" in pmem_all["records"]
 
 
 def test_live_studio_laundry_scene_replay_export(tmp_path: Path) -> None:

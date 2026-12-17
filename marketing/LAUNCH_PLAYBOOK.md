@@ -19,10 +19,10 @@ So we built **OpenBiped** (`https://github.com/ozkantarik/openbiped`, MIT Licens
 - **Single-source YAML (`config/robot_spec.yaml`) -> 5-Minute Custom Humanoid:** Procedurally compiles synchronized **32-DoF MJCF & URDF**, QDD motor BOM, and 48V thermal budget.
 - **Zero-Oracle Ego-Depth (`perception/`):** CPU `mujoco.mj_multiRay` depth camera (`~0.7 ms/frame`), tabletop RANSAC/median object clustering, and active 2-DoF neck gaze (`neck_yaw`/`neck_pitch`) so manipulation works under rotated base yaws and noisy depth without touching ground-truth `data.xpos`.
 - **Capture-Point (DCM) Walking & 14-DoF Residual ONNX RL:** Analytical FK/IK (`< 1e-6 m`), stance-anchor IMU/contact state estimation, Capture-Point walking + `SE2WaypointNavigator`, and pure-CPU vectorized PPO exported to ONNX Runtime (`< 0.3 ms` @ 50 Hz).
-- **Persistent Domestic Chores (`tidy_kitchen`):** Pick-and-place mug, countertop sponge wiping, T-bar drawer pulling, and walk + bimanual box carrying—all routed through a non-bypassable **`SafetySupervisor`** (20 ms watchdog, thermal derating, E-stop latch) and **`LinuxSocketCANHAL`** MIT CAN-FD codec.
-- **Zero-GPU WebGL Studio + MCP Bridge (`openbiped studio` / `openbiped mcp --studio`):** Orbit the kitchen in your browser with live depth heatmap, apply `25 N` pushes, or plug Claude/Cursor directly into the unified simulation over JSON-RPC stdio MCP.
+- **Persistent Domestic Chores (`tidy_kitchen` & `laundry_wardrobe`):** Kitchen pick-and-place mug, countertop wiping, T-bar drawer pulling, walk + bimanual box carrying, **washing machine load/spin/rack-hang (`wash_and_hang_laundry`), steam ironing (`iron_garment`), folding into a hinged wardrobe (`fold_and_store_wardrobe`), and multilingual Turkish/English `SpatialMemory` retrieval (`fetch_remembered_item`)**—all routed through a non-bypassable **`SafetySupervisor`** (20 ms watchdog, thermal derating, E-stop latch) and **`LinuxSocketCANHAL`** MIT CAN-FD codec.
+- **Zero-GPU WebGL Studio + MCP Bridge (`openbiped studio` / `openbiped mcp --studio`):** Orbit the kitchen & laundry room in your browser with live depth heatmap, apply `25 N` pushes, or plug Claude/Cursor directly into the unified simulation over JSON-RPC stdio MCP.
 
-Check out the zero-install 3D browser replay at `https://ozkantarik.github.io/openbiped/` and pick up a starter chore with `@register_chore` in 35 lines!
+Check out the 1-click 3D browser replay at `https://ozkantarik.github.io/openbiped/`, run the 1-click Colab notebook, or pick up a starter chore with `@register_chore` in ~35 lines! **31/31 pytest tests pass cleanly on CPU.**
 
 ---
 
@@ -43,10 +43,11 @@ One CLI, zero GPU/OpenGL needed:
 **Tweet 3/5:**
 Real MuJoCo physics—no teleporting welds, no oracle object cheating:
 👁️ 64×48 CPU ego-depth + active 2-DoF neck gaze tracking
-☕ Pick & place ceramic mug with tactile slip verification
-🧽 Wipe kitchen counter sponge
-🗄️ Pull articulated T-bar drawer (`> 10 cm`)
-📦 Autonomous SE(2) docking + bimanual 0.35 kg box lift
+☕ Pick & place ceramic mug + 🧽 wipe counter + 🗄️ open drawer
+🧺 Load washer door, spin drum & hang laundry on drying rack
+🫧 Steam iron garment & fold behind hinged wardrobe door
+🧠 Bilingual `SpatialMemory`: remember clothes/items & fetch by voice ("gömlek", "eşya")
+🤖 Autonomous SE(2) docking + bimanual 0.35 kg box lift
 
 **Tweet 4/5:**
 Built for Sim-to-Real hardware builders too:

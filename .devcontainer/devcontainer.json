@@ -1,0 +1,20 @@
+{
+  "name": "OpenBiped 32-DoF Humanoid Simulator",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11-bookworm",
+  "postCreateCommand": "python -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/openbiped doctor",
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": {
+      "label": "OpenBiped 3D WebGL Studio",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python"
+      },
+      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+    }
+  }
+}

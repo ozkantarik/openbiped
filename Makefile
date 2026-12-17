@@ -1,6 +1,9 @@
-PYTHON ?= PYTHONPATH=. .venv/bin/python
-PYTEST ?= .venv/bin/pytest
-RUFF ?= .venv/bin/ruff
+VENV_PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+VENV_PYTEST := $(if $(wildcard .venv/bin/pytest),.venv/bin/pytest,pytest)
+VENV_RUFF := $(if $(wildcard .venv/bin/ruff),.venv/bin/ruff,ruff)
+PYTHON ?= PYTHONPATH=. $(VENV_PY)
+PYTEST ?= $(VENV_PYTEST)
+RUFF ?= $(VENV_RUFF)
 
 .PHONY: help setup validate test lint benchmark verify-all clean
 

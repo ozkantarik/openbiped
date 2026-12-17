@@ -95,7 +95,7 @@ All numbers below are live-measured by `make verify-all` (`pytest` + `scripts/be
 
 ## Contribute Your Own Robot or Household Chore
 
-- Add a new household skill in 15 lines using `@register_chore` (see [examples/chore_template.py](examples/chore_template.py) & [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Add a new household skill in ~35 lines using `@register_chore` (see [examples/chore_template.py](examples/chore_template.py) & [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Adapt OpenBiped to a custom humanoid morphology in 5 minutes ([docs/CUSTOM_HUMANOID_IN_5_MIN.md](docs/CUSTOM_HUMANOID_IN_5_MIN.md)).
 - Pick up a starter task from [Good First Issues #9–#16](https://github.com/ozkantarik/openbiped/issues).
 

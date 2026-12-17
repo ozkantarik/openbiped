@@ -128,6 +128,10 @@ class SpatialMemory:
     def all_records(self) -> dict[str, dict[str, Any]]:
         return {k: asdict(v) for k, v in sorted(self._records.items())}
 
+    def summary(self) -> dict[str, dict[str, Any]]:
+        """Return serialized memory entries keyed by canonical item name."""
+        return self.all_records()
+
     def clear(self) -> None:
         self._records.clear()
         if self.store_path is not None and self.store_path.is_file():
