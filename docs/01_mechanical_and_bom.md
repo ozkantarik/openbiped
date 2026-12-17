@@ -15,7 +15,8 @@ Running `make validate` invokes:
 ## QDD Actuator Families
 | Family | Model | Gear Ratio | Peak Torque | Cont. Torque | Max Vel | Joints |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| `QDD_LARGE` | OB-QDD-8015 | 9.0:1 | 100 N·m | 38 N·m | 16 rad/s | Hip Roll, Hip Pitch, Knee Pitch |
-| `QDD_MEDIUM` | OB-QDD-6012 | 7.5:1 | 60 N·m | 22 N·m | 20 rad/s | Hip Yaw, Ankle Pitch, Waist Yaw |
-| `QDD_SMALL` | OB-QDD-4508 | 6.0:1 | 28 N·m | 10 N·m | 24 rad/s | Ankle Roll, Shoulder Pitch/Roll |
-| `QDD_MICRO` | OB-QDD-3006 | 5.0:1 | 12 N·m | 4.5 N·m | 28 rad/s | Shoulder Yaw, Elbow, Neck Yaw/Pitch |
+| `QDD_LARGE` | OB-QDD-8015 | 9.0:1 | 100 N·m | 38 N·m | 16 rad/s | Hip Roll, Hip Pitch, Knee Pitch (`6`) |
+| `QDD_MEDIUM` | OB-QDD-6012 | 7.5:1 | 60 N·m | 22 N·m | 20 rad/s | Hip Yaw, Ankle Pitch, Waist Yaw, Waist Pitch (`6`) |
+| `QDD_SMALL` | OB-QDD-4508 | 6.0:1 | 28 N·m | 10 N·m | 24 rad/s | Ankle Roll, Shoulder Pitch, Shoulder Roll (`6`) |
+| `QDD_MICRO` | OB-QDD-3006 | 5.0:1 | 12 N·m | 4.5 N·m | 28 rad/s | Shoulder Yaw, Elbow, Wrist Yaw/Pitch, Neck Yaw/Pitch (`10`) |
+| `GRIPPER_LINEAR` | OB-LIN-2204 | 1.0:1 | 65 N force | 30 N force | 0.25 m/s | Left & Right Parallel Finger Jaws (`4`) |

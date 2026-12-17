@@ -1,0 +1,873 @@
+{
+  "spec_version": "0.3.0",
+  "home_printer_bed_mm": [
+    220,
+    220,
+    220
+  ],
+  "safe_print_envelope_mm": [
+    210,
+    210,
+    205
+  ],
+  "unique_stl_files": 19,
+  "total_printed_parts_per_robot": 62,
+  "total_stl_geometry_cm3": 10397.5,
+  "estimated_printed_filament_kg": 5.89,
+  "estimated_spools_1kg": 7,
+  "all_watertight": true,
+  "all_watertight_1comp": true,
+  "all_fit_210mm_home_bed": true,
+  "parts": [
+    {
+      "part_id": "pelvis_half_shell",
+      "stl_rel_path": "cad/stl/humanoid/pelvis_half_shell.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 1,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Flat XY (two halves clamp central \u00d852.1mm F6808 waist_yaw & \u00b1105.0mm hip_yaw)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x 136x250x3mm 6061-T6 Al splice plate",
+        "3x F6808-2RS bearings",
+        "8x M5x50 Gr12.9 bolts"
+      ],
+      "notes": "Split bolted pelvis clamping central F6808 waist_yaw & hip_offset_y=105.0mm F6808 bores.",
+      "audit": {
+        "path": "cad/stl/humanoid/pelvis_half_shell.stl",
+        "triangle_count": 808,
+        "vertex_count": 388,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 719.855,
+        "bbox_min_mm": [
+          -70.0,
+          -74.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          70.0,
+          74.0,
+          42.0
+        ],
+        "bbox_size_mm": [
+          140.0,
+          148.0,
+          42.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "thigh_bearing_clevis",
+      "stl_rel_path": "cad/stl/humanoid/thigh_bearing_clevis.stl",
+      "quantity_per_robot": 4,
+      "plate_number": 2,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-lying XY (continuous filament loops around F6808 bore)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x F6808-2RS",
+        "6x M5x25 Gr12.9",
+        "2x ISO 8734 \u00d84mm pins"
+      ],
+      "notes": "QDD_LARGE 100Nm bearing clevis sharing exact 22x42.5mm M4 pattern coaxially with thigh CF clamp.",
+      "audit": {
+        "path": "cad/stl/humanoid/thigh_bearing_clevis.stl",
+        "triangle_count": 1100,
+        "vertex_count": 520,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 453.692,
+        "bbox_min_mm": [
+          -80.0,
+          -48.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          80.0,
+          48.0,
+          36.0
+        ],
+        "bbox_size_mm": [
+          160.0,
+          96.0,
+          36.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "thigh_cf_clamp_block",
+      "stl_rel_path": "cad/stl/humanoid/thigh_cf_clamp_block.stl",
+      "quantity_per_robot": 8,
+      "plate_number": 3,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 45,
+      "orientation": "Flat XY clamshell half (clamps \u00d820.2mm CF tubes perpendicularly via coaxial Z M4 bolts)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "2x \u00d820x16x280mm 3K CF tubes per leg",
+        "6x M4x85 Gr12.9 clamp/clevis bolts + Nyloc"
+      ],
+      "notes": "Bolted half-clamshell clamping twin \u00d820.2mm CF tubes with zero-offset coaxial clevis M4 holes.",
+      "audit": {
+        "path": "cad/stl/humanoid/thigh_cf_clamp_block.stl",
+        "triangle_count": 1876,
+        "vertex_count": 928,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 68.609,
+        "bbox_min_mm": [
+          -23.0,
+          -48.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          23.0,
+          48.0,
+          20.0
+        ],
+        "bbox_size_mm": [
+          46.0,
+          96.0,
+          20.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "thigh_scarf_spar_fdm_fallback",
+      "stl_rel_path": "cad/stl/humanoid/thigh_scarf_spar_fdm_fallback.stl",
+      "quantity_per_robot": 4,
+      "plate_number": 4,
+      "material": "PET-CF17",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-lying XY",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "4x M4x65 Gr12.9 bolts + \u00d86x4mm flanged brass bushings per leg"
+      ],
+      "notes": "Optional zero-CF-tube 50mm double-shear scarf-jointed ribbed box spar (~55 Nm rated).",
+      "audit": {
+        "path": "cad/stl/humanoid/thigh_scarf_spar_fdm_fallback.stl",
+        "triangle_count": 548,
+        "vertex_count": 264,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 412.54,
+        "bbox_min_mm": [
+          -96.0,
+          -38.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          96.0,
+          38.0,
+          36.0
+        ],
+        "bbox_size_mm": [
+          192.0,
+          76.0,
+          36.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "shin_bearing_clevis",
+      "stl_rel_path": "cad/stl/humanoid/shin_bearing_clevis.stl",
+      "quantity_per_robot": 4,
+      "plate_number": 5,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-lying sagittal",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "F6808-2RS",
+        "6x M4x80 Gr12.9 bolts + Nyloc"
+      ],
+      "notes": "Shin proximal/distal bearing clevis mating 90-deg to shin_cf_clamp_block.",
+      "audit": {
+        "path": "cad/stl/humanoid/shin_bearing_clevis.stl",
+        "triangle_count": 660,
+        "vertex_count": 316,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 299.194,
+        "bbox_min_mm": [
+          -70.0,
+          -41.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          70.0,
+          41.0,
+          34.0
+        ],
+        "bbox_size_mm": [
+          140.0,
+          82.0,
+          34.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "shin_cf_clamp_block",
+      "stl_rel_path": "cad/stl/humanoid/shin_cf_clamp_block.stl",
+      "quantity_per_robot": 8,
+      "plate_number": 6,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 45,
+      "orientation": "Flat XY clamshell half (clamps \u00d816.2mm CF tubes coaxially with shin clevis M4s)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "2x \u00d816x12x270mm 3K CF tubes per leg",
+        "6x M4x80 Gr12.9 bolts + Nyloc"
+      ],
+      "notes": "Bolted half-clamshell clamping twin \u00d816.2mm shin CF tubes coaxially with clevis.",
+      "audit": {
+        "path": "cad/stl/humanoid/shin_cf_clamp_block.stl",
+        "triangle_count": 1838,
+        "vertex_count": 909,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 47.545,
+        "bbox_min_mm": [
+          -20.0,
+          -41.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          20.0,
+          41.0,
+          18.0
+        ],
+        "bbox_size_mm": [
+          40.0,
+          82.0,
+          18.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "foot_rigid_sole",
+      "stl_rel_path": "cad/stl/humanoid/foot_rigid_sole.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 7,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 45,
+      "orientation": "Flat XY (210x106mm, >=8.9mm rim around \u00b188.2/\u00b139.9 loadcells)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "4x half-bridge 50kg loadcell pads @ \u00b188.2, \u00b139.9mm"
+      ],
+      "notes": "Reinforced foot sole bolting flat under vertical ankle_roll_clevis.",
+      "audit": {
+        "path": "cad/stl/humanoid/foot_rigid_sole.stl",
+        "triangle_count": 720,
+        "vertex_count": 344,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 296.69,
+        "bbox_min_mm": [
+          -105.0,
+          -53.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          105.0,
+          53.0,
+          14.0
+        ],
+        "bbox_size_mm": [
+          210.0,
+          106.0,
+          14.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ankle_roll_clevis",
+      "stl_rel_path": "cad/stl/humanoid/ankle_roll_clevis.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 8,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-lying XY (aligned \u00b124mm sole-bolt channels matching foot_rigid_sole M4s)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x F6805-2RS (25x37x7mm) ankle roll bearing per foot",
+        "4x M4x22 + DIN 9021 washers + captive nuts"
+      ],
+      "notes": "Vertical ankle roll clevis with aligned \u00b124mm M4 flange channels bolting flat to foot_rigid_sole.",
+      "audit": {
+        "path": "cad/stl/humanoid/ankle_roll_clevis.stl",
+        "triangle_count": 200,
+        "vertex_count": 100,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 230.074,
+        "bbox_min_mm": [
+          -34.0,
+          -39.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          34.0,
+          39.0,
+          56.0
+        ],
+        "bbox_size_mm": [
+          68.0,
+          78.0,
+          56.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "foot_tpu_pad",
+      "stl_rel_path": "cad/stl/humanoid/foot_tpu_pad.stl",
+      "quantity_per_robot": 8,
+      "plate_number": 9,
+      "material": "TPU-95A",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "wall_loops": 3,
+      "infill_pct": 25,
+      "orientation": "Flat XY",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "8x M4 washer + cyanoacrylate into loadcell center"
+      ],
+      "notes": "Shock-absorbing ground contact pad (28mm dia x 16mm).",
+      "audit": {
+        "path": "cad/stl/humanoid/foot_tpu_pad.stl",
+        "triangle_count": 108,
+        "vertex_count": 56,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 9.77,
+        "bbox_min_mm": [
+          -14.0,
+          -14.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          14.0,
+          14.0,
+          16.0
+        ],
+        "bbox_size_mm": [
+          28.0,
+          28.0,
+          16.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "torso_shell_left",
+      "stl_rel_path": "cad/stl/humanoid/torso_shell_left.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 10,
+      "material": "PETG-CF",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 25,
+      "orientation": "Upright XY (open-back C-skin, 6mm wall, zero internal wall)",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "4x 300mm 2020 Al cage rails",
+        "24x M4x12 + T-nuts"
+      ],
+      "notes": "Left/Front-Left open 160x130x160mm C-skin shell keeping entire interior open for battery & Mini-PC.",
+      "audit": {
+        "path": "cad/stl/humanoid/torso_shell_left.stl",
+        "triangle_count": 28,
+        "vertex_count": 16,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 391.68,
+        "bbox_min_mm": [
+          -80.0,
+          -65.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          80.0,
+          65.0,
+          160.0
+        ],
+        "bbox_size_mm": [
+          160.0,
+          130.0,
+          160.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "torso_shell_right",
+      "stl_rel_path": "cad/stl/humanoid/torso_shell_right.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 11,
+      "material": "PETG-CF",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 25,
+      "orientation": "Upright XY (mirrored right shell)",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "Symmetric mirrored counterpart of torso_shell_left"
+      ],
+      "notes": "Mirrored Right/Front-Right open 160x130x160mm C-skin shell.",
+      "audit": {
+        "path": "cad/stl/humanoid/torso_shell_right.stl",
+        "triangle_count": 28,
+        "vertex_count": 16,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 391.68,
+        "bbox_min_mm": [
+          -80.0,
+          -65.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          80.0,
+          65.0,
+          160.0
+        ],
+        "bbox_size_mm": [
+          160.0,
+          130.0,
+          160.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "torso_battery_tray_rear",
+      "stl_rel_path": "cad/stl/humanoid/torso_battery_tray_rear.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 12,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 35,
+      "orientation": "Flat XY (144x206mm fits cleanly inside 160mm torso & 210mm bed)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x 48V 12Ah pack (210x145x70mm vertical-edge)",
+        "XT90-S anti-spark"
+      ],
+      "notes": "Supports 2.65kg battery vertically above waist_pitch; bolt holes sit inside 160mm torso X depth.",
+      "audit": {
+        "path": "cad/stl/humanoid/torso_battery_tray_rear.stl",
+        "triangle_count": 516,
+        "vertex_count": 248,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 213.198,
+        "bbox_min_mm": [
+          -72.0,
+          -103.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          72.0,
+          103.0,
+          8.0
+        ],
+        "bbox_size_mm": [
+          144.0,
+          206.0,
+          8.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "torso_minipc_dcdc_carrier",
+      "stl_rel_path": "cad/stl/humanoid/torso_minipc_dcdc_carrier.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 13,
+      "material": "PETG-CF",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 30,
+      "orientation": "Flat XY (144x206mm)",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "1x Mini-PC NUC/Jetson Orin (115x115x45mm) + 4x M3 silicone dampers",
+        "1x Isolated 48V->19V 95W + 1x 48V->12V 150W DC-DC + 48V 100A Contactor",
+        "2x Dual-Channel USB-CAN-FD ISO1042 adapters (can0..can3)"
+      ],
+      "notes": "Avionics tray sized 144x206mm to clear torso X=160mm cage rails & wire 4 isolated CAN-FD buses.",
+      "audit": {
+        "path": "cad/stl/humanoid/torso_minipc_dcdc_carrier.stl",
+        "triangle_count": 672,
+        "vertex_count": 320,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 220.968,
+        "bbox_min_mm": [
+          -72.0,
+          -103.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          72.0,
+          103.0,
+          8.0
+        ],
+        "bbox_size_mm": [
+          144.0,
+          206.0,
+          8.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "torso_cooling_fan_shroud",
+      "stl_rel_path": "cad/stl/humanoid/torso_cooling_fan_shroud.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 14,
+      "material": "PETG",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 4,
+      "infill_pct": 25,
+      "orientation": "Flat XY",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "2x 60x60x15mm 12V PWM exhaust fans"
+      ],
+      "notes": "Rear-upper chimney exhaust blowing warm DC-DC/Mini-PC air away from head RGB-D lens.",
+      "audit": {
+        "path": "cad/stl/humanoid/torso_cooling_fan_shroud.stl",
+        "triangle_count": 340,
+        "vertex_count": 168,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 79.844,
+        "bbox_min_mm": [
+          -72.5,
+          -39.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          72.5,
+          39.0,
+          12.0
+        ],
+        "bbox_size_mm": [
+          145.0,
+          78.0,
+          12.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "upper_arm_bearing_clevis",
+      "stl_rel_path": "cad/stl/humanoid/upper_arm_bearing_clevis.stl",
+      "quantity_per_robot": 4,
+      "plate_number": 15,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 35,
+      "orientation": "Side-lying XY",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "F6805 / F6803 bearings"
+      ],
+      "notes": "Arm bearing clevis sharing exact 18x38mm M4 pattern coaxially with upper_arm_cf_clamp_block.",
+      "audit": {
+        "path": "cad/stl/humanoid/upper_arm_bearing_clevis.stl",
+        "triangle_count": 524,
+        "vertex_count": 252,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 175.842,
+        "bbox_min_mm": [
+          -66.0,
+          -31.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          66.0,
+          31.0,
+          26.0
+        ],
+        "bbox_size_mm": [
+          132.0,
+          62.0,
+          26.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "upper_arm_cf_clamp_block",
+      "stl_rel_path": "cad/stl/humanoid/upper_arm_cf_clamp_block.stl",
+      "quantity_per_robot": 8,
+      "plate_number": 16,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 40,
+      "orientation": "Flat XY clamshell half (clamps \u00d822.2mm CF tube via coaxial Z M4 bolts)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x \u00d822x19x180mm 3K CF tube per arm",
+        "4x M4x70 Gr12.9 bolts + Nyloc"
+      ],
+      "notes": "Bolted hollow \u00d822.2mm arm CF clamshell carrying internal CAN-FD + 12V SELV tool harness.",
+      "audit": {
+        "path": "cad/stl/humanoid/upper_arm_cf_clamp_block.stl",
+        "triangle_count": 1106,
+        "vertex_count": 547,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 28.267,
+        "bbox_min_mm": [
+          -19.0,
+          -28.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          19.0,
+          28.0,
+          18.0
+        ],
+        "bbox_size_mm": [
+          38.0,
+          56.0,
+          18.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "forearm_wrist_qr_mount",
+      "stl_rel_path": "cad/stl/humanoid/forearm_wrist_qr_mount.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 17,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 45,
+      "orientation": "Flat XY (8mm solid rear backstop + radial +X M8 plunger slot + >=0.35mm mouth clearance)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "1x M8x1.0 spring indexing plunger",
+        "1x XT30PB(2+2) SELV + CAN-FD plug"
+      ],
+      "notes": "OB-QR-54 female mount with 8mm backstop & radial cheek M8 slot: mouth 23.7mm < floor 35.2mm.",
+      "audit": {
+        "path": "cad/stl/humanoid/forearm_wrist_qr_mount.stl",
+        "triangle_count": 1930,
+        "vertex_count": 957,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 161.635,
+        "bbox_min_mm": [
+          -39.0,
+          -32.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          39.0,
+          32.0,
+          36.0
+        ],
+        "bbox_size_mm": [
+          78.0,
+          64.0,
+          36.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "gripper_module_obqr54",
+      "stl_rel_path": "cad/stl/humanoid/gripper_module_obqr54.stl",
+      "quantity_per_robot": 2,
+      "plate_number": 18,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 40,
+      "orientation": "Side-printed upright along insertion axis Z=34mm (100% supportless, 1-component)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "GRIPPER_LINEAR (OB-LIN-2204) jaw carrier + STM32G0B1 Tool-Tag PCB (CAN ID 0x21)"
+      ],
+      "notes": "Module #0: 1-component supportless OB-QR-54 male dovetail gripper carrier (CAN ID 0x21).",
+      "audit": {
+        "path": "cad/stl/humanoid/gripper_module_obqr54.stl",
+        "triangle_count": 232,
+        "vertex_count": 112,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 64.097,
+        "bbox_min_mm": [
+          -32.0,
+          -22.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          32.0,
+          22.0,
+          34.0
+        ],
+        "bbox_size_mm": [
+          64.0,
+          44.0,
+          34.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "head_rgbd_shell",
+      "stl_rel_path": "cad/stl/humanoid/head_rgbd_shell.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 19,
+      "material": "PETG",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 4,
+      "infill_pct": 20,
+      "orientation": "Base flat XY (single-piece stepped dome)",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "1x USB3 RGB-D sensor + F6803 neck bearings (4x M3 bottom mount inserts)"
+      ],
+      "notes": "Single-component stepped head sensor shell (zero floating rings).",
+      "audit": {
+        "path": "cad/stl/humanoid/head_rgbd_shell.stl",
+        "triangle_count": 476,
+        "vertex_count": 240,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 423.625,
+        "bbox_min_mm": [
+          -74.0,
+          -74.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          74.0,
+          74.0,
+          82.0
+        ],
+        "bbox_size_mm": [
+          148.0,
+          148.0,
+          82.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    }
+  ]
+}

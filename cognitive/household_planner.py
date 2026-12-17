@@ -26,6 +26,11 @@ LAUNDRY_WARDROBE_CHORES = {
     "fetch_remembered_item",
     "tidy_and_memorize",
 }
+EXTENSION_CHORES = {
+    "prepare_meal_utensil",
+    "scrub_and_squeegee_clean",
+    "carry_utility_caddy",
+}
 
 
 class HouseholdPlanner:
@@ -37,6 +42,7 @@ class HouseholdPlanner:
         self._laundry_executor: Any = None
 
     def _ensure_registered(self) -> None:
+        import control.extension_chores  # noqa: F401
         import control.household_tasks  # noqa: F401
         import control.laundry_wardrobe_tasks  # noqa: F401
 
@@ -100,7 +106,14 @@ class HouseholdPlanner:
                 "subtasks": subtasks,
             }
 
-        target_exec = self._get_laundry_executor() if chore in LAUNDRY_WARDROBE_CHORES else self.executor
+        if chore in LAUNDRY_WARDROBE_CHORES:
+            target_exec = self._get_laundry_executor()
+        elif chore in EXTENSION_CHORES:
+            from control.extension_chores import ExtensionModuleExecutor
+
+            target_exec = ExtensionModuleExecutor(env=self.executor.env, hal=self.executor.hal)
+        else:
+            target_exec = self.executor
         entry = GLOBAL_CHORE_REGISTRY.get(chore)
         if entry is None:
             return {

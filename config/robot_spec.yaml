@@ -3,8 +3,8 @@
 # Coordinate Convention: Right-handed SI (+X forward, +Y left, +Z up)
 robot:
   name: openbiped_s2
-  series: "Series 2 (Domestic)"
-  version: "0.2.0"
+  series: "Series 3 (Domestic Autonomy + 3D-Printable)"
+  version: "0.3.0"
   bus_voltage_v: 48.0
   nominal_standing_pelvis_z_m: 0.74384
   total_target_mass_kg: 31.1

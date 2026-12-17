@@ -1,10 +1,10 @@
 {
   "robot": "openbiped_s2",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "dof": 32,
   "standing_pelvis_z_m": 0.74384,
   "checksums": {
-    "config/robot_spec.yaml": "cae1f3d1c7ed8bdf0cbebe4899fac9cfa0beebde12218a9cada723a6fc99f105",
+    "config/robot_spec.yaml": "198ab0bb9a86ee0ff03839d619761f2d3d9974f62c615b0d453b07e4a6d20d20",
     "description/mjcf/openbiped.xml": "407fb7f35e7f9d920da5be2d39981a8ca8192579fbfde5d6ebfbadc3ecd44f34",
     "description/mjcf/scene.xml": "e5a9f2e72b9b7887bfd988621d27425697e7a41c1d86eea01e4b1be39dcce300",
     "description/mjcf/household_scene.xml": "7bf2315afbf445d5993fab0fcb576f786e898d6d0dafda35c86a06d1304ca566",

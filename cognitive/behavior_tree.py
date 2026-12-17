@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -53,11 +54,18 @@ class BehaviorArbiter:
         if peak_temp >= self.max_temp_c:
             return TransitionDecision(False, f"Rejected: motor thermal limit reached ({peak_temp:.1f} C)")
 
+        if skill_name in ("stand", "point_hand", "crouch") and "duration_s" in kwargs:
+            dur = float(kwargs["duration_s"])
+            if not (math.isfinite(dur) and 0.05 <= dur <= 10.0):
+                return TransitionDecision(False, f"Rejected: duration_s={dur} out of [0.05, 10.0] bounds")
+
         if skill_name == "walk_velocity":
             vx = float(kwargs.get("vx", 0.0))
             vy = float(kwargs.get("vy", 0.0))
             wz = float(kwargs.get("wz", 0.0))
             dur = float(kwargs.get("duration_s", 1.0))
+            if not all(math.isfinite(x) for x in (vx, vy, wz, dur)):
+                return TransitionDecision(False, "Rejected: non-finite velocity or duration argument")
             if abs(vx) > 0.25 or abs(vy) > 0.10 or abs(wz) > 0.50:
                 return TransitionDecision(False, f"Rejected: velocity ({vx}, {vy}, {wz}) exceeds safe bounds")
             if not (0.1 <= dur <= 10.0):
@@ -68,12 +76,12 @@ class BehaviorArbiter:
             if side not in ("left", "right"):
                 return TransitionDecision(False, f"Rejected: invalid side '{side}'")
             tgt = np.asarray(kwargs.get("target_xyz", [0.25, -0.18, 0.20]), dtype=np.float64)
-            if tgt.shape != (3,) or np.linalg.norm(tgt - np.array([0.0, 0.175 if side == "left" else -0.175, 0.355])) > 0.50:
+            if tgt.shape != (3,) or not bool(np.all(np.isfinite(tgt))) or np.linalg.norm(tgt - np.array([0.0, 0.175 if side == "left" else -0.175, 0.355])) > 0.50:
                 return TransitionDecision(False, "Rejected: hand target outside reachable arm workspace")
 
         if skill_name == "crouch":
             depth = float(kwargs.get("depth_m", 0.08))
-            if not (0.0 <= depth <= 0.18):
+            if not (math.isfinite(depth) and 0.0 <= depth <= 0.18):
                 return TransitionDecision(False, f"Rejected: crouch depth_m={depth} out of [0.0, 0.18] bounds")
 
         return TransitionDecision(True, "ok")

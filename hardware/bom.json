@@ -1,5 +1,5 @@
 {
-  "total_bom_cost_usd": 8405.0,
+  "total_bom_cost_usd": 8269.0,
   "line_items": [
     {
       "category": "Actuator",
@@ -387,31 +387,31 @@
     },
     {
       "category": "Electronics",
-      "part_name": "CAN-FD Dual-Channel Motor Driver (48V 100A)",
+      "part_name": "CAN-FD Dual-Channel Motor Driver (48V 100A, 16 units = 32 ch)",
       "can_id": null,
-      "quantity": 32,
+      "quantity": 16,
       "gear_ratio": null,
       "peak_torque_nm": null,
       "cont_torque_nm": null,
       "unit_mass_kg": 0.045,
       "unit_cost_usd": 42.0,
-      "subtotal_cost_usd": 1344.0
+      "subtotal_cost_usd": 672.0
     },
     {
       "category": "Electronics",
-      "part_name": "Onboard Compute (ARM64 8-core NPU / Jetson-class)",
+      "part_name": "Onboard Torso Mini-PC (115x115x45mm NUC/Jetson + Wi-Fi/LTE Cloud Link)",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
       "peak_torque_nm": null,
       "cont_torque_nm": null,
-      "unit_mass_kg": 0.25,
-      "unit_cost_usd": 299.0,
-      "subtotal_cost_usd": 299.0
+      "unit_mass_kg": 0.34,
+      "unit_cost_usd": 349.0,
+      "subtotal_cost_usd": 349.0
     },
     {
       "category": "Electronics",
-      "part_name": "CAN-FD USB/PCIe Dual-Bus Adapter",
+      "part_name": "Dual-Channel Isolated USB-CAN-FD ISO1042 Adapter (4 buses)",
       "can_id": null,
       "quantity": 2,
       "gear_ratio": null,
@@ -422,8 +422,20 @@
       "subtotal_cost_usd": 150.0
     },
     {
+      "category": "Electronics",
+      "part_name": "STM32G0B1 OB-QR-54 Extension Tool-Tag PCB + XT30PB(2+2)",
+      "can_id": null,
+      "quantity": 6,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 0.012,
+      "unit_cost_usd": 6.5,
+      "subtotal_cost_usd": 39.0
+    },
+    {
       "category": "Sensors",
-      "part_name": "Industrial 6-Axis IMU (SPI/UART 1kHz)",
+      "part_name": "Industrial 6-Axis IMU (SPI/UART 1kHz, Pelvis Base Mount)",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
@@ -435,7 +447,19 @@
     },
     {
       "category": "Sensors",
-      "part_name": "Foot Force/Contact Sensor Array (4-point FSR/Loadcell)",
+      "part_name": "Head RGB-D Stereo/ToF Camera Module (USB3)",
+      "can_id": null,
+      "quantity": 1,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 0.072,
+      "unit_cost_usd": 139.0,
+      "subtotal_cost_usd": 139.0
+    },
+    {
+      "category": "Sensors",
+      "part_name": "Foot Force/Contact Sensor Array (4-point Half-Bridge Loadcell)",
       "can_id": null,
       "quantity": 2,
       "gear_ratio": null,
@@ -447,7 +471,7 @@
     },
     {
       "category": "Power",
-      "part_name": "48V 12Ah 13S Li-Ion Smart Battery Pack + BMS (576 Wh)",
+      "part_name": "48V 12Ah 13S Li-Ion Smart Battery Pack + BMS (576 Wh, Vertical Bay)",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
@@ -459,39 +483,111 @@
     },
     {
       "category": "Power",
-      "part_name": "48V Main Contactor + Hardware E-Stop Relay + DC-DC (24V/12V/5V)",
+      "part_name": "48V 100A E-Stop Contactor + 47R Precharge + Isolated 48V->19V(95W)/12V(150W)/5V DC-DC",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
       "peak_torque_nm": null,
       "cont_torque_nm": null,
-      "unit_mass_kg": 0.28,
-      "unit_cost_usd": 95.0,
-      "subtotal_cost_usd": 95.0
+      "unit_mass_kg": 0.42,
+      "unit_cost_usd": 148.0,
+      "subtotal_cost_usd": 148.0
     },
     {
-      "category": "Structure",
-      "part_name": "CNC 7075-T6 Aluminum + Carbon-Fiber Frame Kit",
+      "category": "Cooling",
+      "part_name": "60x60x15mm 12V PWM Torso Exhaust Fan Pair + Silicone Isolators",
+      "can_id": null,
+      "quantity": 2,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 0.045,
+      "unit_cost_usd": 11.0,
+      "subtotal_cost_usd": 22.0
+    },
+    {
+      "category": "3D-Print",
+      "part_name": "PA12-CF15 Structural Filament (Pelvis/Legs/OB-QR-54 Clamps & Clevises)",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
       "peak_torque_nm": null,
       "cont_torque_nm": null,
-      "unit_mass_kg": 14.2,
-      "unit_cost_usd": 980.0,
-      "subtotal_cost_usd": 980.0
+      "unit_mass_kg": 3.96,
+      "unit_cost_usd": 316.0,
+      "subtotal_cost_usd": 316.0
+    },
+    {
+      "category": "3D-Print",
+      "part_name": "PETG-CF / TPU-95A Filament (Torso C-Shells/Mini-PC Bay/Head/Foot Pads)",
+      "can_id": null,
+      "quantity": 1,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 1.93,
+      "unit_cost_usd": 76.0,
+      "subtotal_cost_usd": 76.0
+    },
+    {
+      "category": "Structure-COTS",
+      "part_name": "3K CF Tubes (Thigh/Shin/Arm) + 2020 Torso Cage + 6061-T6 Pelvis Subplate",
+      "can_id": null,
+      "quantity": 1,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 3.82,
+      "unit_cost_usd": 245.0,
+      "subtotal_cost_usd": 245.0
+    },
+    {
+      "category": "Structure-CNC",
+      "part_name": "7075-T6 / 6061-T6 QDD Output Flanges, Turret Plates & Shaft Couplers (32 DoF)",
+      "can_id": null,
+      "quantity": 1,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 1.985,
+      "unit_cost_usd": 290.0,
+      "subtotal_cost_usd": 290.0
+    },
+    {
+      "category": "Bearings-Pins",
+      "part_name": "Flanged Bearings (F6808/F6805/F6803) + ISO 8734 Pins + Gr12.9 Fasteners",
+      "can_id": null,
+      "quantity": 1,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 2.866,
+      "unit_cost_usd": 175.0,
+      "subtotal_cost_usd": 175.0
+    },
+    {
+      "category": "Extensions",
+      "part_name": "OB-QR-54 Core Module #0 Parallel Gripper Carriers & Links",
+      "can_id": null,
+      "quantity": 2,
+      "gear_ratio": null,
+      "peak_torque_nm": null,
+      "cont_torque_nm": null,
+      "unit_mass_kg": 0.32,
+      "unit_cost_usd": 48.0,
+      "subtotal_cost_usd": 96.0
     },
     {
       "category": "Wiring",
-      "part_name": "High-Flex Silicone Power + Twisted CAN-FD Harness",
+      "part_name": "High-Flex Silicone Power + Twisted CAN-FD Harness + eFuse Harness",
       "can_id": null,
       "quantity": 1,
       "gear_ratio": null,
       "peak_torque_nm": null,
       "cont_torque_nm": null,
-      "unit_mass_kg": 0.65,
-      "unit_cost_usd": 120.0,
-      "subtotal_cost_usd": 120.0
+      "unit_mass_kg": 1.07,
+      "unit_cost_usd": 135.0,
+      "subtotal_cost_usd": 135.0
     }
   ],
   "budget": {

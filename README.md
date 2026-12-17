@@ -61,7 +61,7 @@ openbiped studio --port 8765
 openbiped chore run wash_and_hang_laundry
 openbiped chore run tidy_kitchen
 
-# Run full validation, linter, 31-test suite & Sim2Real Stress leaderboard
+# Run full validation, linter, 35-test suite & Sim2Real Stress leaderboard
 make verify-all
 ```
 
@@ -80,7 +80,7 @@ All numbers below are live-measured by `make verify-all` (`pytest` + `scripts/be
 | Suite / Metric | Measured Result | Gate Threshold |
 | :--- | :--- | :--- |
 | **Target Morphology** | 32 active DoF, 31.100 kg, 1.30 m class | Exact mass & floor-only contacts (`8`) |
-| **Full Automated Test Suite (`pytest`)** | **31 / 31 PASSED** (`ruff check .` 0 errors) | Exit code 0, zero skips |
+| **Full Automated Test Suite (`pytest`)** | **35 / 35 PASSED** (`ruff check .` 0 errors) | Exit code 0, zero skips |
 | **Analytical Leg IK Error (20 targets)** | Max `1.86e-7 m`, Mean `5.16e-8 m` | `< 1e-3 m` |
 | **10s Standing + Sensor Noise + 25 N Pushes** | Min `pelvis_z = 0.7433 m`, Max tilt `1.84°` | `z > 85%` nominal, tilt `< 15°` |
 | **5s Capture-Point (DCM) Walking** | Forward `0.970 m`, Min `z = 0.7221 m`, Max tilt `2.74°` | Stable forward steps, zero NaNs |
@@ -99,12 +99,21 @@ All numbers below are live-measured by `make verify-all` (`pytest` + `scripts/be
 - Adapt OpenBiped to a custom humanoid morphology in 5 minutes ([docs/CUSTOM_HUMANOID_IN_5_MIN.md](docs/CUSTOM_HUMANOID_IN_5_MIN.md)).
 - Pick up a starter task from [Good First Issues #9–#16](https://github.com/ozkantarik/openbiped/issues).
 
+## Home 3D Printing, Extension Modules & Cloud Mini-PC
+
+- **Home 3D-Printable Chassis (`cad/`, `openbiped cad`):** **19 watertight 1-component STL designs** (`18` primary = `62` printed parts + `1` optional CF-tubeless fallback, `5.89 kg` filament / `7` spools, all fitting a standard `220×220×220 mm` home FDM bed within `210×210×205 mm`), paired with COTS `3K CF` leg/arm tubes, `2020` torso roll cage, `PA12-CF15` / `PETG-CF` / `TPU 95A` slicer profiles, bolted coaxial `DIN 912 12.9` joints, and a **torso bay for a `115×115×45 mm` Cloud-connected Mini-PC** + `48V→19V/12V` isolated DC-DC + 4-bus CAN-FD (`can0..can3`) — see [05 — Home 3D Printing & Build Plan](docs/05_manufacturing_and_3d_printing.md).
+- **`OB-QR-54` Extension Modules (`cad/extensions_cad.py`, `control/extension_chores.py`):** Conical `60°` poka-yoke wrist dovetail with `8 mm` rear backstop + `XT30PB(2+2)` `12V` SELV (`<= 6A` eFuse) + `STM32G0B1` Tool-Tag PCB + `Ø50 mm` forearm load-bypass collar with **5 printable STL toolheads** (`kitchen_utensil`, `kitchen_pan_hook`, `rotary_scrubber`, `forearm_tank_collar`, `utility_caddy`) and closed-loop skills (`prepare_meal_utensil`, zero-oracle `scrub_and_squeegee_clean`, `carry_utility_caddy`) — see [06 — Extension Modules & Mini-PC Cloud Gateway](docs/06_extensions_and_cloud_minipc.md).
+- **Safety-Isolated Cloud AI Gateway (`openbiped cloud`, `cognitive/cloud_bridge.py`):** Layer-2 HTTP/HMAC/anti-replay gateway (`±5 s` replay cache, Bearer auth, non-blocking E-stop preemption & `50 ms` dead-man watchdog) isolating remote Cloud LLM/VLM planners from `500 Hz` RT safety loops (`<= 1.5 s` lease TTL).
+- **Perception Scope Transparency:** Kitchen `tidy_kitchen` and `scrub_and_squeegee_clean` run strictly zero-oracle `EgocentricDepthCamera` perception; `fetch_remembered_item` queries episodic `SpatialMemory`; laundry/ironing/wardrobe presets (`wash_and_hang_laundry`, `iron_garment`, `fold_and_store_wardrobe`) track articulated MuJoCo fixture poses directly ([04 — Series 2 & Laundry/Wardrobe Chores](docs/04_household_chores_series2.md)).
+
 ## Documentation
 
 - [01 — Mechanical Design & BOM](docs/01_mechanical_and_bom.md)
 - [02 — Dynamics, Estimation & Whole-Body Control](docs/02_dynamics_and_control.md)
 - [03 — Sim-to-Real, HAL & Safety](docs/03_sim2real_and_safety.md)
-- [04 — Series 2 Domestic Household Chores](docs/04_household_chores_series2.md)
+- [04 — Series 2 & Laundry/Wardrobe Chores](docs/04_household_chores_series2.md)
+- [05 — Home 3D Printing & Hybrid Build Plan](docs/05_manufacturing_and_3d_printing.md)
+- [06 — Extension Modules (`OB-QR-54`) & Cloud Mini-PC](docs/06_extensions_and_cloud_minipc.md)
 - [Custom Humanoid in 5 Minutes](docs/CUSTOM_HUMANOID_IN_5_MIN.md)
 - [ADR 0001 — Core Architecture Decisions](docs/adr/0001-architecture-decisions.md)
 - [Power & Thermal Budget](hardware/power_budget.md)

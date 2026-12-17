@@ -54,11 +54,14 @@ class CognitiveSkillExecutor:
 
     def stand(self, duration_s: float = 0.5) -> dict[str, Any]:
         s = self.hal.read_sensors()
-        dec = self.arbiter.check_preconditions("stand", s)
+        dec = self.arbiter.check_preconditions("stand", s, duration_s=duration_s)
         if not dec.allowed:
             return {"ok": False, "error": dec.reason, "state": self.get_state()}
         self.arbiter.mode = RobotMode.STANDING
         self._run_balance_loop(BalanceTargets(q_des=self.kin.default_q.copy()), min(max(duration_s, 0.1), 5.0))
+        if self.hal.read_sensors().estopped:
+            self.arbiter.mode = RobotMode.ESTOPPED
+            return {"ok": False, "error": "E-stop triggered during stand", "state": self.get_state()}
         return {"ok": True, "action": "stand", "state": self.get_state()}
 
     def walk_velocity(self, vx: float = 0.12, vy: float = 0.0, wz: float = 0.0, duration_s: float = 1.5) -> dict[str, Any]:
@@ -87,7 +90,7 @@ class CognitiveSkillExecutor:
     def point_hand(self, side: str = "right", target_xyz: list[float] | None = None, duration_s: float = 0.6) -> dict[str, Any]:
         tgt = [0.28, -0.18 if side == "right" else 0.18, 0.22] if target_xyz is None else target_xyz
         s = self.hal.read_sensors()
-        dec = self.arbiter.check_preconditions("point_hand", s, side=side, target_xyz=tgt)
+        dec = self.arbiter.check_preconditions("point_hand", s, side=side, target_xyz=tgt, duration_s=duration_s)
         if not dec.allowed:
             return {"ok": False, "error": dec.reason, "state": self.get_state()}
 
@@ -96,12 +99,15 @@ class CognitiveSkillExecutor:
         q_arm, ik_err = self.kin.solve_arm_ik(side, np.asarray(tgt, dtype=np.float64), q_init=s.q)
         q_des[self.kin.arm_indices[side]] = q_arm
         self._run_balance_loop(BalanceTargets(q_des=q_des), min(max(duration_s, 0.1), 3.0))
+        if self.hal.read_sensors().estopped:
+            self.arbiter.mode = RobotMode.ESTOPPED
+            return {"ok": False, "error": "E-stop triggered during point_hand", "state": self.get_state()}
         self.arbiter.mode = RobotMode.STANDING
         return {"ok": True, "action": "point_hand", "side": side, "ik_error_m": round(ik_err, 6), "state": self.get_state()}
 
     def crouch(self, depth_m: float = 0.08, duration_s: float = 0.6) -> dict[str, Any]:
         s = self.hal.read_sensors()
-        dec = self.arbiter.check_preconditions("crouch", s, depth_m=depth_m)
+        dec = self.arbiter.check_preconditions("crouch", s, depth_m=depth_m, duration_s=duration_s)
         if not dec.allowed:
             return {"ok": False, "error": dec.reason, "state": self.get_state()}
 
@@ -113,6 +119,9 @@ class CognitiveSkillExecutor:
             q_leg, _ = self.kin.solve_leg_ik(side, p_tgt, np.eye(3), q_init=s.q)
             q_des[self.kin.leg_indices[side]] = q_leg
         self._run_balance_loop(BalanceTargets(q_des=q_des), min(max(duration_s, 0.1), 3.0))
+        if self.hal.read_sensors().estopped:
+            self.arbiter.mode = RobotMode.ESTOPPED
+            return {"ok": False, "error": "E-stop triggered during crouch", "state": self.get_state()}
         return {"ok": True, "action": "crouch", "depth_m": depth_m, "state": self.get_state()}
 
     def emergency_stop(self, reason: str = "mcp_emergency_stop") -> dict[str, Any]:

@@ -17,6 +17,8 @@ Tracks execution phases, Series 2 & Series 3 upgrades, task statuses (`[PENDING]
 | **Series 2** | Domestic Household Design & 4 Chore Simulations | `[VERIFIED]` | All 4 chores (`cup`, `wipe`, `drawer`, `bimanual`) passed real MuJoCo contact physics |
 | **Series 3** | Ego-Depth, DCM/SE(2), Residual PPO, Three.js Studio, Laundry/Iron/Wardrobe & Spatial Memory | `[VERIFIED]` | `tidy_kitchen` (`4.99°`), `Sim2Real Stress` **100% (6/6)**, `wash/iron/fold/fetch` **5/5 PASSED** |
 
+| **Manufacturing & Extensions** | Home `<=210mm` STL Chassis + `OB-QR-54` Kitchen/Clean/Caddy + Layer-2 Cloud Mini-PC | `[VERIFIED]` | `19` humanoid + `5` extension 1-comp watertight STLs (`5.89 kg` BOM-matched), `3/3` extension chores + fail-closed/anti-replay Cloud gateway verified |
+
 ## Measured Verification Metrics (`Series 3 / v0.3.0`)
 - **Target DoF:** 32 active DoF (12 leg + 2 torso yaw/pitch + 12 arm w/ wrists + 4 parallel grippers + 2 head), 31.100 kg
 - **Physics Timestep / Control Rates:** 500 Hz physics (2 ms) / 50 Hz high-level
@@ -29,7 +31,7 @@ Tracks execution phases, Series 2 & Series 3 upgrades, task statuses (`[PENDING]
 - **Extended Presets & Spatial Memory:** `wash_and_hang_laundry` (`rack_z=0.9868 m`, `2.07°`), `iron_garment` (`5.68 N`, `0.1404 m`, `1.79°`), `fold_and_store_wardrobe` (`door=1.149 rad`, `stored=[0.4658, -0.252]`, `2.69°`), `fetch_remembered_item` (`gömlek` `0.2224 m`, `1.92°`; `eşya` `0.2171 m`, `1.61°`)
 - **Persistent `tidy_kitchen` (Zero-Oracle Single World):** `ok=True`, max tilt `4.99°`
 - **Sim2Real Stress (`DR + 4–6 ms CAN delay`, 3 seeds):** `100.0%` (`6/6`), mean ego-depth err `0.0043 m` (`4.3 mm`), max tilt `3.02°`
-- **Total Passing Tests:** `31 passed` across 13 test modules (`ruff check .` 0 errors)
+- **Total Passing Tests:** `35 passed` across 15 test modules (`ruff check .` 0 errors)
 
 ## Diagnostic & Root-Cause Log (`Series 2 & Series 3`)
 - **Phase 2/3 Standing Pitch Sag:** Fixed via Jacobian-transpose leg support feedforward and foot-offset centering.

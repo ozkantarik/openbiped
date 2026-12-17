@@ -34,15 +34,23 @@ def build_bom(spec: dict[str, Any]) -> list[dict[str, Any]]:
         )
 
     non_actuator_parts = [
-        ("Electronics", "CAN-FD Dual-Channel Motor Driver (48V 100A)", None, len(spec["joints"]), 0.045, 42.0),
-        ("Electronics", "Onboard Compute (ARM64 8-core NPU / Jetson-class)", None, 1, 0.250, 299.0),
-        ("Electronics", "CAN-FD USB/PCIe Dual-Bus Adapter", None, 2, 0.060, 75.0),
-        ("Sensors", "Industrial 6-Axis IMU (SPI/UART 1kHz)", None, 1, 0.025, 65.0),
-        ("Sensors", "Foot Force/Contact Sensor Array (4-point FSR/Loadcell)", None, 2, 0.080, 55.0),
-        ("Power", "48V 12Ah 13S Li-Ion Smart Battery Pack + BMS (576 Wh)", None, 1, 2.650, 340.0),
-        ("Power", "48V Main Contactor + Hardware E-Stop Relay + DC-DC (24V/12V/5V)", None, 1, 0.280, 95.0),
-        ("Structure", "CNC 7075-T6 Aluminum + Carbon-Fiber Frame Kit", None, 1, 14.200, 980.0),
-        ("Wiring", "High-Flex Silicone Power + Twisted CAN-FD Harness", None, 1, 0.650, 120.0),
+        ("Electronics", "CAN-FD Dual-Channel Motor Driver (48V 100A, 16 units = 32 ch)", None, len(spec["joints"]) // 2, 0.045, 42.0),
+        ("Electronics", "Onboard Torso Mini-PC (115x115x45mm NUC/Jetson + Wi-Fi/LTE Cloud Link)", None, 1, 0.340, 349.0),
+        ("Electronics", "Dual-Channel Isolated USB-CAN-FD ISO1042 Adapter (4 buses)", None, 2, 0.060, 75.0),
+        ("Electronics", "STM32G0B1 OB-QR-54 Extension Tool-Tag PCB + XT30PB(2+2)", None, 6, 0.012, 6.5),
+        ("Sensors", "Industrial 6-Axis IMU (SPI/UART 1kHz, Pelvis Base Mount)", None, 1, 0.025, 65.0),
+        ("Sensors", "Head RGB-D Stereo/ToF Camera Module (USB3)", None, 1, 0.072, 139.0),
+        ("Sensors", "Foot Force/Contact Sensor Array (4-point Half-Bridge Loadcell)", None, 2, 0.080, 55.0),
+        ("Power", "48V 12Ah 13S Li-Ion Smart Battery Pack + BMS (576 Wh, Vertical Bay)", None, 1, 2.650, 340.0),
+        ("Power", "48V 100A E-Stop Contactor + 47R Precharge + Isolated 48V->19V(95W)/12V(150W)/5V DC-DC", None, 1, 0.420, 148.0),
+        ("Cooling", "60x60x15mm 12V PWM Torso Exhaust Fan Pair + Silicone Isolators", None, 2, 0.045, 11.0),
+        ("3D-Print", "PA12-CF15 Structural Filament (Pelvis/Legs/OB-QR-54 Clamps & Clevises)", None, 1, 3.960, 316.0),
+        ("3D-Print", "PETG-CF / TPU-95A Filament (Torso C-Shells/Mini-PC Bay/Head/Foot Pads)", None, 1, 1.930, 76.0),
+        ("Structure-COTS", "3K CF Tubes (Thigh/Shin/Arm) + 2020 Torso Cage + 6061-T6 Pelvis Subplate", None, 1, 3.820, 245.0),
+        ("Structure-CNC", "7075-T6 / 6061-T6 QDD Output Flanges, Turret Plates & Shaft Couplers (32 DoF)", None, 1, 1.985, 290.0),
+        ("Bearings-Pins", "Flanged Bearings (F6808/F6805/F6803) + ISO 8734 Pins + Gr12.9 Fasteners", None, 1, 2.866, 175.0),
+        ("Extensions", "OB-QR-54 Core Module #0 Parallel Gripper Carriers & Links", None, 2, 0.320, 48.0),
+        ("Wiring", "High-Flex Silicone Power + Twisted CAN-FD Harness + eFuse Harness", None, 1, 1.070, 135.0),
     ]
     for cat, name, can_id, qty, umass, ucost in non_actuator_parts:
         rows.append(

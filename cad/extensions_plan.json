@@ -1,0 +1,238 @@
+{
+  "coupler_standard": "OB-QR-54 (60-deg positive undercut V-dovetail + XT30PB(2+2) SELV + CAN-FD Tool-Tag)",
+  "unique_stl_files": 5,
+  "all_watertight": true,
+  "all_watertight_1comp": true,
+  "all_fit_210mm_home_bed": true,
+  "modules": [
+    {
+      "part_id": "ext_kitchen_utensil_coupler",
+      "stl_rel_path": "cad/stl/extensions/ext_kitchen_utensil_coupler.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 101,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-printed along OB-QR-54 slide axis (zero overhangs, 1 component)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "Commercial 304/316 stainless spatula/ladle/whisk (\u00d810-12mm shaft)",
+        "2x food-grade silicone O-rings",
+        "M4 thumbscrew"
+      ],
+      "notes": "Tool ID 0x22: food contacts commercial 304SS utensil only; OB-QR-54 male rail unobstructed on -Y face.",
+      "audit": {
+        "path": "cad/stl/extensions/ext_kitchen_utensil_coupler.stl",
+        "triangle_count": 280,
+        "vertex_count": 136,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 114.222,
+        "bbox_min_mm": [
+          -32.0,
+          -31.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          32.0,
+          31.0,
+          48.0
+        ],
+        "bbox_size_mm": [
+          64.0,
+          62.0,
+          48.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ext_kitchen_pan_hook",
+      "stl_rel_path": "cad/stl/extensions/ext_kitchen_pan_hook.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 102,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 6,
+      "infill_pct": 40,
+      "orientation": "Side-printed upright along insertion axis (open J-fork)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "High-temp silicone U-liner",
+        "STM32G0B1 Tool-Tag PCB (CAN ID 0x23)"
+      ],
+      "notes": "Tool ID 0x23: true open 28mm U-hook cradle for skillet/pot handles + unobstructed OB-QR-54 -Y dovetail.",
+      "audit": {
+        "path": "cad/stl/extensions/ext_kitchen_pan_hook.stl",
+        "triangle_count": 180,
+        "vertex_count": 88,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 129.676,
+        "bbox_min_mm": [
+          -32.0,
+          -33.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          32.0,
+          33.0,
+          44.0
+        ],
+        "bbox_size_mm": [
+          64.0,
+          66.0,
+          44.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ext_cleaning_rotary_scrubber",
+      "stl_rel_path": "cad/stl/extensions/ext_cleaning_rotary_scrubber.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 103,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 35,
+      "orientation": "Side-printed upright (dovetail -Y unobstructed, 1 component)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "12V 35W 220RPM planetary gearmotor",
+        "\u00d890mm hook-and-loop brush pad",
+        "160mm TPU-95A squeegee strip",
+        "STM32G0B1 Tool-Tag PCB (CAN ID 0x24)"
+      ],
+      "notes": "Tool ID 0x24: TPS25982 6.0A eFuse 12V rotary scrubber + dorsal squeegee, single manifold shell.",
+      "audit": {
+        "path": "cad/stl/extensions/ext_cleaning_rotary_scrubber.stl",
+        "triangle_count": 320,
+        "vertex_count": 156,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 356.092,
+        "bbox_min_mm": [
+          -36.0,
+          -42.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          36.0,
+          42.0,
+          86.0
+        ],
+        "bbox_size_mm": [
+          72.0,
+          84.0,
+          86.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ext_cleaning_forearm_tank_collar",
+      "stl_rel_path": "cad/stl/extensions/ext_cleaning_forearm_tank_collar.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 104,
+      "material": "PETG-CF",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 30,
+      "orientation": "Flat XY",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "250mL HDPE cleaner bottle",
+        "12V peristaltic pump",
+        "2x M4x20 clamp screws"
+      ],
+      "notes": "Anchors fluid bottle mass cleanly onto \u00d850mm forearm bypass collar instead of wrist actuator.",
+      "audit": {
+        "path": "cad/stl/extensions/ext_cleaning_forearm_tank_collar.stl",
+        "triangle_count": 340,
+        "vertex_count": 168,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 297.73,
+        "bbox_min_mm": [
+          -64.0,
+          -43.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          64.0,
+          43.0,
+          46.0
+        ],
+        "bbox_size_mm": [
+          128.0,
+          86.0,
+          46.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ext_utility_caddy_basket",
+      "stl_rel_path": "cad/stl/extensions/ext_utility_caddy_basket.stl",
+      "quantity_per_robot": 1,
+      "plate_number": 105,
+      "material": "PETG",
+      "nozzle_mm": 0.6,
+      "layer_height_mm": 0.24,
+      "wall_loops": 5,
+      "infill_pct": 25,
+      "orientation": "Upright XY (194x188x106mm, closed tray floor + rear \u00d850.4mm external forearm yoke apron)",
+      "anneal_c_hours": "None",
+      "cots_hardware": [
+        "\u00d850mm forearm saddle clamp strap",
+        "STM32G0B1 Tool-Tag PCB (CAN ID 0x25)"
+      ],
+      "notes": "Tool ID 0x25: 1.5kg rated basket with closed floor & external rear \u00d850.4mm forearm load-bypass apron.",
+      "audit": {
+        "path": "cad/stl/extensions/ext_utility_caddy_basket.stl",
+        "triangle_count": 1856,
+        "vertex_count": 916,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 631.66,
+        "bbox_min_mm": [
+          -97.0,
+          -94.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          97.0,
+          94.0,
+          106.0
+        ],
+        "bbox_size_mm": [
+          194.0,
+          188.0,
+          106.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    }
+  ]
+}

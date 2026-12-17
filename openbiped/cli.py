@@ -57,6 +57,7 @@ def _cmd_studio(args: argparse.Namespace) -> int:
 
 def _cmd_chore(args: argparse.Namespace) -> int:
     # Ensure built-in chores are registered
+    import control.extension_chores  # noqa: F401
     import control.household_tasks  # noqa: F401
     import control.laundry_wardrobe_tasks  # noqa: F401
     from cognitive.chore_registry import GLOBAL_CHORE_REGISTRY
@@ -105,6 +106,31 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cad() -> int:
+    from cad.extensions_cad import generate_extension_stl_parts
+    from cad.humanoid_cad import generate_humanoid_stl_parts
+
+    h_parts, h_plan = generate_humanoid_stl_parts()
+    e_parts, e_plan = generate_extension_stl_parts()
+    print(f"Humanoid 3D-printable STLs: {len(h_parts)} unique parts -> {h_plan}")
+    print(f"Extension module STLs:      {len(e_parts)} unique parts -> {e_plan}")
+    return 0
+
+
+def _cmd_cloud(args: argparse.Namespace) -> int:
+    from cognitive.cloud_bridge import CloudAIGateway, MiniPCNodeConfig
+
+    cfg = MiniPCNodeConfig(bind_host=args.host, bind_port=args.port, cloud_endpoint=args.cloud_url)
+    gw = CloudAIGateway(config=cfg)
+    if args.dry_run:
+        tel = gw.build_uplink_telemetry()
+        res = gw.handle_cloud_command({"id": 1, "tool": "stand", "arguments": {"duration_s": 0.2}, "lease_ttl_s": 1.0})
+        print(json.dumps({"ok": bool(res.get("ok")), "node": cfg.node_id, "can_buses": list(cfg.can_buses), "telemetry_keys": list(tel.keys()), "lease_test": res}, indent=2))
+        return 0 if res.get("ok") else 1
+    gw.serve_forever()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="openbiped", description="OpenBiped Domestic Humanoid CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -132,6 +158,14 @@ def main(argv: list[str] | None = None) -> int:
     p_mcp.add_argument("--studio", action="store_true", help="Attach LiveStudio WebGL server alongside MCP")
     p_mcp.add_argument("--port", type=int, default=8765)
 
+    sub.add_parser("cad", help="Export watertight <=210mm STL CAD parts & extension modules for home 3D printing")
+
+    p_cloud = sub.add_parser("cloud", help="Run Layer-2 onboard Mini-PC Cloud AI gateway")
+    p_cloud.add_argument("--host", default="127.0.0.1")
+    p_cloud.add_argument("--port", type=int, default=8770)
+    p_cloud.add_argument("--cloud-url", default="wss://api.openbiped.cloud/v1/robot-uplink")
+    p_cloud.add_argument("--dry-run", action="store_true", help="Verify telemetry & bounded lease handling offline")
+
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return _cmd_doctor()
@@ -145,6 +179,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_benchmark(args)
     if args.command == "mcp":
         return _cmd_mcp(args)
+    if args.command == "cad":
+        return _cmd_cad()
+    if args.command == "cloud":
+        return _cmd_cloud(args)
     return 1
 
 

@@ -15,6 +15,7 @@ from sim.household_env import HouseholdSimEnv
 
 
 def build_tools_schema() -> list[dict[str, Any]]:
+    import control.extension_chores  # noqa: F401
     import control.household_tasks  # noqa: F401
     import control.laundry_wardrobe_tasks  # noqa: F401
 
