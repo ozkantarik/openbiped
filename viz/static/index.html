@@ -155,6 +155,11 @@
           <button onclick="sendAct('chore',{chore:'iron_garment'})">Iron Garment</button>
           <button onclick="sendAct('chore',{chore:'fold_and_store_wardrobe'})">Fold &amp; Store</button>
           <button onclick="sendAct('chore',{chore:'fetch_remembered_item',item:'gömlek'})">Fetch Memory</button>
+          <button onclick="sendAct('cmd_vel',{vx:0.14,vy:0,wz:0})">Teleop Walk +X</button>
+          <button onclick="sendAct('cmd_vel',{vx:0,vy:0,wz:0,pelvis_z_m:0.64})">Squat 0.64 m</button>
+          <button onclick="sendAct('cmd_vel',{vx:0,vy:0,wz:0,pelvis_z_m:null})">Stop / Stand</button>
+          <button onclick="sendAct('record_demo',{enabled:true})">Record LeRobot</button>
+          <button onclick="sendAct('save_lerobot',{})">Save LeRobot</button>
           <button onclick="sendAct('reset',{})">Reset Sim</button>
           <button class="danger" onclick="sendAct('estop',{})">E-STOP</button>
         </div>
@@ -191,7 +196,9 @@
           <tr><td>Residual 14-DoF ONNX Inference</td><td>0.114 ms (2.50°)</td></tr>
           <tr><td>Persistent Zero-Oracle Tidy Kitchen</td><td>PASSED (4.99°)</td></tr>
           <tr><td>Sim2Real Stress (4–6 ms CAN + DR)</td><td>100% (6/6 · 4.3 mm)</td></tr>
-          <tr><td>Full Test Suite (<code>pytest</code>)</td><td>35 / 35 PASSED</td></tr>
+          <tr><td>DIY vs Pro BOM Tiers</td><td>$2,842 DIY Cycloidal / $8,269 Pro</td></tr>
+          <tr><td>Physical AI Eval (<code>openbiped eval</code>)</td><td>100.0% (4/4 · 5.2 mm · Squat+Backlash)</td></tr>
+          <tr><td>Full Test Suite (<code>pytest</code>)</td><td>43 / 43 PASSED</td></tr>
         </table>
       </div>
       <div class="panel">

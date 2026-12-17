@@ -57,6 +57,7 @@ class LIPMGaitPlanner:
         self._last_st_dx = 0.0
         self._last_sw_dy = 0.0
         self._last_st_dy = 0.0
+        self._slew_pz = self.cfg.nominal_pelvis_z_m
 
     def reset(self, init_yaw_rad: float = 0.0) -> None:
         self._last_q_ik = self.kin.default_q.copy()
@@ -75,6 +76,7 @@ class LIPMGaitPlanner:
         self._last_st_dx = 0.0
         self._last_sw_dy = 0.0
         self._last_st_dy = 0.0
+        self._slew_pz = self.cfg.nominal_pelvis_z_m
 
     def _smoothstep(self, s: float) -> float:
         s = float(np.clip(s, 0.0, 1.0))
@@ -89,10 +91,22 @@ class LIPMGaitPlanner:
         settle_time_s: float = 0.45,
         est: EstimatedState | None = None,
         q_curr: np.ndarray | None = None,
+        pelvis_z_m: float | None = None,
     ) -> BalanceTargets:
         """Compute joint targets, weight distribution, and DCM-corrected foot placements."""
+        raw_pz = (
+            self.cfg.nominal_pelvis_z_m
+            if pelvis_z_m is None
+            else float(np.clip(pelvis_z_m, 0.58, 0.7438))
+        )
         dt_t = max(0.0, t_s - self._prev_t)
         self._prev_t = t_s
+        if t_s >= settle_time_s and dt_t > 0.0 and dt_t < 0.1:
+            max_dz = 0.20 * dt_t
+            self._slew_pz = float(self._slew_pz + np.clip(raw_pz - self._slew_pz, -max_dz, max_dz))
+        else:
+            self._slew_pz = raw_pz
+        target_pz = self._slew_pz
         if t_s >= settle_time_s and dt_t > 0.0 and dt_t < 0.1:
             self._yaw_integral += float(wz_cmd) * dt_t
 
@@ -103,6 +117,7 @@ class LIPMGaitPlanner:
         if (
             self._cached_targets is not None
             and self._last_ik_time >= 0.0
+            and abs(target_pz - getattr(self, "_last_target_pz", target_pz)) < 1e-4
             and (t_s - self._last_ik_time) < self.cfg.ik_update_dt_s
         ):
             return self._cached_targets
@@ -113,7 +128,7 @@ class LIPMGaitPlanner:
         # Smooth settle & pre-sway before first step
         if t_s < settle_time_s:
             alpha_z = self._smoothstep(min(1.0, t_s / max(0.6 * settle_time_s, 1e-3)))
-            z_foot_base = -(0.7438 - alpha_z * (0.7438 - self.cfg.nominal_pelvis_z_m))
+            z_foot_base = -(0.7438 - alpha_z * (0.7438 - target_pz))
             pre_sway = 0.0
             if t_s > 0.45 * settle_time_s:
                 u_sw = (t_s - 0.45 * settle_time_s) / max(0.55 * settle_time_s, 1e-3)
@@ -190,7 +205,8 @@ class LIPMGaitPlanner:
                 [self._v_filt[0] - vx_eff, self._v_filt[1] - vy_eff],
                 dtype=np.float64,
             )
-            err_xi = err_com_b + err_vel_b / self.omega_0
+            omega_eff = float(np.sqrt(9.81 / max(target_pz, 0.35))) if pelvis_z_m is not None else self.omega_0
+            err_xi = err_com_b + err_vel_b / omega_eff
             dcm_dx = float(
                 np.clip(
                     self.cfg.k_dcm_x * err_xi[0] + self.cfg.k_vel_x * err_vel_b[0],
@@ -226,7 +242,7 @@ class LIPMGaitPlanner:
                 self._sw_start_dy = 0.0
             self._cur_step_idx = step_idx
 
-        z_base = -self.cfg.nominal_pelvis_z_m
+        z_base = -target_pz
         swing_z = self.cfg.step_height_m * float(np.sin(np.pi * swing_s))
         sw_alpha = self._smoothstep(swing_s)
         sw_end_dx = 0.5 * step_dx + dcm_dx
@@ -276,6 +292,7 @@ class LIPMGaitPlanner:
 
         self._last_q_ik = q_des.copy()
         self._last_ik_time = t_s
+        self._last_target_pz = target_pz
         com_x_low = float(np.clip(0.012 + 0.08 * vx_eff, 0.004, 0.018))
         self._cached_targets = BalanceTargets(
             q_des=q_des,
@@ -299,8 +316,17 @@ class LIPMGaitPlanner:
         vx_cmd: float = 0.12,
         vy_cmd: float = 0.0,
         wz_cmd: float = 0.0,
+        pelvis_z_m: float | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        targets = self.compute_targets(t_s, vx_cmd=vx_cmd, vy_cmd=vy_cmd, wz_cmd=wz_cmd, est=est, q_curr=q)
+        targets = self.compute_targets(
+            t_s,
+            vx_cmd=vx_cmd,
+            vy_cmd=vy_cmd,
+            wz_cmd=wz_cmd,
+            est=est,
+            q_curr=q,
+            pelvis_z_m=pelvis_z_m,
+        )
         return self.balance.step(q, dq, imu_gyro, est, targets)
 
 

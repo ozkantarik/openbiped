@@ -1,0 +1,191 @@
+{
+  "tier": "diy-cycloidal",
+  "inspiration": "Berkeley Humanoid Lite M6C12/5010 + Bruton Cycloidal + OpenQDD",
+  "unique_stl_files": 4,
+  "all_watertight_1comp": true,
+  "all_fit_210mm_home_bed": true,
+  "actuators": [
+    {
+      "part_id": "ob_cyc_8308_disc_10to1",
+      "stl_rel_path": "cad/stl/diy_actuators/ob_cyc_8308_disc_10to1.stl",
+      "quantity_per_robot": 24,
+      "plate_number": 201,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.16,
+      "wall_loops": 6,
+      "infill_pct": 100,
+      "orientation": "Flat XY (0.16mm fine tooth profile)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "EaglePower 8308 BLDC outrunner",
+        "6802/6803 eccentric cam bearings",
+        "6x \u00d89mm output pin rollers"
+      ],
+      "notes": "OB-CYC-8308 dual-offset 10:1 cycloidal rotor disc (~$95/joint total DIY cost vs $185 QDD).",
+      "audit": {
+        "path": "cad/stl/diy_actuators/ob_cyc_8308_disc_10to1.stl",
+        "triangle_count": 1240,
+        "vertex_count": 608,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 31.914,
+        "bbox_min_mm": [
+          -39.19,
+          -40.6,
+          0.0
+        ],
+        "bbox_max_mm": [
+          39.19,
+          40.6,
+          8.0
+        ],
+        "bbox_size_mm": [
+          78.39,
+          81.2,
+          8.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ob_cyc_8308_ring_housing",
+      "stl_rel_path": "cad/stl/diy_actuators/ob_cyc_8308_ring_housing.stl",
+      "quantity_per_robot": 12,
+      "plate_number": 202,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.16,
+      "wall_loops": 6,
+      "infill_pct": 100,
+      "orientation": "Flat XY (0.16mm fine tooth profile)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "11x \u00d86x20mm hardened ISO 8734 dowel ring pins",
+        "6x M4x30 DIN 912 chassis bolts"
+      ],
+      "notes": "Scalloped 11-pin cycloidal stator ring housing mating EaglePower 8308 & OpenBiped clevises.",
+      "audit": {
+        "path": "cad/stl/diy_actuators/ob_cyc_8308_ring_housing.stl",
+        "triangle_count": 856,
+        "vertex_count": 416,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 88.887,
+        "bbox_min_mm": [
+          -56.0,
+          -56.0,
+          0.0
+        ],
+        "bbox_max_mm": [
+          56.0,
+          56.0,
+          22.0
+        ],
+        "bbox_size_mm": [
+          112.0,
+          112.0,
+          22.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ob_cyc_5010_disc_8to1",
+      "stl_rel_path": "cad/stl/diy_actuators/ob_cyc_5010_disc_8to1.stl",
+      "quantity_per_robot": 32,
+      "plate_number": 203,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.16,
+      "wall_loops": 6,
+      "infill_pct": 100,
+      "orientation": "Flat XY (0.16mm fine tooth profile)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "Tarot/5010 360KV BLDC outrunner (~$18)",
+        "688/6800 bearings",
+        "6x \u00d86mm output pins"
+      ],
+      "notes": "OB-CYC-5010 compact 8:1 cycloidal rotor disc (<$48/joint arm & ankle drive).",
+      "audit": {
+        "path": "cad/stl/diy_actuators/ob_cyc_5010_disc_8to1.stl",
+        "triangle_count": 1176,
+        "vertex_count": 576,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 11.646,
+        "bbox_min_mm": [
+          -26.85,
+          -26.85,
+          0.0
+        ],
+        "bbox_max_mm": [
+          26.85,
+          26.85,
+          6.0
+        ],
+        "bbox_size_mm": [
+          53.7,
+          53.7,
+          6.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    },
+    {
+      "part_id": "ob_cyc_5010_ring_housing",
+      "stl_rel_path": "cad/stl/diy_actuators/ob_cyc_5010_ring_housing.stl",
+      "quantity_per_robot": 16,
+      "plate_number": 204,
+      "material": "PA12-CF15",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.16,
+      "wall_loops": 6,
+      "infill_pct": 100,
+      "orientation": "Flat XY (0.16mm fine tooth profile)",
+      "anneal_c_hours": "80 C / 4 h",
+      "cots_hardware": [
+        "9x \u00d84x16mm hardened steel dowel ring pins",
+        "6x M3x25 chassis screws"
+      ],
+      "notes": "Compact 9-pin cycloidal stator housing for 5010 arm, wrist & ankle-roll joints.",
+      "audit": {
+        "path": "cad/stl/diy_actuators/ob_cyc_5010_ring_housing.stl",
+        "triangle_count": 768,
+        "vertex_count": 372,
+        "connected_components": 1,
+        "watertight": true,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "volume_cm3": 36.402,
+        "bbox_min_mm": [
+          -39.0,
+          -38.89,
+          0.0
+        ],
+        "bbox_max_mm": [
+          39.0,
+          38.89,
+          18.0
+        ],
+        "bbox_size_mm": [
+          78.0,
+          77.78,
+          18.0
+        ],
+        "fits_home_printer_220mm": true,
+        "fits_safe_envelope_210mm": true
+      }
+    }
+  ]
+}

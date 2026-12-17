@@ -226,7 +226,11 @@ class MuJoCoEngine:
 
         q_curr = self.data.qpos[7 : 7 + self.nu]
         dq_curr = self.data.qvel[6 : 6 + self.nu]
-        tau_cmd = kpd * (qd - q_curr) + kdd * (dqd - dq_curr) + tffd
+        q_err = qd - q_curr
+        if len(self.domain_rand.backlash_rad) == self.nu:
+            half_slop = 0.5 * self.domain_rand.backlash_rad
+            q_err = np.sign(q_err) * np.maximum(0.0, np.abs(q_err) - half_slop)
+        tau_cmd = kpd * q_err + kdd * (dqd - dq_curr) + tffd
         tau_cmd = np.clip(tau_cmd, -self.torque_limits, self.torque_limits)
         tau_effective = np.clip(tau_cmd * self.domain_rand.motor_scale, -self.torque_limits, self.torque_limits)
 

@@ -1,0 +1,32 @@
+{
+  "suite": "openbiped_physical_ai_eval",
+  "score_pct": 100.0,
+  "passed": 4,
+  "total": 4,
+  "all_passed": true,
+  "elapsed_s": 9.58,
+  "checks": {
+    "zero_oracle_perception": {
+      "passed": true,
+      "cup_error_m": 0.0052,
+      "detected_count": 3
+    },
+    "push_recovery_25n": {
+      "passed": true,
+      "max_tilt_deg": 0.706,
+      "min_pelvis_z_m": 0.7433
+    },
+    "squat_walk_with_backlash": {
+      "passed": true,
+      "estopped": false,
+      "max_tilt_deg": 2.959,
+      "forward_x_m": 0.0507,
+      "mean_backlash_deg": 0.441
+    },
+    "mcp_safety_arbiter": {
+      "passed": true,
+      "unsafe_cmd_rejected": true,
+      "safe_stand_executed": true
+    }
+  }
+}

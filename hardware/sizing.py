@@ -11,27 +11,84 @@ from typing import Any
 from description.generator import DEFAULT_SPEC_PATH, REPO_ROOT, load_spec
 
 
-def build_bom(spec: dict[str, Any]) -> list[dict[str, Any]]:
-    """Build complete Bill of Materials from robot_spec.yaml."""
+def build_bom(spec: dict[str, Any], tier: str = "pro-qdd") -> list[dict[str, Any]]:
+    """Build complete Bill of Materials from robot_spec.yaml ('pro-qdd' or sub-$3.5k 'diy-cycloidal')."""
+    if tier not in ("pro-qdd", "diy-cycloidal"):
+        raise ValueError(f"Unknown BOM tier '{tier}'. Expected 'pro-qdd' or 'diy-cycloidal'.")
     families = spec["actuator_families"]
     rows: list[dict[str, Any]] = []
 
+    # Realistic continuous/peak limits for DIY PA12-CF15 cycloidal drives (<= 0.18 m/s indoor research tier)
+    diy_motor_map = {
+        "QDD_LARGE": ("EaglePower 8308 BLDC + OB-CYC-8308 10:1 3D Cycloidal Kit", 10.0, 34.0, 14.0, 0.420, 68.0),
+        "QDD_MEDIUM": ("EaglePower 8308 BLDC + OB-CYC-8308 8:1 3D Cycloidal Kit", 8.0, 26.0, 11.0, 0.360, 58.0),
+        "QDD_SMALL": ("Tarot 5010 360KV BLDC + OB-CYC-5010 8:1 3D Cycloidal Kit", 8.0, 6.0, 2.5, 0.240, 32.0),
+        "QDD_MICRO": ("5010/4008 Outrunner + OB-CYC-5010 Compact 8:1 Cycloidal Kit", 8.0, 4.0, 1.8, 0.165, 24.0),
+        "GRIPPER_LINEAR": ("STS3215/MG90S DIY Screw Drive", 1.0, 1.2, 0.6, 0.055, 14.0),
+    }
+
     for j in spec["joints"]:
         fam = families[j["family"]]
-        rows.append(
-            {
-                "category": "Actuator",
-                "part_name": f"{j['name']} ({fam['motor_model']})",
-                "can_id": j["can_id"],
-                "quantity": 1,
-                "gear_ratio": fam["gear_ratio"],
-                "peak_torque_nm": fam["peak_torque_nm"],
-                "cont_torque_nm": fam["continuous_torque_nm"],
-                "unit_mass_kg": fam["unit_mass_kg"],
-                "unit_cost_usd": fam["unit_cost_usd"],
-                "subtotal_cost_usd": fam["unit_cost_usd"],
-            }
-        )
+        if tier == "diy-cycloidal":
+            m_model, ratio, pk_t, ct_t, u_mass, u_cost = diy_motor_map[j["family"]]
+            rows.append(
+                {
+                    "category": "Actuator-DIY",
+                    "part_name": f"{j['name']} ({m_model})",
+                    "can_id": j["can_id"],
+                    "quantity": 1,
+                    "gear_ratio": ratio,
+                    "peak_torque_nm": pk_t,
+                    "cont_torque_nm": ct_t,
+                    "unit_mass_kg": u_mass,
+                    "unit_cost_usd": u_cost,
+                    "subtotal_cost_usd": u_cost,
+                }
+            )
+        else:
+            rows.append(
+                {
+                    "category": "Actuator",
+                    "part_name": f"{j['name']} ({fam['motor_model']})",
+                    "can_id": j["can_id"],
+                    "quantity": 1,
+                    "gear_ratio": fam["gear_ratio"],
+                    "peak_torque_nm": fam["peak_torque_nm"],
+                    "cont_torque_nm": fam["continuous_torque_nm"],
+                    "unit_mass_kg": fam["unit_mass_kg"],
+                    "unit_cost_usd": fam["unit_cost_usd"],
+                    "subtotal_cost_usd": fam["unit_cost_usd"],
+                }
+            )
+
+    if tier == "diy-cycloidal":
+        non_actuator_parts = [
+            ("Electronics", "SimpleFOC / ODESC Dual-Ch CAN-FD ESC (16 units)", None, len(spec["joints"]) // 2, 0.042, 22.0),
+            ("Electronics", "Raspberry Pi 5 / Jetson Orin Nano Torso Compute (115x115mm bay)", None, 1, 0.290, 149.0),
+            ("Electronics", "USB-CAN-FD Isolated Adapter Pair (4 buses)", None, 2, 0.060, 38.0),
+            ("Sensors", "ICM-42688 6-Axis IMU + Oak-D Lite / USB3 Stereo Camera", None, 1, 0.095, 115.0),
+            ("Sensors", "Foot Force Contact Array (Half-Bridge Loadcells)", None, 2, 0.080, 28.0),
+            ("Power", "48V 10Ah 13S Li-Ion Pack + XT90-S E-Stop Contactor + 12V/5V DC-DC", None, 1, 2.750, 245.0),
+            ("3D-Print", "PA12-CF15 / PETG-CF / TPU-95A Structural + Cycloidal Discs (8 kg)", None, 1, 8.000, 240.0),
+            ("Structure-COTS", "3K CF Tubes + 2020 Torso Cage + AliExpress Bearings + ISO 8734 Pins", None, 1, 6.200, 260.0),
+            ("Wiring", "Silicone Power + Twisted CAN-FD Harness + Gr12.9 Fasteners", None, 1, 1.150, 95.0),
+        ]
+        for cat, name, can_id, qty, umass, ucost in non_actuator_parts:
+            rows.append(
+                {
+                    "category": cat,
+                    "part_name": name,
+                    "can_id": can_id,
+                    "quantity": qty,
+                    "gear_ratio": None,
+                    "peak_torque_nm": None,
+                    "cont_torque_nm": None,
+                    "unit_mass_kg": umass,
+                    "unit_cost_usd": ucost,
+                    "subtotal_cost_usd": round(qty * ucost, 2),
+                }
+            )
+        return rows
 
     non_actuator_parts = [
         ("Electronics", "CAN-FD Dual-Channel Motor Driver (48V 100A, 16 units = 32 ch)", None, len(spec["joints"]) // 2, 0.045, 42.0),
@@ -148,7 +205,9 @@ def export_hardware_artifacts(spec_path: Path = DEFAULT_SPEC_PATH) -> tuple[Path
     hw_dir.mkdir(parents=True, exist_ok=True)
 
     bom = build_bom(spec)
+    bom_diy = build_bom(spec, tier="diy-cycloidal")
     total_cost = round(sum(r["subtotal_cost_usd"] for r in bom), 2)
+    diy_cost = round(sum(r["subtotal_cost_usd"] for r in bom_diy), 2)
     budget = compute_power_and_thermal_budget(spec)
 
     csv_path = hw_dir / "bom.csv"
@@ -160,7 +219,17 @@ def export_hardware_artifacts(spec_path: Path = DEFAULT_SPEC_PATH) -> tuple[Path
 
     json_path = hw_dir / "bom.json"
     json_path.write_text(
-        json.dumps({"total_bom_cost_usd": total_cost, "line_items": bom, "budget": budget}, indent=2) + "\n",
+        json.dumps(
+            {
+                "total_bom_cost_usd": total_cost,
+                "diy_cycloidal_bom_cost_usd": diy_cost,
+                "line_items": bom,
+                "diy_cycloidal_items": bom_diy,
+                "budget": budget,
+            },
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
 

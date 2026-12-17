@@ -21,6 +21,7 @@ class DomainRandConfig:
     encoder_pos_noise_std: float = 0.001
     encoder_vel_noise_std: float = 0.01
     delay_steps_range: tuple[int, int] = (0, 2)
+    backlash_range_rad: tuple[float, float] = (0.0, 0.012)  # up to ~0.7 deg gear slop (Sim2Real)
 
 
 class DomainRandomizer:
@@ -31,6 +32,7 @@ class DomainRandomizer:
         self.rng = np.random.default_rng(seed)
         self.motor_scale = np.ones(1, dtype=np.float64)
         self.delay_steps = 0
+        self.backlash_rad = np.zeros(1, dtype=np.float64)
         self._base_masses: np.ndarray | None = None
         self._base_frictions: np.ndarray | None = None
 
@@ -48,6 +50,7 @@ class DomainRandomizer:
             model.geom_friction[:] = self._base_frictions
             self.motor_scale = np.ones(model.nu, dtype=np.float64)
             self.delay_steps = 0
+            self.backlash_rad = np.zeros(model.nu, dtype=np.float64)
             return
 
         lo_m, hi_m = self.cfg.mass_scale_range
@@ -64,6 +67,16 @@ class DomainRandomizer:
 
         lo_d, hi_d = self.cfg.delay_steps_range
         self.delay_steps = int(self.rng.integers(lo_d, hi_d + 1))
+
+        lo_b, hi_b = self.cfg.backlash_range_rad
+        hinge_mask = np.array(
+            [
+                model.jnt_type[int(model.actuator_trnid[a, 0])] == mujoco.mjtJoint.mjJNT_HINGE
+                for a in range(model.nu)
+            ],
+            dtype=np.float64,
+        )
+        self.backlash_rad = self.rng.uniform(lo_b, hi_b, size=model.nu) * hinge_mask
 
     def add_sensor_noise(
         self,

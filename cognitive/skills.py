@@ -64,9 +64,18 @@ class CognitiveSkillExecutor:
             return {"ok": False, "error": "E-stop triggered during stand", "state": self.get_state()}
         return {"ok": True, "action": "stand", "state": self.get_state()}
 
-    def walk_velocity(self, vx: float = 0.12, vy: float = 0.0, wz: float = 0.0, duration_s: float = 1.5) -> dict[str, Any]:
+    def walk_velocity(
+        self,
+        vx: float = 0.12,
+        vy: float = 0.0,
+        wz: float = 0.0,
+        duration_s: float = 1.5,
+        pelvis_z_m: float | None = None,
+    ) -> dict[str, Any]:
         s = self.hal.read_sensors()
-        dec = self.arbiter.check_preconditions("walk_velocity", s, vx=vx, vy=vy, wz=wz, duration_s=duration_s)
+        dec = self.arbiter.check_preconditions(
+            "walk_velocity", s, vx=vx, vy=vy, wz=wz, duration_s=duration_s, pelvis_z_m=pelvis_z_m
+        )
         if not dec.allowed:
             return {"ok": False, "error": dec.reason, "state": self.get_state()}
 
@@ -78,14 +87,22 @@ class CognitiveSkillExecutor:
             cur = self.hal.read_sensors()
             st = self.est.update(cur.imu_gyro, cur.imu_acc, cur.q, cur.dq, cur.foot_contacts_left, cur.foot_contacts_right)
             q_c, dq_c, kp, kd, t_ff = self.gait.step(
-                cur.timestamp_s - t0, cur.q, cur.dq, cur.imu_gyro, st, vx_cmd=vx, vy_cmd=vy, wz_cmd=wz
+                cur.timestamp_s - t0,
+                cur.q,
+                cur.dq,
+                cur.imu_gyro,
+                st,
+                vx_cmd=vx,
+                vy_cmd=vy,
+                wz_cmd=wz,
+                pelvis_z_m=pelvis_z_m,
             )
             self.hal.write_commands(ActuatorCommand(q_des=q_c, dq_des=dq_c, kp=kp, kd=kd, t_ff=t_ff))
             if self.hal.read_sensors().estopped:
                 self.arbiter.mode = RobotMode.ESTOPPED
                 return {"ok": False, "error": "E-stop triggered during walk", "state": self.get_state()}
         self.arbiter.mode = RobotMode.STANDING
-        return {"ok": True, "action": "walk_velocity", "cmd": [vx, vy, wz], "state": self.get_state()}
+        return {"ok": True, "action": "walk_velocity", "cmd": [vx, vy, wz, pelvis_z_m], "state": self.get_state()}
 
     def point_hand(self, side: str = "right", target_xyz: list[float] | None = None, duration_s: float = 0.6) -> dict[str, Any]:
         tgt = [0.28, -0.18 if side == "right" else 0.18, 0.22] if target_xyz is None else target_xyz

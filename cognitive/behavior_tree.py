@@ -70,6 +70,11 @@ class BehaviorArbiter:
                 return TransitionDecision(False, f"Rejected: velocity ({vx}, {vy}, {wz}) exceeds safe bounds")
             if not (0.1 <= dur <= 10.0):
                 return TransitionDecision(False, f"Rejected: duration_s={dur} out of [0.1, 10.0] bounds")
+            pz = kwargs.get("pelvis_z_m")
+            if pz is not None:
+                pzf = float(pz)
+                if not (math.isfinite(pzf) and 0.58 <= pzf <= 0.75):
+                    return TransitionDecision(False, f"Rejected: pelvis_z_m={pzf} out of [0.58, 0.75] bounds")
 
         if skill_name == "point_hand":
             side = str(kwargs.get("side", "right"))

@@ -55,6 +55,7 @@ def build_tools_schema() -> list[dict[str, Any]]:
                     "vy": {"type": "number", "default": 0.0},
                     "wz": {"type": "number", "default": 0.0},
                     "duration_s": {"type": "number", "default": 1.5},
+                    "pelvis_z_m": {"type": "number", "minimum": 0.58, "maximum": 0.75},
                 },
             },
         },
@@ -216,7 +217,10 @@ class OpenBipedMCPServer:
                     "id": req_id,
                     "error": {"code": -32601, "message": f"Unknown tool: {name}"},
                 }
-            res = dispatch[name](args)
+            try:
+                res = dispatch[name](args)
+            except (TypeError, ValueError) as exc:
+                res = {"ok": False, "error": f"Invalid tool arguments: {exc}"}
             is_err = not bool(res.get("ok", True))
             return {
                 "jsonrpc": "2.0",

@@ -18,6 +18,7 @@ import numpy as np
 from cognitive.household_planner import LAUNDRY_WARDROBE_CHORES
 from cognitive.spatial_memory import SpatialMemory
 from control.balance_controller import BalanceTargets, WholeBodyBalanceController
+from control.gait_planner import LIPMGaitPlanner
 from control.household_tasks import HouseholdChoreExecutor
 from control.state_estimator import FloatingBaseEstimator
 from hal.interface import ActuatorCommand, MuJoCoHAL
@@ -128,6 +129,14 @@ class LiveStudioServer:
         self._busy_chore = False
         self._push_ticks_remaining = 0
         self._push_force = np.zeros(3, dtype=np.float64)
+        self._cmd_vel = [0.0, 0.0, 0.0]
+        self._pelvis_z_cmd: float | None = None
+        self._gait_t0: float | None = None
+        self._recording = False
+        self._rec_task = "studio_teleop_demo"
+        self._rec_states: list[np.ndarray] = []
+        self._rec_actions: list[np.ndarray] = []
+        self._rec_ts: list[float] = []
         self._init_scene("kitchen")
 
     def _init_scene(self, scene_name: str) -> None:
@@ -138,6 +147,7 @@ class LiveStudioServer:
         self.cam = EgocentricDepthCamera(self.env.engine.model, width=48, height=36)
         self.est = FloatingBaseEstimator(self.chore_exec.kin, dt=self.env.engine.dt)
         self.ctrl = WholeBodyBalanceController(self.chore_exec.kin)
+        self.gait = LIPMGaitPlanner(self.chore_exec.kin)
         self.schema = build_scene_schema(self.env.engine.model)
         self._reset_sim()
 
@@ -157,11 +167,19 @@ class LiveStudioServer:
         self.hal.safety.reset_estop()
         self.hal.safety.heartbeat(snap.time_s)
         self.est.reset(init_z=float(snap.robot_obs.pelvis_pos[2]), init_rpy=snap.robot_obs.pelvis_rpy)
+        self._cmd_vel = [0.0, 0.0, 0.0]
+        self._pelvis_z_cmd = None
+        self._gait_t0 = None
+        self.gait.reset()
 
     def step_physics(self, n_steps: int = 10) -> dict[str, Any]:
         with self._lock:
             if not self._busy_chore:
                 tgt = BalanceTargets(q_des=self.chore_exec.kin.default_q.copy(), target_yaw_rad=float(self.est.rpy[2]))
+                vel_active = any(abs(v) > 1e-4 for v in self._cmd_vel)
+                teleop_active = vel_active or (self._pelvis_z_cmd is not None)
+                last_qc: np.ndarray | None = None
+                last_st = None
                 for _ in range(n_steps):
                     if self._push_ticks_remaining > 0:
                         torso_bid = mujoco.mj_name2id(self.env.engine.model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
@@ -174,8 +192,49 @@ class LiveStudioServer:
                     st = self.est.update(
                         obs.imu_gyro, obs.imu_acc, obs.q, obs.dq, obs.left_foot_contacts, obs.right_foot_contacts
                     )
-                    qc, dqc, kp, kd, tff = self.ctrl.step(obs.q, obs.dq, obs.imu_gyro, st, tgt)
+                    if vel_active:
+                        if self._gait_t0 is None:
+                            self._gait_t0 = float(obs.time_s)
+                        qc, dqc, kp, kd, tff = self.gait.step(
+                            obs.time_s - self._gait_t0,
+                            obs.q,
+                            obs.dq,
+                            obs.imu_gyro,
+                            st,
+                            vx_cmd=self._cmd_vel[0],
+                            vy_cmd=self._cmd_vel[1],
+                            wz_cmd=self._cmd_vel[2],
+                            pelvis_z_m=self._pelvis_z_cmd,
+                        )
+                    elif teleop_active:
+                        # Static height crouch without marching in place when cmd_vel == [0, 0, 0]
+                        self._gait_t0 = None
+                        crouch_tgt = self.gait.compute_targets(
+                            0.27,
+                            vx_cmd=0.0,
+                            settle_time_s=0.45,
+                            est=st,
+                            q_curr=obs.q,
+                            pelvis_z_m=self._pelvis_z_cmd,
+                        )
+                        qc, dqc, kp, kd, tff = self.ctrl.step(obs.q, obs.dq, obs.imu_gyro, st, crouch_tgt)
+                    else:
+                        self._gait_t0 = None
+                        qc, dqc, kp, kd, tff = self.ctrl.step(obs.q, obs.dq, obs.imu_gyro, st, tgt)
+                    last_qc, last_st = qc, st
                     self.hal.write_commands(ActuatorCommand(q_des=qc, dq_des=dqc, kp=kp, kd=kd, t_ff=tff))
+                if self._recording and last_qc is not None and last_st is not None:
+                    cur = self.hal._last_obs
+                    target_pz = self.gait.cfg.nominal_pelvis_z_m if self._pelvis_z_cmd is None else float(self._pelvis_z_cmd)
+                    t_rel = float(cur.time_s) - (self._gait_t0 if self._gait_t0 is not None else float(cur.time_s))
+                    ph = ((t_rel % self.gait.cfg.step_period_s) / self.gait.cfg.step_period_s) * 2.0 * np.pi
+                    self._rec_states.append(
+                        np.concatenate(
+                            [cur.q, cur.dq, last_st.rpy, [float(last_st.pelvis_pos[2]), self._cmd_vel[0], target_pz, np.sin(ph), np.cos(ph)]]
+                        ).astype(np.float32)
+                    )
+                    self._rec_actions.append(last_qc.astype(np.float32))
+                    self._rec_ts.append(float(cur.time_s))
             return extract_frame_packet(self.env.engine.model, self.env.engine.data, self.hal, self.cam, include_depth=True)
 
     def handle_action(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -195,6 +254,54 @@ class LiveStudioServer:
             with self._lock:
                 self._reset_sim(randomize=False)
             return {"ok": True, "action": "reset"}
+        if action == "cmd_vel":
+            with self._lock:
+                self._cmd_vel = [
+                    float(np.clip(float(payload.get("vx", 0.0)), -0.25, 0.25)),
+                    float(np.clip(float(payload.get("vy", 0.0)), -0.10, 0.10)),
+                    float(np.clip(float(payload.get("wz", 0.0)), -0.50, 0.50)),
+                ]
+                if "pelvis_z_m" in payload:
+                    pz = payload["pelvis_z_m"]
+                    self._pelvis_z_cmd = None if pz is None else float(np.clip(float(pz), 0.58, 0.7438))
+                if not any(abs(v) > 1e-4 for v in self._cmd_vel) and self._pelvis_z_cmd is None:
+                    self._gait_t0 = None
+                    self.gait.reset()
+            return {"ok": True, "action": "cmd_vel", "cmd_vel": self._cmd_vel, "pelvis_z_m": self._pelvis_z_cmd}
+        if action == "squat":
+            with self._lock:
+                pz = payload.get("pelvis_z_m")
+                self._pelvis_z_cmd = None if pz is None else float(np.clip(float(pz), 0.58, 0.7438))
+            return {"ok": True, "action": "squat", "pelvis_z_m": self._pelvis_z_cmd}
+        if action == "record_demo":
+            enable = bool(payload.get("enabled", not self._recording))
+            with self._lock:
+                self._recording = enable
+                if enable:
+                    self._rec_task = str(payload.get("task", "studio_teleop_demo"))
+                    self._rec_states.clear()
+                    self._rec_actions.clear()
+                    self._rec_ts.clear()
+            return {"ok": True, "action": "record_demo", "recording": self._recording}
+        if action == "save_lerobot":
+            from learning.lerobot_bridge import LeRobotDatasetExporter
+
+            with self._lock:
+                self._recording = False
+                if not self._rec_states:
+                    return {"ok": False, "error": "No recorded frames to export"}
+                exp = LeRobotDatasetExporter(Path(payload.get("out_dir", "artifacts/lerobot_dataset")))
+                ep_idx = exp.add_episode(
+                    states=np.stack(self._rec_states, axis=0),
+                    actions=np.stack(self._rec_actions, axis=0),
+                    task=str(payload.get("task", self._rec_task)),
+                    timestamps_s=np.asarray(self._rec_ts, dtype=np.float32),
+                )
+                n_frames = len(self._rec_states)
+                self._rec_states.clear()
+                self._rec_actions.clear()
+                self._rec_ts.clear()
+            return {"ok": True, "action": "save_lerobot", "episode_index": ep_idx, "frames": n_frames}
         if action == "estop":
             with self._lock:
                 self.hal.estop("studio_ui_estop")

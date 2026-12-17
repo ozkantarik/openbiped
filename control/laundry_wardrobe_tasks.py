@@ -12,11 +12,15 @@ from cognitive.chore_registry import register_chore
 from cognitive.spatial_memory import SpatialMemory, canonical_item_name
 from control.balance_controller import BalanceTargets, WholeBodyBalanceController
 from control.household_tasks import R_PALM_FORWARD, ChoreResult
-from control.kinematics import HumanoidKinematics, _rotz
+from control.kinematics import HumanoidKinematics, _rotx, _roty, _rotz
 from control.state_estimator import EstimatedState, FloatingBaseEstimator
 from hal.interface import ActuatorCommand, MuJoCoHAL
 from perception.camera import EgocentricDepthCamera
-from perception.scene_tracker import ActiveGazeController
+from perception.scene_tracker import (
+    ActiveGazeController,
+    TabletopPerceptionPipeline,
+    _cluster_points,
+)
 from sim.household_env import HouseholdSimEnv, HouseholdSnapshot
 from sim.telemetry import TelemetryLogger
 
@@ -43,6 +47,49 @@ class LaundryWardrobeExecutor:
         self.est = FloatingBaseEstimator(self.kin, dt=self.env.engine.dt)
         self.camera = EgocentricDepthCamera(self.env.engine.model, seed=99)
         self.gaze = ActiveGazeController(self.kin)
+        self.perception = TabletopPerceptionPipeline(self.kin)
+
+    def _perceive_zone(
+        self,
+        snap: HouseholdSnapshot,
+        x_range: tuple[float, float],
+        y_range: tuple[float, float],
+        z_range: tuple[float, float] = (0.768, 0.88),
+        gaze_yaw: float = 0.0,
+        gaze_pitch: float = 0.54,
+        logger: TelemetryLogger | None = None,
+        stats: dict[str, float] | None = None,
+    ) -> tuple[HouseholdSnapshot, np.ndarray | None, int]:
+        """Use CPU depth rays + FK + estimator snapshot to verify object presence in ROI without mutating state."""
+        obs = snap.robot_obs
+        rpy = self.est.rpy
+        st = EstimatedState(
+            rpy=rpy,
+            rot_wb=_rotz(float(rpy[2])) @ _roty(float(rpy[1])) @ _rotx(float(rpy[0])),
+            pelvis_pos=self.est.pelvis_pos,
+            pelvis_vel=self.est.pelvis_vel,
+            com_pos_world=obs.com_pos,
+            left_in_contact=True,
+            right_in_contact=True,
+        )
+        frame = self.camera.capture(self.env.engine.data, add_noise=False)
+        _, pts_w = self.perception.frame_to_world_points(frame, obs.q, st)
+        if len(pts_w) == 0:
+            return snap, None, 0
+        mask = (
+            (pts_w[:, 0] >= x_range[0])
+            & (pts_w[:, 0] <= x_range[1])
+            & (pts_w[:, 1] >= y_range[0])
+            & (pts_w[:, 1] <= y_range[1])
+            & (pts_w[:, 2] >= z_range[0])
+            & (pts_w[:, 2] <= z_range[1])
+        )
+        pts_roi = pts_w[mask]
+        clusters = _cluster_points(pts_roi, radius_m=0.04, min_pts=3)
+        if not clusters:
+            return snap, None, int(len(pts_roi))
+        best = max(clusters, key=len)
+        return snap, np.mean(best, axis=0), int(len(best))
 
     def _set_gripper(self, q_des: np.ndarray, side: str, opening_m: float) -> None:
         for idx in self.kin.gripper_indices[side]:
@@ -452,7 +499,7 @@ class LaundryWardrobeExecutor:
         snap = self._open_washer_door(snap, logger, stats)
         door_open_rad = abs(float(snap.washer_door_rad))
 
-        # 2. Pick garment from ergonomic left table zone [0.38, +0.13] & place inside washer bay [0.46, +0.30]
+        # 2. Pick garment for washer bay [0.46, +0.30]
         g_now = snap.garment_pos.copy() if snap.garment_pos is not None else np.array([0.38, 0.13, 0.784])
         kp_s, kd_s = self._boost_gains("left")
         try:
@@ -497,6 +544,10 @@ class LaundryWardrobeExecutor:
             stats=stats,
         )
         drum_spin_rad = abs(float(snap.washer_drum_rad) - drum0)
+        # Capture active head camera ego-depth while gazing directly at washer workspace
+        _, _, ego_g_pts = self._perceive_zone(
+            snap, x_range=(0.30, 0.56), y_range=(0.14, 0.45), z_range=(0.74, 1.05)
+        )
 
         # 4. Ensure washer door is wide open (<= -1.15 rad) flying over door top (z=0.96) then sweeping outward
         if abs(float(snap.washer_door_rad)) < 0.70:
@@ -625,6 +676,7 @@ class LaundryWardrobeExecutor:
                 "washer_loaded_y_m": round(loaded_y, 4),
                 "drum_spin_rad": round(drum_spin_rad, 2),
                 "rack_hang_z_m": round(hang_z, 4),
+                "ego_perception_pts": int(ego_g_pts),
             },
         )
 
@@ -639,6 +691,9 @@ class LaundryWardrobeExecutor:
         logger = TelemetryLogger()
         stats = {"max_tilt_deg": 0.0, "min_pelvis_z_m": float(snap.robot_obs.pelvis_pos[2])}
 
+        _, ego_i, _ = self._perceive_zone(
+            snap, x_range=(0.32, 0.52), y_range=(-0.20, -0.01), gaze_yaw=-0.20
+        )
         iron0 = snap.iron_pos.copy() if snap.iron_pos is not None else np.array([0.428, -0.098, 0.774])
         garment0 = snap.garment_pos.copy() if snap.garment_pos is not None else np.array([0.38, 0.13, 0.784])
 
