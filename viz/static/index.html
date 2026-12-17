@@ -27,7 +27,7 @@
     .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: var(--accent); letter-spacing: 0.04em; }
     .badge.ok { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
     .badge.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    #hud-cam { position: absolute; bottom: 12px; left: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; }
+    #hud-cam { position: absolute; bottom: 12px; left: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); }
     #hud-cam button { font-size: 11px; padding: 5px 9px; background: rgba(8,13,22,0.82); backdrop-filter: blur(6px); }
     #hud-cam button.active { border-color: var(--accent); color: var(--accent); }
     #sidebar { background: var(--card); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
@@ -87,6 +87,8 @@
       <button onclick="setCam('front')" id="cam-front">Front</button>
       <button onclick="setCam('side')" id="cam-side">Side Gait</button>
       <button onclick="toggleFollow()" id="cam-follow">Follow CoM: OFF</button>
+      <button onclick="toggleOrbit()" id="cam-orbit">Auto-Orbit: OFF</button>
+      <button onclick="toggleMotionFX()" id="fx-toggle" class="active">Motion FX: ON</button>
     </div>
   </div>
 
@@ -221,66 +223,1196 @@ openbiped chore run tidy_kitchen</pre>
   </aside>
 
 <script>
+// ============================================================================
+// OpenBiped High-Craft Three.js r147 Motion & PBR Studio
+// ============================================================================
 const vp = document.getElementById('viewport');
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x080d16, 0.06);
-const camera = new THREE.PerspectiveCamera(46, vp.clientWidth / vp.clientHeight, 0.05, 50);
+
+const camera = new THREE.PerspectiveCamera(44, vp.clientWidth / vp.clientHeight, 0.04, 50);
 camera.position.set(-1.15, -1.25, 1.32);
 camera.up.set(0, 0, 1);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(vp.clientWidth, vp.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-vp.appendChild(renderer.domElement);
+const renderer = (() => {
+  const attempts = [
+    () => new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false }),
+    () => new THREE.WebGLRenderer({ antialias: false, stencil: false, alpha: true }),
+    () => {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+      return ctx ? new THREE.WebGLRenderer({ canvas: c, context: ctx, antialias: false }) : null;
+    },
+  ];
+  for (const make of attempts) {
+    try {
+      const r = make();
+      if (r) return r;
+    } catch (_) {}
+  }
+  return null;
+})();
 
-const controls = new THREE.OrbitControls(camera, renderer.domElement);
+function createCanvas2DFallback(container) {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'width:100%;height:100%;display:block;';
+  container.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let w = container.clientWidth || 800, h = container.clientHeight || 600;
+  const _p = new THREE.Vector3();
+  const _col = new THREE.Color();
+  const _m = new THREE.Matrix4();
+  return {
+    isCanvas2DFallback: true,
+    domElement: canvas,
+    capabilities: { getMaxAnisotropy: () => 1 },
+    setPixelRatio() {},
+    setSize(nw, nh) {
+      w = Math.max(1, nw); h = Math.max(1, nh);
+      canvas.width = w; canvas.height = h;
+    },
+    render(scn, cam) {
+      ctx.fillStyle = '#070c15';
+      ctx.fillRect(0, 0, w, h);
+      cam.updateMatrixWorld();
+      const proj = (vx, vy, vz) => {
+        _p.set(vx, vy, vz).project(cam);
+        return [(_p.x * 0.5 + 0.5) * w, (-_p.y * 0.5 + 0.5) * h, _p.z];
+      };
+      // Draw 1m floor grid
+      ctx.strokeStyle = 'rgba(56,189,248,0.16)';
+      ctx.lineWidth = 1;
+      for (let g = -3; g <= 3; g += 0.5) {
+        const a = proj(g, -3, 0), b = proj(g, 3, 0);
+        if (a[2] < 1 && b[2] < 1) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+        const c1 = proj(-3, g, 0), d1 = proj(3, g, 0);
+        if (c1[2] < 1 && d1[2] < 1) { ctx.beginPath(); ctx.moveTo(c1[0], c1[1]); ctx.lineTo(d1[0], d1[1]); ctx.stroke(); }
+      }
+      // Draw depth-sorted 3D geometry primitives (boxes, capsules, cylinders, spheres)
+      const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3();
+      const _corners = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+      const _faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
+      const drawList = [];
+      for (let i = 0; i < meshes.length; i++) {
+        const mesh = meshes[i];
+        if (!mesh.visible || !mesh.geometry) continue;
+        const gs = mesh.userData && mesh.userData.geomSpec;
+        if (!gs || gs.type === 'plane') continue;
+        _m.copy(mesh.matrix);
+        const px = _m.elements[12], py = _m.elements[13], pz = _m.elements[14];
+        const scr = proj(px, py, pz);
+        if (scr[2] > 1 || scr[2] < -1) continue;
+        drawList.push({ mesh, gs, mat4: _m.clone(), scr, dist: cam.position.distanceTo(_p.set(px, py, pz)) });
+      }
+      drawList.sort((a, b) => b.dist - a.dist);
+      for (const item of drawList) {
+        const { mesh, gs, mat4, scr, dist } = item;
+        const scalePx = (h * 0.85) / Math.max(0.35, dist);
+        _col.copy(mesh.material.color).convertLinearToSRGB();
+        const rC = Math.round(_col.r * 255), gC = Math.round(_col.g * 255), bC = Math.round(_col.b * 255);
+        const op = mesh.material.opacity ?? 1;
+        ctx.fillStyle = `rgba(${rC},${gC},${bC},${(op * 0.92).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(${Math.min(255,rC+45)},${Math.min(255,gC+45)},${Math.min(255,bC+55)},${(op * 0.7).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+
+        if (gs.type === 'box') {
+          const sx = gs.size[0], sy = gs.size[1], sz = gs.size[2];
+          const pts2 = _corners.map(([cx, cy, cz]) => {
+            _v0.set(cx * sx, cy * sy, cz * sz).applyMatrix4(mat4).project(cam);
+            return [(_v0.x * 0.5 + 0.5) * w, (-_v0.y * 0.5 + 0.5) * h];
+          });
+          for (const f of _faces) {
+            ctx.beginPath();
+            ctx.moveTo(pts2[f[0]][0], pts2[f[0]][1]);
+            for (let k = 1; k < 4; k++) ctx.lineTo(pts2[f[k]][0], pts2[f[k]][1]);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (gs.type === 'capsule' || gs.type === 'cylinder') {
+          const halfL = gs.size[1] || 0.1;
+          _v0.set(0, 0, -halfL).applyMatrix4(mat4);
+          _v1.set(0, 0,  halfL).applyMatrix4(mat4);
+          const a = proj(_v0.x, _v0.y, _v0.z), b = proj(_v1.x, _v1.y, _v1.z);
+          ctx.save();
+          ctx.lineCap = gs.type === 'capsule' ? 'round' : 'butt';
+          ctx.strokeStyle = `rgba(${rC},${gC},${bC},${op.toFixed(2)})`;
+          ctx.lineWidth = Math.max(4, Math.min(44, gs.size[0] * 2.0 * scalePx));
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          const rad = Math.max(3, Math.min(42, gs.size[0] * scalePx));
+          ctx.beginPath();
+          ctx.arc(scr[0], scr[1], rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      // Draw hand trails & GRF vectors in fallback mode too
+      const drawTrail = (tr, hex) => {
+        if (!tr || !tr.pts || tr.pts.length < 2) return;
+        ctx.strokeStyle = hex;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < tr.pts.length; i++) {
+          const pt = proj(tr.pts[i].x, tr.pts[i].y, tr.pts[i].z);
+          if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+        }
+        ctx.stroke();
+      };
+      if (fxEnabled) {
+        drawTrail(trailL, 'rgba(56,189,248,0.65)');
+        drawTrail(trailR, 'rgba(245,158,11,0.65)');
+        drawTrail(trailCoM, 'rgba(34,197,94,0.65)');
+      }
+      const tel = motionEngine.telemetry;
+      if (tel && tel.com) {
+        const cg = proj(tel.com[0], tel.com[1], 0.005);
+        const cb = proj(tel.com[0], tel.com[1], tel.com[2]);
+        ctx.strokeStyle = 'rgba(56,189,248,0.65)';
+        ctx.beginPath(); ctx.moveTo(cg[0], cg[1]); ctx.lineTo(cb[0], cb[1]); ctx.stroke();
+      }
+    },
+  };
+}
+
+const activeRenderer = renderer || createCanvas2DFallback(vp);
+
+function detectQualityProfile(r) {
+  if (!r || r.isCanvas2DFallback) {
+    return { tier: 'canvas2d', dpr: 1, shadows: false, shadowSize: 512, clearcoat: false, trailPts: 24 };
+  }
+  let gpuName = '';
+  try {
+    const gl = r.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    if (dbg) gpuName = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
+  } catch (_) {}
+  const isSoftware = /swiftshader|llvmpipe|software|mesa offscreen|microsoft basic/i.test(gpuName);
+  const isMobile = window.innerWidth <= 960 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  if (isSoftware) {
+    return { tier: 'safe', dpr: 1, shadows: false, shadowSize: 512, clearcoat: false, trailPts: 24 };
+  }
+  if (isMobile) {
+    return { tier: 'mobile', dpr: Math.min(window.devicePixelRatio || 1, 1.5), shadows: true, shadowSize: 1024, clearcoat: false, trailPts: 36 };
+  }
+  return { tier: 'high', dpr: Math.min(window.devicePixelRatio || 1, 2), shadows: true, shadowSize: 2048, clearcoat: true, trailPts: 56 };
+}
+
+const QUALITY = detectQualityProfile(activeRenderer);
+activeRenderer.setPixelRatio(QUALITY.dpr);
+activeRenderer.setSize(vp.clientWidth, vp.clientHeight);
+if (!activeRenderer.isCanvas2DFallback) {
+  activeRenderer.outputEncoding = THREE.sRGBEncoding;
+  activeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  activeRenderer.toneMappingExposure = 1.12;
+  activeRenderer.shadowMap.enabled = QUALITY.shadows;
+  activeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  vp.appendChild(activeRenderer.domElement);
+}
+
+// Procedural Z-Up Robotics Studio PMREM IBL (zero external HDR assets)
+function buildZUpStudioEnvironment(r) {
+  if (r.isCanvas2DFallback) return null;
+  const pmrem = new THREE.PMREMGenerator(r);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b1220);
+
+  const disposables = [];
+  const addPanel = (w, h, colorHex, intensity, pos, lookAt) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const col = new THREE.Color(colorHex).convertSRGBToLinear().multiplyScalar(intensity);
+    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(pos[0], pos[1], pos[2]);
+    m.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    envScene.add(m);
+    disposables.push(geo, mat);
+  };
+
+  addPanel(7.0, 2.2, 0xf8fafc, 3.6, [ 0.0,  0.0,  5.5], [0, 0, 0]);
+  addPanel(5.5, 1.2, 0xe0f2fe, 2.4, [ 2.8, -2.5,  4.2], [0, 0, 0.8]);
+  addPanel(6.0, 3.0, 0x38bdf8, 2.8, [-4.5,  3.5,  2.2], [0, 0, 0.8]);
+  addPanel(5.0, 2.5, 0xffe4c4, 1.5, [ 4.2, -3.5,  1.8], [0, 0, 0.8]);
+  addPanel(14.0, 14.0, 0x162238, 0.45, [0, 0, -2.0], [0, 0, 0]);
+
+  const rt = pmrem.fromScene(envScene, 0.045);
+  disposables.forEach(d => d.dispose());
+  pmrem.dispose();
+  return rt.texture;
+}
+
+scene.environment = buildZUpStudioEnvironment(activeRenderer);
+scene.background = new THREE.Color(0x070c15);
+scene.fog = new THREE.FogExp2(0x070c15, 0.075);
+
+// 3-Point Studio Lighting + CoM-Tracking Tight Shadow Frustum
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x111a2b, 0.42));
+
+const keyLight = new THREE.DirectionalLight(0xfff6eb, 1.55);
+keyLight.position.set(2.2, -2.6, 4.4);
+keyLight.castShadow = QUALITY.shadows;
+keyLight.shadow.mapSize.set(QUALITY.shadowSize, QUALITY.shadowSize);
+keyLight.shadow.camera.near = 0.8;
+keyLight.shadow.camera.far = 11.0;
+const SHADOW_BOX = 2.2;
+keyLight.shadow.camera.left = -SHADOW_BOX;
+keyLight.shadow.camera.right = SHADOW_BOX;
+keyLight.shadow.camera.top = SHADOW_BOX;
+keyLight.shadow.camera.bottom = -SHADOW_BOX;
+keyLight.shadow.bias = -0.00035;
+keyLight.shadow.normalBias = 0.014;
+keyLight.shadow.radius = 2.2;
+scene.add(keyLight);
+scene.add(keyLight.target);
+
+const rimLight = new THREE.DirectionalLight(0x60c8ff, 0.72);
+rimLight.position.set(-2.6, 2.4, 2.5);
+scene.add(rimLight);
+
+function updateShadowFrustum(com) {
+  keyLight.target.position.set(com[0], com[1], 0.45);
+  keyLight.position.set(com[0] + 2.2, com[1] - 2.6, 4.4);
+  keyLight.target.updateMatrixWorld();
+}
+
+// Procedural Metric Lab Floor
+function createLabFloorMaterial() {
+  const size = 1024;
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = colCanvas.height = size;
+  const ctx = colCanvas.getContext('2d');
+
+  ctx.fillStyle = '#0e1726';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#111c2e';
+  ctx.fillRect(0, 0, size / 2, size / 2);
+  ctx.fillRect(size / 2, size / 2, size / 2, size / 2);
+
+  ctx.strokeStyle = 'rgba(100, 130, 175, 0.10)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 4; i++) {
+    const p = (i * size) / 4;
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(size, p); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, size - 3, size - 3);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+  ctx.lineWidth = 3;
+  const c = 18;
+  ctx.beginPath();
+  ctx.moveTo(0, c); ctx.lineTo(0, 0); ctx.lineTo(c, 0);
+  ctx.moveTo(size / 2 - c, size / 2); ctx.lineTo(size / 2 + c, size / 2);
+  ctx.moveTo(size / 2, size / 2 - c); ctx.lineTo(size / 2, size / 2 + c);
+  ctx.stroke();
+
+  const albedo = new THREE.CanvasTexture(colCanvas);
+  albedo.encoding = THREE.sRGBEncoding;
+  albedo.wrapS = albedo.wrapT = THREE.RepeatWrapping;
+  albedo.repeat.set(16, 16);
+  albedo.anisotropy = Math.min(8, activeRenderer.capabilities.getMaxAnisotropy());
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = roughCanvas.height = 512;
+  const rctx = roughCanvas.getContext('2d');
+  rctx.fillStyle = '#7a7a7a';
+  rctx.fillRect(0, 0, 512, 512);
+  rctx.fillStyle = '#8e8e8e';
+  rctx.fillRect(0, 0, 256, 256);
+  rctx.fillRect(256, 256, 256, 256);
+  rctx.strokeStyle = '#d8d8d8';
+  rctx.lineWidth = 4;
+  rctx.strokeRect(2, 2, 508, 508);
+
+  const roughMap = new THREE.CanvasTexture(roughCanvas);
+  roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping;
+  roughMap.repeat.set(16, 16);
+  roughMap.anisotropy = albedo.anisotropy;
+
+  return new THREE.MeshStandardMaterial({
+    map: albedo,
+    roughnessMap: roughMap,
+    roughness: 0.78,
+    metalness: 0.16,
+    envMapIntensity: 0.9,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
+}
+
+const sharedFloorMat = createLabFloorMaterial();
+
+// Ground CoM Stability Ring + Gradient Plumb Line
+const comGroup = new THREE.Group();
+scene.add(comGroup);
+const comRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.036, 0.054, 36),
+  new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  })
+);
+comRing.position.z = 0.004;
+comGroup.add(comRing);
+
+const plumbGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, 0, 0.004),
+  new THREE.Vector3(0, 0, 0.75),
+]);
+const plumbLine = new THREE.Line(
+  plumbGeo,
+  new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, depthWrite: false })
+);
+comGroup.add(plumbLine);
+
+function updateCoMPlumb(com) {
+  comRing.position.set(com[0], com[1], 0.004);
+  const posAttr = plumbGeo.attributes.position;
+  posAttr.setXYZ(0, com[0], com[1], 0.004);
+  posAttr.setXYZ(1, com[0], com[1], com[2]);
+  posAttr.needsUpdate = true;
+}
+
+// ============================================================================
+// Physics Visualizers: Foot GRF + Heel-Strike Ripples + Tapered Trails + FOV
+// ============================================================================
+function makeRadialTexture(stops) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+class FootGRFVisualizer {
+  constructor(rootScene) {
+    this.aoGroup = new THREE.Group();
+    this.fxGroup = new THREE.Group();
+    rootScene.add(this.aoGroup, this.fxGroup);
+
+    const aoTex = makeRadialTexture([[0, 'rgba(0,0,0,0.62)'], [0.55, 'rgba(0,0,0,0.28)'], [1, 'rgba(0,0,0,0)']]);
+    const aoGeo = new THREE.PlaneGeometry(0.32, 0.22);
+    this.aoL = new THREE.Mesh(aoGeo, new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false }));
+    this.aoR = new THREE.Mesh(aoGeo, new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false }));
+    this.aoL.position.z = this.aoR.position.z = 0.002;
+    this.aoGroup.add(this.aoL, this.aoR);
+
+    const ringGeo = new THREE.RingGeometry(0.055, 0.088, 36);
+    const makeRing = () => new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    }));
+    this.ringL = makeRing();
+    this.ringR = makeRing();
+    this.ringL.position.z = this.ringR.position.z = 0.004;
+    this.fxGroup.add(this.ringL, this.ringR);
+
+    this.arrowL = this._createForceArrow();
+    this.arrowR = this._createForceArrow();
+    this.fxGroup.add(this.arrowL.root, this.arrowR.root);
+
+    const ripGeo = new THREE.RingGeometry(0.075, 0.095, 36);
+    this.ripples = Array.from({ length: 8 }, () => {
+      const m = new THREE.Mesh(ripGeo, new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      }));
+      m.visible = false;
+      this.fxGroup.add(m);
+      return { mesh: m, age: 0, life: 0.55, active: false };
+    });
+    this.prevGrf = [150, 150];
+    this.cooldown = [0, 0];
+    this._colLow = new THREE.Color(0x22d3ee);
+    this._colHigh = new THREE.Color(0xf59e0b);
+  }
+
+  _createForceArrow() {
+    const root = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.78,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const shaftGeo = new THREE.CylinderGeometry(0.008, 0.008, 1, 12);
+    shaftGeo.rotateX(Math.PI / 2);
+    shaftGeo.translate(0, 0, 0.5);
+    const shaft = new THREE.Mesh(shaftGeo, mat);
+    const headGeo = new THREE.ConeGeometry(0.022, 0.055, 14);
+    headGeo.rotateX(Math.PI / 2);
+    const head = new THREE.Mesh(headGeo, mat);
+    root.add(shaft, head);
+    return { root, shaft, head, mat };
+  }
+
+  _spawnRipple(x, y, intensity) {
+    const slot = this.ripples.find(r => !r.active) || this.ripples[0];
+    slot.active = true;
+    slot.age = 0;
+    slot.mesh.visible = true;
+    slot.mesh.position.set(x, y, 0.005);
+    slot.mesh.scale.setScalar(0.8);
+    slot.mesh.material.color.copy(this._colLow).lerp(this._colHigh, intensity);
+  }
+
+  clearRipples() {
+    this.ripples.forEach(r => { r.active = false; r.mesh.visible = false; });
+    this.prevGrf = [150, 150];
+  }
+
+  update(dt, outPos, idxL, idxR, grfL, grfR, showFx) {
+    this.fxGroup.visible = showFx;
+    const updateFoot = (idx, grf, ao, ring, arrow, side) => {
+      if (idx < 0) return;
+      const x = outPos[idx * 3], y = outPos[idx * 3 + 1], z = outPos[idx * 3 + 2];
+
+      const hFactor = Math.max(0, Math.min(1, 1.0 - (z - 0.025) / 0.28));
+      ao.position.set(x, y, 0.002);
+      ao.material.opacity = hFactor * 0.72;
+      ao.scale.setScalar(1.0 + (1.0 - hFactor) * 0.45);
+      if (!showFx) return;
+
+      const norm = Math.max(0, Math.min(1, grf / 320));
+      const heat = Math.max(0, Math.min(1, (grf - 180) / 140));
+      ring.position.set(x, y, 0.004);
+      ring.visible = grf > 4;
+      ring.scale.setScalar(0.85 + norm * 0.55);
+      ring.material.opacity = Math.min(0.85, norm * 1.15);
+      ring.material.color.copy(this._colLow).lerp(this._colHigh, heat);
+
+      const len = norm * 0.42;
+      arrow.root.visible = len > 0.025;
+      if (arrow.root.visible) {
+        arrow.root.position.set(x, y, 0.006);
+        arrow.shaft.scale.set(1, 1, len);
+        arrow.head.position.z = len + 0.025;
+        arrow.mat.color.copy(ring.material.color);
+        arrow.mat.opacity = 0.28 + norm * 0.58;
+      }
+
+      this.cooldown[side] = Math.max(0, this.cooldown[side] - dt);
+      if (this.prevGrf[side] < 18 && grf >= 28 && this.cooldown[side] <= 0) {
+        this._spawnRipple(x, y, heat);
+        this.cooldown[side] = 0.22;
+      }
+      this.prevGrf[side] = grf;
+    };
+
+    updateFoot(idxL, grfL, this.aoL, this.ringL, this.arrowL, 0);
+    updateFoot(idxR, grfR, this.aoR, this.ringR, this.arrowR, 1);
+
+    if (!showFx) return;
+    for (const r of this.ripples) {
+      if (!r.active) continue;
+      r.age += dt;
+      const p = r.age / r.life;
+      if (p >= 1) { r.active = false; r.mesh.visible = false; continue; }
+      const easeOut = 1 - Math.pow(1 - p, 3);
+      r.mesh.scale.setScalar(0.8 + easeOut * 3.4);
+      r.mesh.material.opacity = (1 - p) * (1 - p) * 0.72;
+    }
+  }
+}
+
+class MotionRibbonTrail {
+  constructor(rootScene, maxPts, hexColor, halfWidth = 0.012, maxAgeSec = 1.6) {
+    this.maxPts = maxPts;
+    this.halfWidth = halfWidth;
+    this.maxAge = maxAgeSec;
+    this.baseColor = new THREE.Color(hexColor);
+    this.pts = [];
+    this._camDir = new THREE.Vector3();
+    this._segDir = new THREE.Vector3();
+    this._side = new THREE.Vector3();
+
+    const maxVerts = maxPts * 2;
+    this.positions = new Float32Array(maxVerts * 3);
+    this.colors = new Float32Array(maxVerts * 3);
+    const indices = [];
+    for (let i = 0; i < maxPts - 1; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+
+    this.geo = new THREE.BufferGeometry();
+    const posAttr = new THREE.BufferAttribute(this.positions, 3).setUsage(THREE.DynamicDrawUsage);
+    const colAttr = new THREE.BufferAttribute(this.colors, 3).setUsage(THREE.DynamicDrawUsage);
+    this.geo.setAttribute('position', posAttr);
+    this.geo.setAttribute('color', colAttr);
+    this.geo.setIndex(indices);
+    this.geo.setDrawRange(0, 0);
+
+    const mat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    this.mesh = new THREE.Mesh(this.geo, mat);
+    this.mesh.frustumCulled = false;
+    rootScene.add(this.mesh);
+  }
+
+  clear() {
+    this.pts.length = 0;
+    this.geo.setDrawRange(0, 0);
+  }
+
+  update(dt, x, y, z, cam) {
+    for (let i = this.pts.length - 1; i >= 0; i--) {
+      this.pts[i].age += dt;
+      if (this.pts[i].age > this.maxAge) this.pts.splice(i, 1);
+    }
+    const last = this.pts[this.pts.length - 1];
+    if (!last || Math.hypot(x - last.x, y - last.y, z - last.z) > 0.004) {
+      this.pts.push({ x, y, z, age: 0 });
+      if (this.pts.length > this.maxPts) this.pts.shift();
+    }
+    const n = this.pts.length;
+    if (n < 2) { this.geo.setDrawRange(0, 0); return; }
+
+    for (let i = 0; i < n; i++) {
+      const p = this.pts[i];
+      const pPrev = this.pts[Math.max(0, i - 1)];
+      const pNext = this.pts[Math.min(n - 1, i + 1)];
+      this._segDir.set(pNext.x - pPrev.x, pNext.y - pPrev.y, pNext.z - pPrev.z).normalize();
+      this._camDir.set(cam.position.x - p.x, cam.position.y - p.y, cam.position.z - p.z).normalize();
+      this._side.crossVectors(this._segDir, this._camDir);
+      if (this._side.lengthSq() < 1e-6) this._side.set(0, 1, 0);
+      else this._side.normalize();
+
+      const life = Math.max(0, 1 - p.age / this.maxAge);
+      const frac = i / (n - 1);
+      const fade = life * frac * frac;
+      const hw = this.halfWidth * fade;
+
+      const v0 = (i * 2) * 3, v1 = v0 + 3;
+      this.positions[v0]     = p.x + this._side.x * hw;
+      this.positions[v0 + 1] = p.y + this._side.y * hw;
+      this.positions[v0 + 2] = p.z + this._side.z * hw;
+      this.positions[v1]     = p.x - this._side.x * hw;
+      this.positions[v1 + 1] = p.y - this._side.y * hw;
+      this.positions[v1 + 2] = p.z - this._side.z * hw;
+
+      const r = this.baseColor.r * fade, g = this.baseColor.g * fade, b = this.baseColor.b * fade;
+      this.colors[v0] = this.colors[v1] = r;
+      this.colors[v0 + 1] = this.colors[v1 + 1] = g;
+      this.colors[v0 + 2] = this.colors[v1 + 2] = b;
+    }
+
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.color.needsUpdate = true;
+    this.geo.setDrawRange(0, (n - 1) * 6);
+  }
+}
+
+function createHeadDepthFrustum(range = 1.05, hFovDeg = 58, aspect = 48 / 36) {
+  const group = new THREE.Group();
+  const halfW = Math.tan(THREE.MathUtils.degToRad(hFovDeg * 0.5)) * range;
+  const halfH = halfW / aspect;
+  const ox = 0.068;
+
+  const apex = [ox, 0, 0];
+  const tl = [ox + range,  halfW,  halfH];
+  const tr = [ox + range, -halfW,  halfH];
+  const br = [ox + range, -halfW, -halfH];
+  const bl = [ox + range,  halfW, -halfH];
+
+  const facePos = new Float32Array([
+    ...apex, ...tl, ...tr,  ...apex, ...tr, ...br,
+    ...apex, ...br, ...bl,  ...apex, ...bl, ...tl,
+  ]);
+  const cNear = [0.22, 0.74, 0.97], cFar = [0.0, 0.0, 0.0];
+  const faceCol = new Float32Array([
+    ...cNear, ...cFar, ...cFar,  ...cNear, ...cFar, ...cFar,
+    ...cNear, ...cFar, ...cFar,  ...cNear, ...cFar, ...cFar,
+  ]);
+  const coneGeo = new THREE.BufferGeometry();
+  coneGeo.setAttribute('position', new THREE.BufferAttribute(facePos, 3));
+  coneGeo.setAttribute('color', new THREE.BufferAttribute(faceCol, 3));
+  const coneMat = new THREE.MeshBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.22,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  });
+  group.add(new THREE.Mesh(coneGeo, coneMat));
+
+  const edgePts = [
+    apex, tl, apex, tr, apex, br, apex, bl,
+    tl, tr, tr, br, br, bl, bl, tl,
+  ].flat();
+  const edgeGeo = new THREE.BufferGeometry();
+  edgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(edgePts), 3));
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.34,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  group.add(new THREE.LineSegments(edgeGeo, edgeMat));
+  return group;
+}
+
+const footViz = new FootGRFVisualizer(scene);
+const trailL = new MotionRibbonTrail(scene, QUALITY.trailPts, 0x38bdf8, 0.011, 1.45);
+const trailR = new MotionRibbonTrail(scene, QUALITY.trailPts, 0xf59e0b, 0.011, 1.45);
+const trailCoM = new MotionRibbonTrail(scene, Math.round(QUALITY.trailPts * 1.25), 0x22c55e, 0.008, 2.2);
+const headFrustum = createHeadDepthFrustum(1.0, 58, 48 / 36);
+
+let fxEnabled = true;
+const _emIdle = new THREE.Color(0x0ea5e9).convertSRGBToLinear();
+const _emWarm = new THREE.Color(0xf59e0b).convertSRGBToLinear();
+const _emCrit = new THREE.Color(0xef4444).convertSRGBToLinear();
+const _emTmp = new THREE.Color();
+let smoothedLoad = 0;
+
+function updateActuatorHeatmap(dt, nowSec, actuatorMats, torqueNm, tempC, estopped) {
+  const tLoad = Math.max(0, Math.min(1, (torqueNm - 6) / 38));
+  const thLoad = Math.max(0, Math.min(1, (tempC - 26) / 35));
+  const rawLoad = estopped ? 1.0 : Math.max(tLoad, thLoad * 0.7);
+  smoothedLoad += (rawLoad - smoothedLoad) * (1 - Math.exp(-dt * 10));
+
+  if (smoothedLoad < 0.5) _emTmp.copy(_emIdle).lerp(_emWarm, smoothedLoad * 2);
+  else _emTmp.copy(_emWarm).lerp(_emCrit, (smoothedLoad - 0.5) * 2);
+
+  const pulse = (estopped || smoothedLoad > 0.55) ? (0.82 + 0.18 * Math.sin(nowSec * 9.0)) : 1.0;
+  const intensity = (0.07 + smoothedLoad * 0.68) * pulse;
+  for (let i = 0; i < actuatorMats.length; i++) {
+    actuatorMats[i].emissive.copy(_emTmp);
+    actuatorMats[i].emissiveIntensity = intensity;
+  }
+}
+
+// ============================================================================
+// MotionEngine: 60/120 FPS Monotone Cubic Hermite + SLERP + WS Jitter Buffer
+// ============================================================================
+const ONE_SCALE = new THREE.Vector3(1, 1, 1);
+const _posOut = new THREE.Vector3();
+const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _qOut = new THREE.Quaternion();
+
+function mat3ToQuat(m, outArr, offset) {
+  const m00 = m[0], m01 = m[1], m02 = m[2];
+  const m10 = m[3], m11 = m[4], m12 = m[5];
+  const m20 = m[6], m21 = m[7], m22 = m[8];
+  const tr = m00 + m11 + m22;
+  let x, y, z, w, s;
+  if (tr > 0) {
+    s = 0.5 / Math.sqrt(tr + 1.0);
+    w = 0.25 / s; x = (m21 - m12) * s; y = (m02 - m20) * s; z = (m10 - m01) * s;
+  } else if (m00 > m11 && m00 > m22) {
+    s = 2.0 * Math.sqrt(Math.max(1e-8, 1.0 + m00 - m11 - m22));
+    w = (m21 - m12) / s; x = 0.25 * s; y = (m01 + m10) / s; z = (m02 + m20) / s;
+  } else if (m11 > m22) {
+    s = 2.0 * Math.sqrt(Math.max(1e-8, 1.0 + m11 - m00 - m22));
+    w = (m02 - m20) / s; x = (m01 + m10) / s; y = 0.25 * s; z = (m12 + m21) / s;
+  } else {
+    s = 2.0 * Math.sqrt(Math.max(1e-8, 1.0 + m22 - m00 - m11));
+    w = (m10 - m01) / s; x = (m02 + m20) / s; y = (m12 + m21) / s; z = 0.25 * s;
+  }
+  const invLen = 1.0 / (Math.hypot(x, y, z, w) || 1.0);
+  outArr[offset]     = x * invLen;
+  outArr[offset + 1] = y * invLen;
+  outArr[offset + 2] = z * invLen;
+  outArr[offset + 3] = w * invLen;
+}
+
+function bakeFrame(raw, nGeom, prevBaked, rxTimeSec = 0) {
+  const pos = new Float32Array(nGeom * 3);
+  const quat = new Float32Array(nGeom * 4);
+  const gPos = raw.geom_pos || [];
+  const gMat = raw.geom_xmat || [];
+  for (let i = 0; i < nGeom && i < gPos.length; i++) {
+    const p = gPos[i], p3 = i * 3, q4 = i * 4;
+    pos[p3] = p[0]; pos[p3 + 1] = p[1]; pos[p3 + 2] = p[2];
+    mat3ToQuat(gMat[i], quat, q4);
+    if (prevBaked) {
+      const pq = prevBaked.quat;
+      const dot = pq[q4]*quat[q4] + pq[q4+1]*quat[q4+1] + pq[q4+2]*quat[q4+2] + pq[q4+3]*quat[q4+3];
+      if (dot < 0) {
+        quat[q4] = -quat[q4]; quat[q4+1] = -quat[q4+1];
+        quat[q4+2] = -quat[q4+2]; quat[q4+3] = -quat[q4+3];
+      }
+    }
+  }
+  return {
+    t: raw.t || 0,
+    rxTime: rxTimeSec,
+    pos,
+    quat,
+    com: raw.com || [0, 0, 0.72],
+    pelvis_z: raw.pelvis_z || 0.74,
+    rpy_deg: raw.rpy_deg || [0, 0, 0],
+    max_torque_nm: raw.max_torque_nm || 0,
+    max_temp_c: raw.max_temp_c || 25,
+    estopped: !!raw.estopped,
+    grf_l: raw.grf_l || 0,
+    grf_r: raw.grf_r || 0,
+    depth: raw.depth || null,
+  };
+}
+
+function monotoneHermite1D(pm, p0, p1, pn, u) {
+  const d0 = p0 - pm;
+  const d1 = p1 - p0;
+  const d2 = pn - p1;
+  const m0 = (d0 * d1 > 0) ? (2 * d0 * d1) / (d0 + d1) : 0;
+  const m1 = (d1 * d2 > 0) ? (2 * d1 * d2) / (d1 + d2) : 0;
+  const u2 = u * u, u3 = u2 * u;
+  return (2*u3 - 3*u2 + 1)*p0 + (u3 - 2*u2 + u)*m0 + (-2*u3 + 3*u2)*p1 + (u3 - u2)*m1;
+}
+
+class MotionEngine {
+  constructor() {
+    this.mode = 'idle';
+    this.nGeom = 0;
+    this.baked = [];
+    this.playTime = 0;
+    this.playing = true;
+    this.speed = 1.0;
+    this.lastDepthIdx = -1;
+    this.curIdx = 0;
+    this.liveQueue = [];
+    this.estDt = 0.045;
+    this.lastRxTime = 0;
+    this.outPos = null;
+    this.outQuat = null;
+    this.telemetry = {
+      t: 0, com: [0, 0, 0.72], pelvis_z: 0.74, rpy_deg: [0, 0, 0],
+      max_torque_nm: 0, max_temp_c: 25, estopped: false, grf_l: 0, grf_r: 0,
+    };
+    this.onDiscontinuity = null;
+  }
+
+  resetBuffers(nGeom) {
+    this.nGeom = nGeom;
+    this.outPos = new Float32Array(nGeom * 3);
+    this.outQuat = new Float32Array(nGeom * 4);
+    for (let i = 0; i < nGeom; i++) this.outQuat[i * 4 + 3] = 1;
+    this.liveQueue.length = 0;
+    this.lastDepthIdx = -1;
+  }
+
+  loadReplay(rawFrames, nGeom) {
+    this.mode = 'replay';
+    this.resetBuffers(nGeom);
+    this.baked = new Array(rawFrames.length);
+    for (let i = 0; i < rawFrames.length; i++) {
+      this.baked[i] = bakeFrame(rawFrames[i], nGeom, i > 0 ? this.baked[i - 1] : null, 0);
+    }
+    this.playTime = this.baked.length ? this.baked[0].t : 0;
+    this.curIdx = 0;
+    if (this.onDiscontinuity) this.onDiscontinuity();
+  }
+
+  seekReplayIndex(idx) {
+    if (!this.baked.length) return;
+    const clamped = Math.max(0, Math.min(this.baked.length - 1, idx));
+    this.curIdx = clamped;
+    this.playTime = this.baked[clamped].t;
+    if (this.onDiscontinuity) this.onDiscontinuity();
+  }
+
+  pushLiveFrame(raw, nGeom) {
+    this.mode = 'live';
+    if (this.nGeom !== nGeom) this.resetBuffers(nGeom);
+    const now = performance.now() * 0.001;
+    if (this.lastRxTime > 0) {
+      const sampleDt = Math.min(0.15, Math.max(0.015, now - this.lastRxTime));
+      this.estDt = this.estDt * 0.85 + sampleDt * 0.15;
+    }
+    this.lastRxTime = now;
+    const prev = this.liveQueue.length ? this.liveQueue[this.liveQueue.length - 1] : null;
+    this.liveQueue.push(bakeFrame(raw, nGeom, prev, now));
+    if (this.liveQueue.length > 8) this.liveQueue.shift();
+    if (raw.depth) renderDepth(raw.depth);
+  }
+
+  step(dtSec) {
+    if (this.mode === 'replay') return this._stepReplay(dtSec);
+    if (this.mode === 'live') return this._stepLive(dtSec);
+    return false;
+  }
+
+  _stepReplay(dtSec) {
+    const N = this.baked.length;
+    if (!N) return false;
+    const tFirst = this.baked[0].t;
+    const tLast = this.baked[N - 1].t;
+
+    if (this.playing && N > 1) {
+      this.playTime += dtSec * this.speed;
+      if (this.playTime > tLast) {
+        this.playTime = tFirst;
+        this.curIdx = 0;
+        this.lastDepthIdx = -1;
+        if (this.onDiscontinuity) this.onDiscontinuity();
+      }
+    }
+
+    let i0 = this.curIdx;
+    if (i0 >= N - 1 || this.baked[i0].t > this.playTime) i0 = 0;
+    while (i0 < N - 2 && this.baked[i0 + 1].t <= this.playTime) i0++;
+    this.curIdx = i0;
+    const i1 = Math.min(N - 1, i0 + 1);
+    const im = Math.max(0, i0 - 1);
+    const inx = Math.min(N - 1, i1 + 1);
+
+    const f0 = this.baked[i0], f1 = this.baked[i1];
+    const segDt = Math.max(1e-5, f1.t - f0.t);
+    const u = (i0 === i1) ? 0 : Math.max(0, Math.min(1, (this.playTime - f0.t) / segDt));
+
+    this._blendFour(this.baked[im], f0, f1, this.baked[inx], u);
+
+    if (i0 !== this.lastDepthIdx) {
+      this.lastDepthIdx = i0;
+      if (f0.depth) renderDepth(f0.depth);
+    }
+    return true;
+  }
+
+  _stepLive() {
+    const q = this.liveQueue;
+    if (!q.length) return false;
+    const now = performance.now() * 0.001;
+    const targetDelay = Math.max(0.042, Math.min(0.095, this.estDt * 1.15));
+    const renderTime = now - targetDelay;
+
+    while (q.length > 2 && q[1].rxTime <= renderTime) q.shift();
+
+    if (q.length === 1 || renderTime <= q[0].rxTime) {
+      this._blendFour(q[0], q[0], q[0], q[0], 0);
+      return true;
+    }
+    const f0 = q[0], f1 = q[1];
+    const span = Math.max(1e-4, f1.rxTime - f0.rxTime);
+    const u = Math.min(1.0, (renderTime - f0.rxTime) / span);
+    const fNext = q.length > 2 ? q[2] : f1;
+    this._blendFour(f0, f0, f1, fNext, u);
+    return true;
+  }
+
+  _blendFour(fm, f0, f1, fn, u) {
+    const n = this.nGeom;
+    const pm = fm.pos, p0 = f0.pos, p1 = f1.pos, pn = fn.pos;
+    const q0 = f0.quat, q1 = f1.quat;
+    const oP = this.outPos, oQ = this.outQuat;
+
+    for (let i = 0; i < n; i++) {
+      const i3 = i * 3, i4 = i * 4;
+      oP[i3]     = monotoneHermite1D(pm[i3],     p0[i3],     p1[i3],     pn[i3],     u);
+      oP[i3 + 1] = monotoneHermite1D(pm[i3 + 1], p0[i3 + 1], p1[i3 + 1], pn[i3 + 1], u);
+      oP[i3 + 2] = monotoneHermite1D(pm[i3 + 2], p0[i3 + 2], p1[i3 + 2], pn[i3 + 2], u);
+
+      _q0.set(q0[i4], q0[i4 + 1], q0[i4 + 2], q0[i4 + 3]);
+      _q1.set(q1[i4], q1[i4 + 1], q1[i4 + 2], q1[i4 + 3]);
+      _qOut.copy(_q0).slerp(_q1, u);
+      oQ[i4] = _qOut.x; oQ[i4 + 1] = _qOut.y; oQ[i4 + 2] = _qOut.z; oQ[i4 + 3] = _qOut.w;
+    }
+
+    const tel = this.telemetry;
+    const lerp = (a, b) => a + (b - a) * u;
+    tel.t = lerp(f0.t, f1.t);
+    tel.pelvis_z = lerp(f0.pelvis_z, f1.pelvis_z);
+    tel.max_torque_nm = lerp(f0.max_torque_nm, f1.max_torque_nm);
+    tel.max_temp_c = lerp(f0.max_temp_c, f1.max_temp_c);
+    tel.grf_l = lerp(f0.grf_l, f1.grf_l);
+    tel.grf_r = lerp(f0.grf_r, f1.grf_r);
+    tel.estopped = f0.estopped || f1.estopped;
+    for (let k = 0; k < 3; k++) {
+      tel.com[k] = lerp(f0.com[k], f1.com[k]);
+      tel.rpy_deg[k] = lerp(f0.rpy_deg[k], f1.rpy_deg[k]);
+    }
+  }
+
+  applyToMeshes(targetMeshes) {
+    const oP = this.outPos, oQ = this.outQuat;
+    for (let i = 0; i < targetMeshes.length && i < this.nGeom; i++) {
+      const i3 = i * 3, i4 = i * 4;
+      _posOut.set(oP[i3], oP[i3 + 1], oP[i3 + 2]);
+      _qOut.set(oQ[i4], oQ[i4 + 1], oQ[i4 + 2], oQ[i4 + 3]);
+      targetMeshes[i].matrix.compose(_posOut, _qOut, ONE_SCALE);
+      targetMeshes[i].matrixWorldNeedsUpdate = true;
+    }
+  }
+}
+
+const motionEngine = new MotionEngine();
+motionEngine.onDiscontinuity = () => {
+  trailL.clear();
+  trailR.clear();
+  trailCoM.clear();
+  footViz.clearRipples();
+};
+
+// ============================================================================
+// Scene Builder & Semantic PBR Material Classifier
+// ============================================================================
+let meshes = [];
+let anchors = { leftFoot: -1, rightFoot: -1, leftHand: -1, rightHand: -1, head: -1, actuatorMats: [] };
+
+function buildStyledGeomMesh(g) {
+  const name = (g.name || '').toLowerCase();
+  const s = g.size;
+  let geo;
+  if (g.type === 'plane') {
+    geo = new THREE.PlaneGeometry(16, 16);
+  } else if (g.type === 'sphere') {
+    geo = new THREE.SphereGeometry(s[0], 24, 18);
+  } else if (g.type === 'capsule') {
+    const len = Math.max(0.01, (s[1] || 0.1) * 2);
+    geo = new THREE.CapsuleGeometry(s[0], len, 12, 22);
+    geo.rotateX(Math.PI / 2);
+  } else if (g.type === 'cylinder') {
+    geo = new THREE.CylinderGeometry(s[0], s[0], (s[1] || 0.1) * 2, 28);
+    geo.rotateX(Math.PI / 2);
+  } else {
+    geo = new THREE.BoxGeometry(s[0] * 2, s[1] * 2, s[2] * 2);
+  }
+
+  if (g.type === 'plane') {
+    const floorMesh = new THREE.Mesh(geo, sharedFloorMat);
+    floorMesh.receiveShadow = QUALITY.shadows;
+    floorMesh.castShadow = false;
+    floorMesh.matrixAutoUpdate = false;
+    return { mesh: floorMesh, role: 'floor' };
+  }
+
+  const baseColor = new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]).convertSRGBToLinear();
+  const isActuator = /(hip_yaw|hip_roll|ankle|waist|sp_geom|sr_geom|wry_geom|neck)/.test(name);
+  const isLimb     = /(thigh|shin|upper_arm|forearm)/.test(name);
+  const isChassis  = /(pelvis|torso|foot_body|palm)/.test(name);
+  const isRubber   = /(foot_pad|finger)/.test(name);
+  const isHead     = /(^head_geom$|^head$)/.test(name);
+  const isMetalProp = /(handle|iron_soleplate|drum|rack|drying_bar)/.test(name);
+
+  let mat, role = 'prop';
+  const common = {
+    color: baseColor,
+    transparent: g.rgba[3] < 0.99,
+    opacity: g.rgba[3],
+  };
+
+  if (isActuator) {
+    role = 'actuator';
+    mat = new THREE.MeshStandardMaterial({
+      ...common,
+      metalness: 0.84,
+      roughness: 0.24,
+      envMapIntensity: 1.45,
+      emissive: new THREE.Color(0x0ea5e9).convertSRGBToLinear(),
+      emissiveIntensity: 0.08,
+    });
+  } else if (isLimb && QUALITY.clearcoat) {
+    role = 'limb';
+    mat = new THREE.MeshPhysicalMaterial({
+      ...common,
+      metalness: 0.42,
+      roughness: 0.28,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.16,
+      envMapIntensity: 1.25,
+    });
+  } else if (isHead) {
+    role = 'head';
+    const MatCtor = QUALITY.clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+    mat = new MatCtor({
+      ...common,
+      metalness: 0.14,
+      roughness: 0.16,
+      ...(QUALITY.clearcoat ? { clearcoat: 0.85, clearcoatRoughness: 0.08 } : {}),
+      envMapIntensity: 1.35,
+    });
+  } else if (isChassis) {
+    role = 'chassis';
+    mat = new THREE.MeshStandardMaterial({
+      ...common,
+      metalness: 0.26,
+      roughness: 0.46,
+      envMapIntensity: 1.05,
+    });
+  } else if (isRubber) {
+    role = 'rubber';
+    mat = new THREE.MeshStandardMaterial({
+      ...common,
+      metalness: 0.04,
+      roughness: 0.74,
+      envMapIntensity: 0.65,
+    });
+  } else {
+    mat = new THREE.MeshStandardMaterial({
+      ...common,
+      metalness: isMetalProp ? 0.78 : 0.06,
+      roughness: isMetalProp ? 0.26 : 0.68,
+      envMapIntensity: isMetalProp ? 1.25 : 0.75,
+    });
+  }
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.geomSpec = { type: g.type, size: g.size };
+  mesh.castShadow = QUALITY.shadows && g.rgba[3] > 0.5;
+  mesh.receiveShadow = QUALITY.shadows;
+  mesh.matrixAutoUpdate = false;
+
+  if (isHead) {
+    const r = s[0] || 0.075;
+    const visorGeo = new THREE.SphereGeometry(r * 1.025, 20, 12, -Math.PI * 0.34, Math.PI * 0.68, Math.PI * 0.34, Math.PI * 0.30);
+    visorGeo.rotateX(Math.PI / 2);
+    const visorMat = new THREE.MeshStandardMaterial({
+      color: 0x050b14,
+      metalness: 0.92,
+      roughness: 0.08,
+      emissive: new THREE.Color(0x0ea5e9).convertSRGBToLinear(),
+      emissiveIntensity: 0.32,
+    });
+    const visor = new THREE.Mesh(visorGeo, visorMat);
+    mesh.add(visor);
+  }
+
+  return { mesh, role };
+}
+
+function initMeshes(schema) {
+  if (headFrustum.parent) headFrustum.parent.remove(headFrustum);
+  for (const m of meshes) {
+    m.traverse(child => {
+      if (child.geometry && child.geometry.dispose) child.geometry.dispose();
+      if (child.material && child.material !== sharedFloorMat && child.material.dispose) child.material.dispose();
+    });
+    scene.remove(m);
+  }
+  meshes = [];
+  anchors = { leftFoot: -1, rightFoot: -1, leftHand: -1, rightHand: -1, head: -1, actuatorMats: [] };
+
+  for (let idx = 0; idx < schema.geoms.length; idx++) {
+    const g = schema.geoms[idx];
+    const { mesh, role } = buildStyledGeomMesh(g);
+    scene.add(mesh);
+    meshes.push(mesh);
+
+    const nm = (g.name || '').toLowerCase();
+    if (nm === 'left_foot_body_geom') anchors.leftFoot = idx;
+    else if (nm === 'right_foot_body_geom') anchors.rightFoot = idx;
+    else if (nm === 'left_palm_geom') anchors.leftHand = idx;
+    else if (nm === 'right_palm_geom') anchors.rightHand = idx;
+    else if (role === 'head') {
+      anchors.head = idx;
+      mesh.add(headFrustum);
+    }
+    if (role === 'actuator') anchors.actuatorMats.push(mesh.material);
+  }
+  headFrustum.visible = fxEnabled;
+  trailL.clear();
+  trailR.clear();
+  trailCoM.clear();
+  footViz.clearRipples();
+}
+
+// ============================================================================
+// Cinematic Smooth Camera Director & HUD Controls
+// ============================================================================
+const controls = new THREE.OrbitControls(camera, activeRenderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.08;
+controls.dampingFactor = 0.065;
+controls.maxPolarAngle = Math.PI * 0.485;
+controls.minDistance = 0.45;
+controls.maxDistance = 7.5;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.65;
 controls.target.set(0.22, 0.0, 0.72);
 controls.update();
 
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.92));
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
-dirLight.position.set(1.6, -2.2, 3.8);
-scene.add(dirLight);
-const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.35);
-fillLight.position.set(-2.0, 2.0, 1.5);
-scene.add(fillLight);
+const camDirector = {
+  active: false,
+  elapsed: 0,
+  duration: 0.72,
+  fromPos: new THREE.Vector3(),
+  toPos: new THREE.Vector3(),
+  fromTgt: new THREE.Vector3(),
+  toTgt: new THREE.Vector3(),
+  followCoM: false,
 
-const grid = new THREE.GridHelper(12, 24, 0x334155, 0x162235);
-grid.rotation.x = Math.PI / 2;
-scene.add(grid);
+  tweenTo(px, py, pz, tx, ty, tz, duration = 0.72) {
+    this.fromPos.copy(camera.position);
+    this.toPos.set(px, py, pz);
+    this.fromTgt.copy(controls.target);
+    this.toTgt.set(tx, ty, tz);
+    this.elapsed = 0;
+    this.duration = duration;
+    this.active = true;
+  },
 
-// Ground CoM stability ring + plumb line
-const comRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.035, 0.052, 28),
-  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
-);
-comRing.position.set(0, 0, 0.004);
-scene.add(comRing);
-const plumbGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0.004), new THREE.Vector3(0,0,0.75)]);
-const plumbLine = new THREE.Line(plumbGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
-scene.add(plumbLine);
+  cancel() { this.active = false; },
 
-let followCoM = false;
-let currentCoM = [0.0, 0.0, 0.75];
+  update(dt, com) {
+    if (this.active) {
+      this.elapsed += dt;
+      const t = Math.min(1, this.elapsed / this.duration);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      camera.position.lerpVectors(this.fromPos, this.toPos, e);
+      controls.target.lerpVectors(this.fromTgt, this.toTgt, e);
+      if (t >= 1) this.active = false;
+    } else if (this.followCoM && com) {
+      const k = 1 - Math.exp(-dt * 6.5);
+      const dx = (com[0] - controls.target.x) * k;
+      const dy = (com[1] - controls.target.y) * k;
+      controls.target.x += dx;
+      controls.target.y += dy;
+      camera.position.x += dx;
+      camera.position.y += dy;
+    }
+    controls.update();
+  },
+};
+
+controls.addEventListener('start', () => camDirector.cancel());
+
 function setCam(mode) {
-  document.querySelectorAll('#hud-cam button[id^="cam-"]').forEach(b => { if (b.id !== 'cam-follow') b.classList.remove('active'); });
+  document.querySelectorAll('#hud-cam button[id^="cam-"]').forEach(b => {
+    if (b.id !== 'cam-follow' && b.id !== 'cam-orbit') b.classList.remove('active');
+  });
   const btn = document.getElementById('cam-' + mode);
   if (btn) btn.classList.add('active');
-  const cx = currentCoM[0], cy = currentCoM[1];
-  if (mode === 'overview') { camera.position.set(cx - 1.15, cy - 1.25, 1.32); controls.target.set(cx + 0.22, cy, 0.72); }
-  else if (mode === 'counter') { camera.position.set(0.62, -0.92, 1.16); controls.target.set(0.36, -0.02, 0.80); }
-  else if (mode === 'front') { camera.position.set(cx + 1.55, cy, 0.92); controls.target.set(cx, cy, 0.68); }
-  else if (mode === 'side') { camera.position.set(cx + 0.15, cy - 1.65, 0.86); controls.target.set(cx + 0.15, cy, 0.66); }
-  controls.update();
+  const [cx, cy] = motionEngine.telemetry.com;
+  if (mode === 'overview')     camDirector.tweenTo(cx - 1.15, cy - 1.25, 1.32, cx + 0.22, cy, 0.72);
+  else if (mode === 'counter') camDirector.tweenTo(0.62, -0.92, 1.16, 0.36, -0.02, 0.80);
+  else if (mode === 'front')   camDirector.tweenTo(cx + 1.55, cy, 0.92, cx, cy, 0.68);
+  else if (mode === 'side')    camDirector.tweenTo(cx + 0.15, cy - 1.65, 0.86, cx + 0.15, cy, 0.66);
 }
+
 function toggleFollow() {
-  followCoM = !followCoM;
+  camDirector.followCoM = !camDirector.followCoM;
   const b = document.getElementById('cam-follow');
-  b.textContent = followCoM ? 'Follow CoM: ON' : 'Follow CoM: OFF';
-  b.classList.toggle('active', followCoM);
+  b.textContent = camDirector.followCoM ? 'Follow CoM: ON' : 'Follow CoM: OFF';
+  b.classList.toggle('active', camDirector.followCoM);
 }
+
+function toggleOrbit() {
+  controls.autoRotate = !controls.autoRotate;
+  const b = document.getElementById('cam-orbit');
+  b.textContent = controls.autoRotate ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+  b.classList.toggle('active', controls.autoRotate);
+}
+
+function toggleMotionFX() {
+  fxEnabled = !fxEnabled;
+  const b = document.getElementById('fx-toggle');
+  b.textContent = fxEnabled ? 'Motion FX: ON' : 'Motion FX: OFF';
+  b.classList.toggle('active', fxEnabled);
+  trailL.mesh.visible = fxEnabled;
+  trailR.mesh.visible = fxEnabled;
+  trailCoM.mesh.visible = fxEnabled;
+  comGroup.visible = fxEnabled;
+  headFrustum.visible = fxEnabled;
+  if (!fxEnabled) footViz.clearRipples();
+}
+
 function switchTab(tab) {
   document.getElementById('tabSim').classList.toggle('hidden', tab !== 'sim');
   document.getElementById('tabSpec').classList.toggle('hidden', tab !== 'spec');
@@ -288,41 +1420,9 @@ function switchTab(tab) {
   document.getElementById('tabSpecBtn').classList.toggle('active', tab === 'spec');
 }
 
-let meshes = [];
-function initMeshes(schema) {
-  meshes.forEach(m => scene.remove(m));
-  meshes = [];
-  for (const g of schema.geoms) {
-    let geo;
-    const s = g.size;
-    if (g.type === 'plane') {
-      geo = new THREE.PlaneGeometry(16, 16);
-    } else if (g.type === 'sphere') {
-      geo = new THREE.SphereGeometry(s[0], 16, 12);
-    } else if (g.type === 'capsule') {
-      const len = Math.max(0.01, (s[1] || 0.1) * 2);
-      geo = new THREE.CapsuleGeometry(s[0], len, 8, 12);
-      geo.rotateX(Math.PI / 2);
-    } else if (g.type === 'cylinder') {
-      geo = new THREE.CylinderGeometry(s[0], s[0], (s[1] || 0.1) * 2, 18);
-      geo.rotateX(Math.PI / 2);
-    } else {
-      geo = new THREE.BoxGeometry(s[0]*2, s[1]*2, s[2]*2);
-    }
-    const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]),
-      roughness: g.type === 'plane' ? 0.85 : 0.42,
-      metalness: g.type === 'plane' ? 0.05 : 0.25,
-      transparent: g.rgba[3] < 0.99,
-      opacity: g.rgba[3],
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.matrixAutoUpdate = false;
-    scene.add(mesh);
-    meshes.push(mesh);
-  }
-}
-
+// ============================================================================
+// Depth Canvas, Telemetry DOM & Schema Sync
+// ============================================================================
 const dCanvas = document.getElementById('depthCanvas');
 const dCtx = dCanvas.getContext('2d');
 function renderDepth(d) {
@@ -340,58 +1440,43 @@ function renderDepth(d) {
   dCtx.putImageData(img, 0, 0);
 }
 
-const tmpMat = new THREE.Matrix4();
+const scrub = document.getElementById('scrub');
+function syncTelemetryDOM(tel, idx, total) {
+  document.getElementById('simClock').textContent = `t = ${tel.t.toFixed(2)} s`;
+  document.getElementById('kHeight').textContent = `${tel.pelvis_z.toFixed(3)} m`;
+  const maxT = Math.max(Math.abs(tel.rpy_deg[0]), Math.abs(tel.rpy_deg[1]));
+  document.getElementById('kTilt').textContent = `${maxT.toFixed(1)}°`;
+  document.getElementById('kTorque').textContent = `${tel.max_torque_nm.toFixed(1)} Nm`;
+  document.getElementById('kTemp').textContent = `${tel.max_temp_c.toFixed(1)} °C`;
+
+  const gl = tel.grf_l || 0, gr = tel.grf_r || 0;
+  document.getElementById('valGrfL').textContent = `${gl.toFixed(0)} N`;
+  document.getElementById('valGrfR').textContent = `${gr.toFixed(0)} N`;
+  document.getElementById('barGrfL').style.width = `${Math.min(100, (gl / 380) * 100)}%`;
+  document.getElementById('barGrfR').style.width = `${Math.min(100, (gr / 380) * 100)}%`;
+
+  if (tel.estopped) {
+    const b = document.getElementById('modeBadge');
+    b.textContent = 'E-STOP LATCHED';
+    b.className = 'badge danger';
+  }
+  if (total > 0) {
+    scrub.value = idx;
+    document.getElementById('frameInfo').textContent = `${idx + 1} / ${total}`;
+  }
+}
+
 let schemaSyncPending = false;
 async function applyFrame(f) {
   if (!f) return;
-  if (!replayState.frames.length && f.geom_pos && f.geom_pos.length !== meshes.length && !schemaSyncPending) {
+  if (motionEngine.mode !== 'replay' && f.geom_pos && f.geom_pos.length !== meshes.length && !schemaSyncPending) {
     schemaSyncPending = true;
     try {
       const rSchema = await fetch('/api/schema');
       if (rSchema.ok) initMeshes(await rSchema.json());
     } finally { schemaSyncPending = false; }
   }
-  document.getElementById('simClock').textContent = `t = ${f.t.toFixed(2)} s`;
-  document.getElementById('kHeight').textContent = `${f.pelvis_z.toFixed(3)} m`;
-  const maxT = Math.max(Math.abs(f.rpy_deg[0]), Math.abs(f.rpy_deg[1]));
-  document.getElementById('kTilt').textContent = `${maxT.toFixed(1)}°`;
-  document.getElementById('kTorque').textContent = `${f.max_torque_nm.toFixed(1)} Nm`;
-  document.getElementById('kTemp').textContent = `${f.max_temp_c.toFixed(1)} °C`;
-
-  const gl = f.grf_l || 0, gr = f.grf_r || 0;
-  document.getElementById('valGrfL').textContent = `${gl.toFixed(0)} N`;
-  document.getElementById('valGrfR').textContent = `${gr.toFixed(0)} N`;
-  document.getElementById('barGrfL').style.width = `${Math.min(100, (gl / 380) * 100)}%`;
-  document.getElementById('barGrfR').style.width = `${Math.min(100, (gr / 380) * 100)}%`;
-
-  if (f.estopped) {
-    const b = document.getElementById('modeBadge');
-    b.textContent = 'E-STOP LATCHED';
-    b.className = 'badge danger';
-  }
-  if (f.com) {
-    currentCoM = f.com;
-    comRing.position.set(f.com[0], f.com[1], 0.004);
-    const posAttr = plumbGeo.attributes.position;
-    posAttr.setXYZ(0, f.com[0], f.com[1], 0.004);
-    posAttr.setXYZ(1, f.com[0], f.com[1], f.com[2]);
-    posAttr.needsUpdate = true;
-    if (followCoM) {
-      const dx = f.com[0] - controls.target.x;
-      const dy = f.com[1] - controls.target.y;
-      controls.target.x += dx * 0.2;
-      controls.target.y += dy * 0.2;
-      camera.position.x += dx * 0.2;
-      camera.position.y += dy * 0.2;
-    }
-  }
-  for (let i = 0; i < meshes.length && i < f.geom_pos.length; i++) {
-    const p = f.geom_pos[i], m = f.geom_xmat[i];
-    tmpMat.set(m[0],m[1],m[2],p[0], m[3],m[4],m[5],p[1], m[6],m[7],m[8],p[2], 0,0,0,1);
-    meshes[i].matrix.copy(tmpMat);
-    meshes[i].matrixWorldNeedsUpdate = true;
-  }
-  renderDepth(f.depth);
+  motionEngine.pushLiveFrame(f, meshes.length || (f.geom_pos ? f.geom_pos.length : 0));
 }
 
 async function sendAct(act, payload) {
@@ -401,38 +1486,63 @@ async function sendAct(act, payload) {
 window.addEventListener('resize', () => {
   camera.aspect = vp.clientWidth / vp.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(vp.clientWidth, vp.clientHeight);
+  activeRenderer.setSize(vp.clientWidth, vp.clientHeight);
 });
 
-(function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-})();
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+    e.preventDefault();
+    const pBtn = document.getElementById('playBtn');
+    if (motionEngine.mode === 'replay' && pBtn) pBtn.click();
+  }
+});
 
-let replayState = { frames: [], idx: 0, playing: true, speed: 1, timer: null, hz: 15 };
-const scrub = document.getElementById('scrub');
-function renderReplayTick() {
-  if (!replayState.frames.length) return;
-  applyFrame(replayState.frames[replayState.idx]);
-  scrub.value = replayState.idx;
-  document.getElementById('frameInfo').textContent = `${replayState.idx + 1} / ${replayState.frames.length}`;
-}
-function restartTimer() {
-  if (replayState.timer) clearInterval(replayState.timer);
-  const periodMs = Math.max(16, Math.round((1000 / replayState.hz) / replayState.speed));
-  replayState.timer = setInterval(() => {
-    if (!replayState.playing || !replayState.frames.length) return;
-    renderReplayTick();
-    replayState.idx = (replayState.idx + 1) % replayState.frames.length;
-  }, periodMs);
-}
+// Unified 60/120 FPS Render Loop
+let lastRafMs = performance.now();
+let lastDomMs = 0;
+
+(function animate(nowMs) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.0005, (nowMs - lastRafMs) * 0.001));
+  lastRafMs = nowMs;
+
+  if (motionEngine.step(dt)) {
+    motionEngine.applyToMeshes(meshes);
+    const tel = motionEngine.telemetry;
+
+    updateShadowFrustum(tel.com);
+    updateCoMPlumb(tel.com);
+    footViz.update(dt, motionEngine.outPos, anchors.leftFoot, anchors.rightFoot, tel.grf_l, tel.grf_r, fxEnabled);
+    updateActuatorHeatmap(dt, nowMs * 0.001, anchors.actuatorMats, tel.max_torque_nm, tel.max_temp_c, tel.estopped);
+
+    if (fxEnabled) {
+      if (anchors.leftHand >= 0) {
+        const i3 = anchors.leftHand * 3;
+        trailL.update(dt, motionEngine.outPos[i3], motionEngine.outPos[i3+1], motionEngine.outPos[i3+2], camera);
+      }
+      if (anchors.rightHand >= 0) {
+        const i3 = anchors.rightHand * 3;
+        trailR.update(dt, motionEngine.outPos[i3], motionEngine.outPos[i3+1], motionEngine.outPos[i3+2], camera);
+      }
+      trailCoM.update(dt, tel.com[0], tel.com[1], 0.007, camera);
+    }
+
+    if (nowMs - lastDomMs > 50) {
+      lastDomMs = nowMs;
+      syncTelemetryDOM(tel, motionEngine.curIdx, motionEngine.baked.length);
+    }
+  }
+
+  camDirector.update(dt, motionEngine.telemetry.com);
+  activeRenderer.render(scene, camera);
+})(performance.now());
+
 function setSpeed(s) {
-  replayState.speed = s;
+  motionEngine.speed = s;
   ['05', '1', '2'].forEach(k => document.getElementById('spd' + k).classList.remove('selected'));
   document.getElementById('spd' + String(s).replace('.', '')).classList.add('selected');
-  restartTimer();
 }
+
 async function loadReplayUrl(url, label) {
   const b = document.getElementById('modeBadge');
   b.textContent = `LOADING ${label}...`;
@@ -442,19 +1552,19 @@ async function loadReplayUrl(url, label) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const rep = await r.json();
     initMeshes(rep.schema);
-    replayState.frames = rep.frames || [];
-    replayState.hz = rep.sample_hz || 15;
-    replayState.idx = 0;
-    scrub.max = Math.max(0, replayState.frames.length - 1);
-    b.textContent = `REPLAY · ${label}`;
+    motionEngine.loadReplay(rep.frames || [], meshes.length);
+    scrub.max = Math.max(0, motionEngine.baked.length - 1);
+    b.textContent = `REPLAY 60FPS · ${label}`;
     b.className = 'badge ok';
-    renderReplayTick();
-    restartTimer();
+    motionEngine.step(0);
+    motionEngine.applyToMeshes(meshes);
+    syncTelemetryDOM(motionEngine.telemetry, 0, motionEngine.baked.length);
   } catch (err) {
     b.textContent = `LOAD FAILED (${err.message})`;
     b.className = 'badge danger';
   }
 }
+
 function selectReplay(btn) {
   document.querySelectorAll('.scenario-btn').forEach(el => el.classList.remove('selected'));
   btn.classList.add('selected');
@@ -462,13 +1572,12 @@ function selectReplay(btn) {
 }
 
 (async function boot() {
-  // Prefer Live Studio server if /api/schema responds
   try {
     const rSchema = await fetch('/api/schema');
     if (rSchema.ok) {
       const schema = await rSchema.json();
       initMeshes(schema);
-      document.getElementById('modeBadge').textContent = 'LIVE WS';
+      document.getElementById('modeBadge').textContent = 'LIVE WS · 60FPS';
       document.getElementById('modeBadge').className = 'badge ok';
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const ws = new WebSocket(`${proto}://${location.host}/ws`);
@@ -477,16 +1586,17 @@ function selectReplay(btn) {
     }
   } catch (_) {}
 
-  // Static Multi-Replay Mode (robot.qvob.com & GitHub Pages)
   document.getElementById('liveControls').style.display = 'none';
   document.getElementById('replayPanel').style.display = 'flex';
   document.getElementById('playBtn').onclick = () => {
-    replayState.playing = !replayState.playing;
-    document.getElementById('playBtn').textContent = replayState.playing ? 'Pause' : 'Play';
+    motionEngine.playing = !motionEngine.playing;
+    document.getElementById('playBtn').textContent = motionEngine.playing ? 'Pause' : 'Play';
   };
   scrub.oninput = () => {
-    replayState.idx = Number(scrub.value);
-    renderReplayTick();
+    motionEngine.seekReplayIndex(Number(scrub.value));
+    motionEngine.step(0);
+    motionEngine.applyToMeshes(meshes);
+    syncTelemetryDOM(motionEngine.telemetry, motionEngine.curIdx, motionEngine.baked.length);
   };
   const reqChore = new URLSearchParams(location.search).get('chore');
   const startBtn = (reqChore && document.querySelector(`.scenario-btn[data-chore="${reqChore}"]`))
