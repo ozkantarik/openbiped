@@ -41,11 +41,13 @@ def validate_all() -> None:
     expected_mass = spec["robot"]["total_target_mass_kg"]
     assert abs(sum(urdf_masses) - expected_mass) < 1e-4, f"URDF mass {sum(urdf_masses)} != {expected_mass}"
 
-    # 3. Compile MJCF & scene in MuJoCo with zero warnings
+    # 3. Compile MJCF & scenes in MuJoCo with zero warnings
     scene_path = REPO_ROOT / "description" / "mjcf" / "scene.xml"
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         model = mujoco.MjModel.from_xml_path(str(scene_path))
+        for extra_xml in ("household_scene.xml", "laundry_wardrobe_scene.xml"):
+            mujoco.MjModel.from_xml_path(str(REPO_ROOT / "description" / "mjcf" / extra_xml))
         if caught:
             raise AssertionError(f"MuJoCo emitted warnings: {[str(w.message) for w in caught]}")
 

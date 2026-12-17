@@ -608,8 +608,10 @@ def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
     urdf_path = REPO_ROOT / "description" / "urdf" / "openbiped.urdf"
     robot_xml, scene_xml = generate_mjcf(spec, mjcf_dir)
     from description.household_scene_gen import generate_household_scene
+    from description.laundry_wardrobe_scene_gen import generate_laundry_wardrobe_scene
 
     household_xml = generate_household_scene(mjcf_dir)
+    laundry_xml = generate_laundry_wardrobe_scene(mjcf_dir)
     generate_urdf(spec, urdf_path)
 
     manifest = {
@@ -622,6 +624,7 @@ def generate_all(spec_path: Path = DEFAULT_SPEC_PATH) -> Path:
             "description/mjcf/openbiped.xml": sha256_file(robot_xml),
             "description/mjcf/scene.xml": sha256_file(scene_xml),
             "description/mjcf/household_scene.xml": sha256_file(household_xml),
+            "description/mjcf/laundry_wardrobe_scene.xml": sha256_file(laundry_xml),
             "description/urdf/openbiped.urdf": sha256_file(urdf_path),
         },
     }

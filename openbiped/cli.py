@@ -58,15 +58,19 @@ def _cmd_studio(args: argparse.Namespace) -> int:
 def _cmd_chore(args: argparse.Namespace) -> int:
     # Ensure built-in chores are registered
     import control.household_tasks  # noqa: F401
+    import control.laundry_wardrobe_tasks  # noqa: F401
     from cognitive.chore_registry import GLOBAL_CHORE_REGISTRY
     from cognitive.household_planner import HouseholdPlanner
 
     if args.chore_action == "list":
-        items = GLOBAL_CHORE_REGISTRY.catalog() + [{"name": "tidy_kitchen", "description": "Persistent multi-step cup + wipe + drawer sequence"}]
+        items = GLOBAL_CHORE_REGISTRY.catalog() + [
+            {"name": "tidy_kitchen", "description": "Persistent multi-step cup + wipe + drawer sequence"},
+            {"name": "tidy_and_memorize", "description": "Continuous wash, iron, fold & wardrobe store + spatial-memory fetch"},
+        ]
         print(json.dumps(items, indent=2))
         return 0
     if args.chore_action == "run":
-        res = HouseholdPlanner().run_chore(args.name)
+        res = HouseholdPlanner().run_chore(args.name, item=args.item)
         print(json.dumps(res, indent=2))
         return 0 if res.get("ok") else 1
     return 1
@@ -119,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     chore_sub.add_parser("list", help="List built-in and plugin household chores")
     p_crun = chore_sub.add_parser("run", help="Run a registered household chore")
     p_crun.add_argument("name", help="Chore name")
+    p_crun.add_argument("--item", default=None, help="Target item/clothing query for fetch_remembered_item")
 
     p_bm = sub.add_parser("benchmark", help="Run nominal + Sim2Real stress physics benchmarks")
     p_bm.add_argument("--quick", action="store_true", help="Fast CI smoke subset")

@@ -15,12 +15,18 @@ from typing import Any
 import mujoco
 import numpy as np
 
+from cognitive.household_planner import LAUNDRY_WARDROBE_CHORES
+from cognitive.spatial_memory import SpatialMemory
 from control.balance_controller import BalanceTargets, WholeBodyBalanceController
 from control.household_tasks import HouseholdChoreExecutor
 from control.state_estimator import FloatingBaseEstimator
 from hal.interface import ActuatorCommand, MuJoCoHAL
 from perception.camera import EgocentricDepthCamera
 from sim.household_env import HouseholdSimEnv
+
+
+def _scene_for_chore(chore: str) -> str:
+    return "laundry_wardrobe" if chore in LAUNDRY_WARDROBE_CHORES else "kitchen"
 
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -82,6 +88,7 @@ def extract_frame_packet(
     serialize_ms = (time.perf_counter() - t0) * 1000.0
     return {
         "t": round(float(obs.time_s), 3),
+        "ngeom": int(model.ngeom),
         "com": [round(float(x), 4) for x in obs.com_pos],
         "pelvis_z": round(float(obs.pelvis_pos[2]), 4),
         "rpy_deg": [round(float(np.degrees(x)), 2) for x in obs.pelvis_rpy],
@@ -115,18 +122,23 @@ class LiveStudioServer:
     def __init__(self, host: str = "127.0.0.1", port: int = 8765) -> None:
         self.host = host
         self.port = port
-        self.env = HouseholdSimEnv()
+        self.scene_name = "kitchen"
+        self.memory = SpatialMemory()
+        self._lock = threading.Lock()
+        self._busy_chore = False
+        self._push_ticks_remaining = 0
+        self._push_force = np.zeros(3, dtype=np.float64)
+        self._init_scene("kitchen")
+
+    def _init_scene(self, scene_name: str) -> None:
+        self.scene_name = scene_name
+        self.env = HouseholdSimEnv(scene=scene_name)
         self.hal = MuJoCoHAL(engine=self.env.engine)
         self.chore_exec = HouseholdChoreExecutor(env=self.env, hal=self.hal)
         self.cam = EgocentricDepthCamera(self.env.engine.model, width=48, height=36)
         self.est = FloatingBaseEstimator(self.chore_exec.kin, dt=self.env.engine.dt)
         self.ctrl = WholeBodyBalanceController(self.chore_exec.kin)
         self.schema = build_scene_schema(self.env.engine.model)
-
-        self._lock = threading.Lock()
-        self._busy_chore = False
-        self._push_ticks_remaining = 0
-        self._push_force = np.zeros(3, dtype=np.float64)
         self._reset_sim()
 
     def _reset_sim(self, randomize: bool = False) -> None:
@@ -189,20 +201,29 @@ class LiveStudioServer:
             return {"ok": True, "action": "estop"}
         if action == "chore":
             chore_name = str(payload.get("chore", "pick_and_place_cup"))
+            item_q = payload.get("item")
+            target_scene = _scene_for_chore(chore_name)
 
             def _bg_chore() -> None:
                 with self._lock:
                     self._busy_chore = True
+                    if target_scene != self.scene_name:
+                        self._init_scene(target_scene)
                 try:
                     from cognitive.household_planner import HouseholdPlanner
+                    from control.laundry_wardrobe_tasks import LaundryWardrobeExecutor
 
-                    HouseholdPlanner(self.chore_exec).run_chore(chore_name)
+                    if target_scene == "laundry_wardrobe":
+                        ex: Any = LaundryWardrobeExecutor(env=self.env, hal=self.hal, memory=self.memory)
+                    else:
+                        ex = self.chore_exec
+                    HouseholdPlanner(ex, memory=self.memory).run_chore(chore_name, item=item_q)
                 finally:
                     with self._lock:
                         self._busy_chore = False
 
             threading.Thread(target=_bg_chore, daemon=True).start()
-            return {"ok": True, "action": "chore_started", "chore": chore_name}
+            return {"ok": True, "action": "chore_started", "chore": chore_name, "scene": target_scene}
         return {"ok": False, "error": f"Unknown action: {action}"}
 
     async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -354,13 +375,24 @@ def _run_locomotion_replay(chore: str, env: HouseholdSimEnv, hal: MuJoCoHAL) -> 
     }
 
 
-def export_replay_json(out_path: Path, chore: str = "tidy_kitchen", sample_hz: float = 15.0) -> Path:
+def export_replay_json(
+    out_path: Path,
+    chore: str = "tidy_kitchen",
+    sample_hz: float = 15.0,
+    item: str | None = None,
+) -> Path:
     """Run a deterministic headless MuJoCo rollout and export a Three.js JSON replay file."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    env = HouseholdSimEnv()
+    scene_name = _scene_for_chore(chore)
+    env = HouseholdSimEnv(scene=scene_name)
     hal = MuJoCoHAL(engine=env.engine)
     cam = EgocentricDepthCamera(env.engine.model, width=48, height=36)
-    ex = HouseholdChoreExecutor(env=env, hal=hal)
+    if scene_name == "laundry_wardrobe":
+        from control.laundry_wardrobe_tasks import LaundryWardrobeExecutor
+
+        ex: Any = LaundryWardrobeExecutor(env=env, hal=hal)
+    else:
+        ex = HouseholdChoreExecutor(env=env, hal=hal)
     schema = build_scene_schema(env.engine.model)
     frames: list[dict[str, Any]] = []
 
@@ -388,7 +420,7 @@ def export_replay_json(out_path: Path, chore: str = "tidy_kitchen", sample_hz: f
     else:
         from cognitive.household_planner import HouseholdPlanner
 
-        res = HouseholdPlanner(ex).run_chore(chore)
+        res = HouseholdPlanner(ex).run_chore(chore, item=item)
     payload = {
         "version": "0.3.0",
         "chore": chore,

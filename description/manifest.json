@@ -8,6 +8,7 @@
     "description/mjcf/openbiped.xml": "407fb7f35e7f9d920da5be2d39981a8ca8192579fbfde5d6ebfbadc3ecd44f34",
     "description/mjcf/scene.xml": "e5a9f2e72b9b7887bfd988621d27425697e7a41c1d86eea01e4b1be39dcce300",
     "description/mjcf/household_scene.xml": "7bf2315afbf445d5993fab0fcb576f786e898d6d0dafda35c86a06d1304ca566",
+    "description/mjcf/laundry_wardrobe_scene.xml": "9e12e8c4770e1435c22a1384dab82cf40433b297df820f075aca391c2fde12b1",
     "description/urdf/openbiped.urdf": "8ae6bf5ff3c738ccb4f5d8efcb48a9385018ab8dcc72124ac9f037c75033d34f"
   }
 }

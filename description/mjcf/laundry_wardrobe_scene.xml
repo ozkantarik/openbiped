@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="openbiped_laundry_wardrobe_scene">
+  <include file="openbiped.xml" />
+  <visual />
+  <asset>
+    <texture name="floor_wood" type="2d" builtin="checker" rgb1="0.89 0.85 0.80" rgb2="0.81 0.76 0.70" width="512" height="512" />
+    <material name="floor_mat" texture="floor_wood" texrepeat="12 12" reflectance="0.08" />
+  </asset>
+  <worldbody>
+    <light pos="0.4 0 3.5" dir="0 0 -1" directional="true" />
+    <geom name="floor" type="plane" size="25 25 0.05" material="floor_mat" contype="1" conaffinity="9" friction="1.0 0.005 0.0001" />
+    <body name="ironing_board" pos="0.52 0.0 0.0">
+      <geom name="board_top" type="box" pos="-0.02 0.0 0.74" size="0.22 0.46 0.02" rgba="0.82 0.84 0.88 1" contype="1" conaffinity="9" friction="1.0 0.01 0.001" />
+      <geom name="board_leg" type="box" pos="0.04 0.0 0.36" size="0.16 0.42 0.36" rgba="0.34 0.38 0.46 1" contype="1" conaffinity="9" />
+      <geom name="iron_rest_pad" type="box" pos="-0.092 -0.098 0.762" size="0.045 0.036 0.002" rgba="0.22 0.50 0.55 1" contype="1" conaffinity="9" />
+    </body>
+    <body name="washing_machine" pos="0.54 0.32 0.76">
+      <geom name="washer_wall_l" type="box" pos="-0.02 0.095 0.075" size="0.09 0.008 0.075" rgba="0.90 0.92 0.95 1" contype="16" conaffinity="9" />
+      <geom name="washer_wall_r" type="box" pos="-0.02 -0.095 0.075" size="0.09 0.008 0.075" rgba="0.90 0.92 0.95 1" contype="16" conaffinity="9" />
+      <geom name="washer_wall_back" type="box" pos="0.075 0.0 0.075" size="0.008 0.10 0.075" rgba="0.90 0.92 0.95 1" contype="16" conaffinity="9" />
+      <geom name="washer_roof" type="box" pos="0.00 0.0 0.155" size="0.075 0.10 0.008" rgba="0.90 0.92 0.95 1" contype="16" conaffinity="9" />
+      <body name="washer_drum" pos="0.055 0.0 0.075">
+        <joint name="washer_drum_spin" type="hinge" axis="1 0 0" limited="false" damping="0.15" />
+        <inertial pos="0 0 0" mass="0.3" diaginertia="0.002 0.002 0.002" />
+        <geom name="drum_ring" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.055 0.008" rgba="0.35 0.45 0.58 1" contype="0" conaffinity="0" />
+        <geom name="drum_fin" type="box" pos="-0.006 0.032 0.0" size="0.008 0.015 0.006" rgba="0.15 0.65 0.90 1" contype="0" conaffinity="0" />
+      </body>
+      <body name="washer_door" pos="-0.118 0.092 0.075">
+        <joint name="washer_door_hinge" type="hinge" axis="0 0 1" range="-1.45 0.0" damping="0.9" frictionloss="0.15" />
+        <inertial pos="0 -0.09 0" mass="0.4" diaginertia="0.004 0.004 0.004" />
+        <geom name="washer_door_panel" type="box" pos="0.0 -0.094 0.0" size="0.006 0.078 0.060" rgba="0.55 0.78 0.92 0.55" contype="8" conaffinity="8" />
+        <geom name="washer_handle_stem" type="box" pos="-0.018 -0.155 0.0" size="0.014 0.006 0.010" rgba="0.82 0.55 0.14 1" contype="8" conaffinity="8" />
+        <geom name="washer_handle" type="box" pos="-0.036 -0.155 0.0" size="0.006 0.020 0.022" rgba="0.92 0.62 0.15 1" contype="8" conaffinity="8" friction="1.6 0.02 0.001" />
+      </body>
+    </body>
+    <body name="drying_rack" pos="0.41 0.32 0.95">
+      <geom name="rack_post_l" type="cylinder" pos="0.04 0.11 -0.095" size="0.009 0.095" rgba="0.72 0.75 0.80 1" contype="0" conaffinity="0" />
+      <geom name="rack_post_r" type="cylinder" pos="0.04 -0.11 -0.095" size="0.009 0.095" rgba="0.72 0.75 0.80 1" contype="0" conaffinity="0" />
+      <geom name="drying_bar_base" type="box" pos="-0.01 0.0 0.0" size="0.048 0.095 0.004" rgba="0.78 0.82 0.88 1" contype="1" conaffinity="9" friction="1.4 0.02 0.001" />
+      <geom name="drying_bar_lip_f" type="box" pos="-0.056 0.0 0.012" size="0.004 0.095 0.012" rgba="0.65 0.72 0.80 1" contype="1" conaffinity="9" />
+      <geom name="drying_bar_lip_b" type="box" pos="0.038 0.0 0.012" size="0.004 0.095 0.012" rgba="0.65 0.72 0.80 1" contype="1" conaffinity="9" />
+    </body>
+    <body name="wardrobe_cabinet" pos="0.51 -0.250 0.76">
+      <geom name="wardrobe_wall_l" type="box" pos="-0.02 0.086 0.09" size="0.09 0.008 0.09" rgba="0.58 0.42 0.28 1" contype="16" conaffinity="9" />
+      <geom name="wardrobe_wall_r" type="box" pos="-0.02 -0.086 0.09" size="0.09 0.008 0.09" rgba="0.58 0.42 0.28 1" contype="16" conaffinity="9" />
+      <geom name="wardrobe_wall_back" type="box" pos="0.072 0.0 0.09" size="0.008 0.094 0.09" rgba="0.58 0.42 0.28 1" contype="16" conaffinity="9" />
+      <geom name="wardrobe_roof" type="box" pos="-0.02 0.0 0.18" size="0.09 0.094 0.008" rgba="0.58 0.42 0.28 1" contype="16" conaffinity="9" />
+      <body name="wardrobe_door" pos="-0.118 -0.086 0.088">
+        <joint name="wardrobe_door_hinge" type="hinge" axis="0 0 1" range="0.0 1.45" damping="0.9" frictionloss="0.15" />
+        <inertial pos="0 0.08 0" mass="0.45" diaginertia="0.004 0.004 0.004" />
+        <geom name="wardrobe_door_panel" type="box" pos="0.0 0.086 0.0" size="0.006 0.074 0.072" rgba="0.66 0.48 0.32 1" contype="8" conaffinity="8" />
+        <geom name="wardrobe_handle_stem" type="box" pos="-0.018 0.138 0.0" size="0.014 0.006 0.010" rgba="0.78 0.68 0.25 1" contype="8" conaffinity="8" />
+        <geom name="wardrobe_handle" type="box" pos="-0.036 0.138 0.0" size="0.006 0.020 0.022" rgba="0.88 0.78 0.32 1" contype="8" conaffinity="8" friction="1.6 0.02 0.001" />
+      </body>
+    </body>
+    <body name="laundry_garment" pos="0.38 0.130 0.784">
+      <freejoint name="garment_joint" />
+      <inertial pos="0 0 0" mass="0.15" diaginertia="0.0003 0.0003 0.0004" />
+      <geom name="garment_geom" type="box" size="0.028 0.024 0.024" rgba="0.22 0.52 0.90 1" contype="8" conaffinity="9" friction="1.9 0.02 0.001" solref="0.005 1.0" />
+    </body>
+    <body name="steam_iron" pos="0.428 -0.098 0.774">
+      <freejoint name="iron_joint" />
+      <inertial pos="0 0 0.018" mass="0.20" diaginertia="0.0003 0.0003 0.0002" />
+      <geom name="iron_soleplate" type="box" pos="0 0 0.006" size="0.036 0.024 0.008" rgba="0.78 0.82 0.88 1" contype="8" conaffinity="9" friction="0.4 0.01 0.001" />
+      <geom name="iron_handle" type="box" pos="0 0 0.034" size="0.020 0.018 0.020" rgba="0.15 0.68 0.72 1" contype="8" conaffinity="9" friction="1.9 0.02 0.001" />
+    </body>
+    <body name="utility_item" pos="0.365 -0.385 0.800">
+      <freejoint name="utility_item_joint" />
+      <inertial pos="0 0 0" mass="0.16" diaginertia="0.0002 0.0002 0.00015" />
+      <geom name="utility_item_geom" type="cylinder" size="0.026 0.040" rgba="0.95 0.45 0.15 1" contype="8" conaffinity="9" friction="1.8 0.02 0.001" solref="0.005 1.0" />
+    </body>
+  </worldbody>
+</mujoco>

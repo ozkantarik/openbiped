@@ -2,18 +2,29 @@
 
 **An Open-Source (MIT), Hardware-Agnostic Humanoid Robotics Stack — Built for Everyday Household Chores, AI-Assisted Control & Simulation-First Development**
 
-[![Live 3D Demo](https://img.shields.io/badge/Live_3D_Simulator-robot.qvob.com-0ea5e9?style=for-the-badge)](https://robot.qvob.com)
+[![1-Click 3D WebGL (GitHub Pages)](https://img.shields.io/badge/1--Click_3D_Simulator-GitHub_Pages-0ea5e9?style=for-the-badge)](https://ozkantarik.github.io/openbiped/)
+[![Open In Colab](https://img.shields.io/badge/Run_Live_Sim-Google_Colab-f97316?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/ozkantarik/openbiped/blob/main/notebooks/openbiped_live_sim.ipynb)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Dev_In_Browser-Codespaces-6366f1?style=for-the-badge&logo=github)](https://codespaces.new/ozkantarik/openbiped)
+[![Live Portal](https://img.shields.io/badge/Portal-robot.qvob.com-14b8a6?style=for-the-badge)](https://robot.qvob.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-38bdf8?style=for-the-badge)](pyproject.toml)
 
-OpenBiped enables anyone—without owning physical robot hardware—to design, simulate, perceive, control, train via reinforcement learning, visualize in WebGL (`robot.qvob.com`), and command a **32-DoF bipedal household humanoid** (`~1.30 m`, `31.10 kg`, with `waist_pitch`, 6-DoF dexterous arms + wrists, 4-DoF parallel jaw grippers, and 2-DoF head camera) using lean, deterministic Python + MuJoCo + ONNX Runtime + MCP.
+OpenBiped enables anyone—without owning physical robot hardware—to simulate, perceive, control, train via reinforcement learning, inspect in browser WebGL, and command via MCP a **32-DoF bipedal household humanoid** (`~1.30 m`, `31.10 kg`, `waist_pitch`, 6-DoF dexterous arms + wrists, 4-DoF parallel jaw grippers, and 2-DoF head camera) using lean, deterministic Python + MuJoCo + ONNX Runtime.
 
-## Interactive 3D Simulation Showcase
+## Watch 500 Hz MuJoCo Simulations in 1 Click (No Custom Domain or Install Required)
 
-Watch verified MuJoCo 500 Hz physics rollouts directly in your browser (zero GPU/X11 required):
-- **Live Portal:** [https://robot.qvob.com](https://robot.qvob.com)
-- **GitHub Pages Mirror:** [https://ozkantarik.github.io/openbiped](https://ozkantarik.github.io/openbiped)
-- **Run Live Locally:** `openbiped studio --port 8765` (with interactive 25 N push recovery, scene randomization, ego-depth camera stream & household chore buttons)
+Visitors on GitHub can inspect verified **500 Hz MuJoCo rigid-body physics** immediately—right here in the README or with one click in your browser:
+
+| **Tidy Kitchen (Zero-Oracle Ego-Depth)** | **Wash, Spin & Hang Laundry** | **Closed-Loop Steam Ironing** |
+| :---: | :---: | :---: |
+| ![Tidy Kitchen](docs/media/tidy_kitchen.gif) | ![Wash & Hang](docs/media/wash_and_hang.gif) | ![Steam Ironing](docs/media/iron_garment.gif) |
+| **Fold & Store Behind Wardrobe Door** | **DCM Walk + 15 N Push Recovery** | **1-Click Interactive Browser WebGL** |
+| ![Fold & Wardrobe](docs/media/fold_and_store.gif) | ![DCM Walk + Push](docs/media/dcm_walk_push.gif) | [**Launch Interactive 3D Studio**](https://ozkantarik.github.io/openbiped/) |
+
+- **1-Click GitHub Pages 3D Studio (No Custom Domain Needed):** [https://ozkantarik.github.io/openbiped/](https://ozkantarik.github.io/openbiped/) — interactive Three.js playback of all 8 verified rollouts (wash/hang, iron, fold/wardrobe, spatial memory fetch, kitchen tidy, bimanual carry, DCM walk, 25 N push recovery).
+- **1-Click Cloud Python / MuJoCo Notebook:** [Open in Google Colab](https://colab.research.google.com/github/ozkantarik/openbiped/blob/main/notebooks/openbiped_live_sim.ipynb) or [Open in GitHub Codespaces](https://codespaces.new/ozkantarik/openbiped).
+- **Hosted Community Portal:** [https://robot.qvob.com](https://robot.qvob.com)
+- **Local Real-Time Interactive Server:** `openbiped studio --port 8765` (with live 25 N push injection, domain randomization, ego-depth stream & household preset buttons).
 
 ## Architecture
 
@@ -46,10 +57,11 @@ openbiped doctor
 # Launch interactive 3D WebGL Studio in your browser (zero GPU/X11 needed)
 openbiped studio --port 8765
 
-# Run a persistent zero-oracle household chore sequence
+# Run a household chore preset or full validation suite
+openbiped chore run wash_and_hang_laundry
 openbiped chore run tidy_kitchen
 
-# Run full validation, linter, 27-test suite & Sim2Real Stress leaderboard
+# Run full validation, linter, 31-test suite & Sim2Real Stress leaderboard
 make verify-all
 ```
 
@@ -59,26 +71,27 @@ make verify-all
 openbiped mcp --studio --port 8765
 ```
 
-Exposed MCP tools: `get_state`, `perceive_scene`, `stand`, `walk_velocity`, `point_hand`, `crouch`, `emergency_stop`, and **`run_household_chore`** (`pick_and_place_cup`, `wipe_table_surface`, `open_drawer`, `bimanual_carry_laundry`, `tidy_kitchen`, plus any user `@register_chore` plugin).
+Exposed MCP tools: `get_state`, `perceive_scene`, `query_spatial_memory`, `stand`, `walk_velocity`, `point_hand`, `crouch`, `emergency_stop`, and **`run_household_chore`** (`wash_and_hang_laundry`, `iron_garment`, `fold_and_store_wardrobe`, `fetch_remembered_item`, `pick_and_place_cup`, `wipe_table_surface`, `open_drawer`, `bimanual_carry_laundry`, `tidy_kitchen`, `tidy_and_memorize`, plus any `@register_chore` plugin).
 
 ## Measured Verification Benchmarks (`Series 3 / v0.3.0`)
 
-All numbers below are live-measured by `make verify-all` (`scripts/benchmark_all.py`) on headless MuJoCo 4.1.0 (`500 Hz` physics / `50 Hz` high-level) — also see [LEADERBOARD.md](LEADERBOARD.md):
+All numbers below are live-measured by `make verify-all` (`pytest` + `scripts/benchmark_all.py`) and replay exports on headless MuJoCo (`500 Hz` physics / `50 Hz` high-level) — also see [LEADERBOARD.md](LEADERBOARD.md):
 
 | Suite / Metric | Measured Result | Gate Threshold |
 | :--- | :--- | :--- |
 | **Target Morphology** | 32 active DoF, 31.100 kg, 1.30 m class | Exact mass & floor-only contacts (`8`) |
-| **Full Automated Test Suite (`pytest`)** | **27 / 27 PASSED** (`ruff check .` 0 errors) | Exit code 0, zero skips |
+| **Full Automated Test Suite (`pytest`)** | **31 / 31 PASSED** (`ruff check .` 0 errors) | Exit code 0, zero skips |
 | **Analytical Leg IK Error (20 targets)** | Max `1.86e-7 m`, Mean `5.16e-8 m` | `< 1e-3 m` |
 | **10s Standing + Sensor Noise + 25 N Pushes** | Min `pelvis_z = 0.7433 m`, Max tilt `1.84°` | `z > 85%` nominal, tilt `< 15°` |
 | **5s Capture-Point (DCM) Walking** | Forward `0.970 m`, Min `z = 0.7221 m`, Max tilt `2.74°` | Stable forward steps, zero NaNs |
-| **50 Hz ONNX Inference (32-DoF / 14-DoF Residual)** | Mean `0.113 ms` / `0.136 ms` (`2.50°` DR tilt) | `< 2.0 ms` |
-| **Chore 1 — Ego-Depth Cup Pick & Place** | Lift `0.1142 m`, Tray `0.0908 m`, Grip `21.49 N` | Zero-oracle closed-loop contact |
-| **Chore 2 — Countertop Surface Wiping** | Sponge displacement `0.0762 m` | Real tabletop sweep |
-| **Chore 3 — Articulated Drawer Opening** | Drawer opened `0.1208 m` (`12.08 cm`) | Real T-bar pull >= `0.07 m` |
-| **Chore 4 — Walk + Bimanual Laundry Lift** | Approach walk `0.1030 m`, Box lifted `0.0697 m` | Loco-manipulation lift >= `0.05 m` |
+| **50 Hz ONNX Inference (32-DoF / 14-DoF Residual)** | Mean `0.149 ms` (`P95 0.233 ms`) / `0.114 ms` (`2.50°` DR tilt) | `< 2.0 ms` |
+| **Kitchen Suite (Cup / Wipe / Drawer / Bimanual)** | Cup `0.1142 m` (`21.49 N`), Wipe `0.0762 m`, Drawer `0.1208 m`, Walk+Lift `0.0697 m` | Zero-oracle continuous contacts |
 | **Persistent `tidy_kitchen` (Single World)** | `ok: True`, Max tilt `4.99°` | Cup + Wipe + Drawer continuous |
 | **Sim2Real Stress (`DR + 4–6 ms CAN delay`)** | **`100.0%` (`6/6`)**, Perc Err `4.3 mm`, Tilt `3.02°` | `>= 85%` pass rate |
+| **Preset — `wash_and_hang_laundry`** | Door `0.90 rad`, Drum `8.5 rad`, Rack `0.9868 m`, Tilt `2.07°` | Load, spin & hang >= `0.945 m` |
+| **Preset — `iron_garment`** | Grip `5.68 N`, Stroke `0.1404 m`, Parked `0.766 m`, Tilt `1.79°` | Grasp, press & park cleanly |
+| **Preset — `fold_and_store_wardrobe`** | Door `1.149 rad`, Stored `[0.4658, -0.252] m`, Memory `2`, Tilt `2.69°` | Store inside closet & close door |
+| **Preset — `fetch_remembered_item`** | `"gömlek"` `0.2224 m` (`z=0.9474 m`, `1.92°`), `"eşya"` `0.2171 m` (`z=0.9498 m`, `1.61°`) | SpatialMemory query + delivery >= `0.12 m` |
 
 ## Contribute Your Own Robot or Household Chore
 
