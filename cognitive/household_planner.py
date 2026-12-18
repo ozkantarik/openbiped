@@ -24,6 +24,7 @@ LAUNDRY_WARDROBE_CHORES = {
     "iron_garment",
     "fold_and_store_wardrobe",
     "fetch_remembered_item",
+    "home_walk_and_laundry",
     "tidy_and_memorize",
 }
 EXTENSION_CHORES = {

@@ -31,6 +31,31 @@
     #hud-cam { position: absolute; bottom: 12px; left: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); }
     #hud-cam button { font-size: 11px; padding: 5px 9px; background: rgba(11,15,23,0.82); backdrop-filter: blur(8px); }
     #hud-cam button.active { border-color: var(--accent); color: var(--accent); }
+    #preset-dock {
+      position: absolute; bottom: 52px; left: 12px; right: 12px; z-index: 5;
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px;
+      background: rgba(8,13,22,0.72); border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 12px; backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,0.42);
+      scrollbar-width: thin;
+    }
+    #preset-dock::-webkit-scrollbar { height: 4px; }
+    #preset-dock::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.35); border-radius: 4px; }
+    .preset-pill {
+      flex: 0 0 auto; white-space: nowrap; font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(18,28,44,0.85); color: #cbd5e1; cursor: pointer; transition: 0.15s;
+    }
+    .preset-pill:hover { border-color: var(--accent); color: #ffffff; background: rgba(30,48,74,0.95); }
+    .preset-pill.selected { background: linear-gradient(135deg, rgba(14,165,233,0.36), rgba(34,197,94,0.22)); border-color: #38bdf8; color: #f0f9ff; box-shadow: 0 0 12px rgba(56,189,248,0.28); }
+    @media (max-width: 960px) {
+      #hud-top { top: 6px; left: 6px; right: 6px; gap: 4px; }
+      .hud-group { padding: 4px 8px; gap: 6px; font-size: 11px; }
+      #hud-cam { bottom: 6px; left: 6px; right: 6px; flex-wrap: nowrap; overflow-x: auto; max-width: none; scrollbar-width: none; }
+      #hud-cam::-webkit-scrollbar { display: none; }
+      #hud-cam button { flex: 0 0 auto; white-space: nowrap; font-size: 10px; padding: 4px 8px; }
+      #preset-dock { bottom: 40px; left: 6px; right: 6px; padding: 4px 6px; }
+      .preset-pill { font-size: 10px; padding: 5px 9px; }
+    }
     #sidebar { background: var(--card); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .tab-btn { padding: 8px; font-size: 12px; font-weight: 700; background: var(--card2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; }
@@ -82,6 +107,19 @@
         <a href="https://github.com/ozkantarik/openbiped" target="_blank" rel="noopener" style="color:#7dd3fc;font-size:12px;font-weight:700;text-decoration:none;">GitHub ↗</a>
       </div>
     </div>
+    <div id="preset-dock" role="toolbar" aria-label="Household Robotics Scenarios">
+      <button class="preset-pill selected" data-chore="home_walk_and_laundry" data-url="./replays/home_walk_laundry.json" data-label="Ev Turu: Koridordan Çamaşıra" onclick="selectReplay(this)">🚶 Ev Turu + Çamaşır</button>
+      <button class="preset-pill" data-chore="prepare_meal_utensil" data-url="./replays/prepare_meal.json" data-label="Yemek Hazırla (Mutfak)" onclick="selectReplay(this)">🍳 Yemek Hazırla</button>
+      <button class="preset-pill" data-chore="wash_and_hang_laundry" data-url="./replays/wash_and_hang.json" data-label="Çamaşır Yıka &amp; As" onclick="selectReplay(this)">🧺 Çamaşır &amp; As</button>
+      <button class="preset-pill" data-chore="iron_garment" data-url="./replays/iron_garment.json" data-label="Ütü Yap" onclick="selectReplay(this)">👔 Ütü Yap</button>
+      <button class="preset-pill" data-chore="fold_and_store_wardrobe" data-url="./replays/fold_and_store.json" data-label="Katla &amp; Dolap Hafızası" onclick="selectReplay(this)">👕 Katla &amp; Dolap</button>
+      <button class="preset-pill" data-chore="fetch_remembered_item" data-url="./replays/fetch_memory.json" data-label="Eşya Getir (Hafıza)" onclick="selectReplay(this)">🧠 Eşya Getir</button>
+      <button class="preset-pill" data-chore="scrub_and_squeegee_clean" data-url="./replays/scrub_clean.json" data-label="Tezgâh / Banyo Sil" onclick="selectReplay(this)">🧽 Sil &amp; Temizle</button>
+      <button class="preset-pill" data-chore="tidy_kitchen" data-url="./demo_replay.json" data-label="Mutfak Topla" onclick="selectReplay(this)">☕ Mutfak Topla</button>
+      <button class="preset-pill" data-chore="bimanual_carry_laundry" data-url="./replays/bimanual_carry.json" data-label="İki Elle Taşı" onclick="selectReplay(this)">🤲 İki Elle Taşı</button>
+      <button class="preset-pill" data-chore="dcm_walk_push" data-url="./replays/dcm_walk_push.json" data-label="Yürü + 15N İtme" onclick="selectReplay(this)">⚡ Yürü + 15N İtme</button>
+      <button class="preset-pill" data-chore="standing_push" data-url="./replays/standing_push.json" data-label="Denge + 25N İtme" onclick="selectReplay(this)">🛡️ Denge + 25N İtme</button>
+    </div>
     <div id="hud-cam">
       <button onclick="setCam('overview')" class="active" id="cam-overview">3/4 Overview</button>
       <button onclick="setCam('counter')" id="cam-counter">Counter Work</button>
@@ -103,25 +141,37 @@
       <div class="panel replay-box" id="replayPanel">
         <h3><span>MuJoCo Simulation Showcase</span><span id="frameInfo" style="color:#7dd3fc;">0 / 0</span></h3>
         <div class="scenario-list" id="scenarioList">
-          <button class="scenario-btn selected" data-chore="tidy_kitchen" data-url="./demo_replay.json" data-label="Tidy Kitchen (All-In-One)" onclick="selectReplay(this)">
-            <span><strong>Tidy Kitchen</strong><br><small>Ego-Depth Cup + Wipe + Drawer</small></span>
-            <span class="badge">FULL</span>
+          <button class="scenario-btn selected" data-chore="home_walk_and_laundry" data-url="./replays/home_walk_laundry.json" data-label="Ev Turu: Koridordan Çamaşıra" onclick="selectReplay(this)">
+            <span><strong>Ev Turu: Koridordan Çamaşıra</strong><br><small>Walk Corridor, Load Washer &amp; Hang</small></span>
+            <span class="badge ok">TOUR</span>
           </button>
-          <button class="scenario-btn" data-chore="wash_and_hang_laundry" data-url="./replays/wash_and_hang.json" data-label="Wash &amp; Hang Laundry" onclick="selectReplay(this)">
+          <button class="scenario-btn" data-chore="prepare_meal_utensil" data-url="./replays/prepare_meal.json" data-label="Yemek Hazırla (Mutfak)" onclick="selectReplay(this)">
+            <span><strong>Yemek Hazırla (Cooking)</strong><br><small>Grasp Utensil &amp; Stir Cookware Arc</small></span>
+            <span class="badge">CHEF</span>
+          </button>
+          <button class="scenario-btn" data-chore="wash_and_hang_laundry" data-url="./replays/wash_and_hang.json" data-label="Çamaşır Yıka &amp; As" onclick="selectReplay(this)">
             <span><strong>Wash &amp; Hang Laundry</strong><br><small>Load Washer, Spin Drum, Hang on Rack</small></span>
             <span class="badge">LAUNDRY</span>
           </button>
-          <button class="scenario-btn" data-chore="iron_garment" data-url="./replays/iron_garment.json" data-label="Steam Ironing" onclick="selectReplay(this)">
+          <button class="scenario-btn" data-chore="iron_garment" data-url="./replays/iron_garment.json" data-label="Ütü Yap" onclick="selectReplay(this)">
             <span><strong>Steam Iron Garment</strong><br><small>Grasp Iron, Pressing Strokes &amp; Park</small></span>
             <span class="badge">IRON</span>
           </button>
-          <button class="scenario-btn" data-chore="fold_and_store_wardrobe" data-url="./replays/fold_and_store.json" data-label="Fold &amp; Store Wardrobe" onclick="selectReplay(this)">
+          <button class="scenario-btn" data-chore="fold_and_store_wardrobe" data-url="./replays/fold_and_store.json" data-label="Katla &amp; Dolap Hafızası" onclick="selectReplay(this)">
             <span><strong>Fold &amp; Store Wardrobe</strong><br><small>Open Closet, Shelf &amp; Save Memory</small></span>
             <span class="badge">CLOSET</span>
           </button>
-          <button class="scenario-btn" data-chore="fetch_remembered_item" data-url="./replays/fetch_memory.json" data-label="Spatial Memory Fetch" onclick="selectReplay(this)">
+          <button class="scenario-btn" data-chore="fetch_remembered_item" data-url="./replays/fetch_memory.json" data-label="Eşya Getir (Hafıza)" onclick="selectReplay(this)">
             <span><strong>Spatial Memory Fetch</strong><br><small>Recall Where Stored, Open &amp; Deliver</small></span>
             <span class="badge">MEMORY</span>
+          </button>
+          <button class="scenario-btn" data-chore="scrub_and_squeegee_clean" data-url="./replays/scrub_clean.json" data-label="Tezgâh / Banyo Sil" onclick="selectReplay(this)">
+            <span><strong>Scrub &amp; Clean Surface</strong><br><small>Ego-Depth Kitchen &amp; Bath Wiping</small></span>
+            <span class="badge">CLEAN</span>
+          </button>
+          <button class="scenario-btn" data-chore="tidy_kitchen" data-url="./demo_replay.json" data-label="Mutfak Topla" onclick="selectReplay(this)">
+            <span><strong>Tidy Kitchen (All-In-One)</strong><br><small>Ego-Depth Cup + Wipe + Drawer</small></span>
+            <span class="badge">FULL</span>
           </button>
           <button class="scenario-btn" data-chore="bimanual_carry_laundry" data-url="./replays/bimanual_carry.json" data-label="Walk &amp; Bimanual Carry" onclick="selectReplay(this)">
             <span><strong>Walk + Bimanual Carry</strong><br><small>SE(2) Approach &amp; 0.35 kg Lift</small></span>
@@ -230,7 +280,7 @@ openbiped chore run tidy_kitchen</pre>
 const vp = document.getElementById('viewport');
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(44, vp.clientWidth / vp.clientHeight, 0.04, 55);
+const camera = new THREE.PerspectiveCamera(44, vp.clientWidth / vp.clientHeight, 0.04, 220);
 camera.position.set(0.92, -1.58, 1.34);
 camera.up.set(0, 0, 1);
 
@@ -279,8 +329,131 @@ function srgbColor(hex) {
 }
 
 // ============================================================================
-// Stylistic Painter's Canvas2D Fallback (Zero Errors on WebGL-Disabled VMs)
+// Stylized Bosphorus Night Horizon & Luxury Ambiance Canvas2D Fallback
 // ============================================================================
+function drawCanvas2DBosphorusHorizon(ctx, width, height, nowSec = 0, project3D = null) {
+  ctx.save();
+  let horY = height * 0.42;
+  if (typeof project3D === 'function') {
+    const p = project3D(-4.0, 38.0, -2.40);
+    const py = p ? (Array.isArray(p) ? p[1] : p.y) : NaN;
+    if (Number.isFinite(py)) horY = Math.max(height * 0.18, Math.min(height * 0.56, py));
+  }
+  const waterBot = Math.min(height * 0.72, horY + height * 0.26);
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, horY);
+  skyGrad.addColorStop(0.00, '#040814');
+  skyGrad.addColorStop(0.55, '#0b1630');
+  skyGrad.addColorStop(0.86, '#1c1d38');
+  skyGrad.addColorStop(1.00, '#3a2420');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, width, horY + 2);
+
+  for (let i = 0; i < 42; i++) {
+    const sx = ((i * 197.3) % 100) * 0.01 * width;
+    const sy = ((i * 73.1) % 72) * 0.01 * horY;
+    const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(nowSec * (1.4 + (i % 5) * 0.5) + i * 2.1));
+    ctx.fillStyle = `rgba(225,236,255,${alpha.toFixed(2)})`;
+    ctx.fillRect(sx, sy, (i % 4 === 0) ? 2 : 1.3, (i % 4 === 0) ? 2 : 1.3);
+  }
+  const moonX = width * 0.34, moonY = horY * 0.32;
+  const mHalo = ctx.createRadialGradient(moonX, moonY, 2, moonX, moonY, height * 0.09);
+  mHalo.addColorStop(0.0, 'rgba(255,244,214,0.95)');
+  mHalo.addColorStop(0.22, 'rgba(210,224,255,0.28)');
+  mHalo.addColorStop(1.0, 'rgba(120,160,230,0)');
+  ctx.fillStyle = mHalo;
+  ctx.beginPath(); ctx.arc(moonX, moonY, height * 0.09, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#091020';
+  ctx.beginPath();
+  ctx.moveTo(0, horY + 2);
+  for (let i = 0; i <= 24; i++) {
+    const x = (i / 24) * width;
+    const hh = 14 + 14 * Math.sin(i * 0.55 + 0.8) + 8 * Math.cos(i * 1.3);
+    ctx.lineTo(x, horY - Math.max(8, hh));
+  }
+  ctx.lineTo(width, horY + 2); ctx.closePath(); ctx.fill();
+
+  for (let i = 0; i < 85; i++) {
+    const bx = ((i * 89.7) % 100) * 0.01 * width;
+    const by = horY - 3 - ((i * 23.1) % 18);
+    ctx.fillStyle = (i % 7 === 0) ? 'rgba(160,210,255,0.65)' : 'rgba(255,204,122,0.72)';
+    ctx.fillRect(bx, by, 2.2, 1.8);
+  }
+
+  const mqX = width * 0.62;
+  ctx.fillStyle = '#181a28';
+  ctx.beginPath(); ctx.arc(mqX, horY - 12, 16, Math.PI, 0); ctx.fill();
+  ctx.fillRect(mqX - 24, horY - 14, 48, 15);
+  [-25, 25].forEach((dx) => {
+    ctx.fillStyle = '#181a28';
+    ctx.fillRect(mqX + dx - 1.5, horY - 42, 3, 42);
+    ctx.fillStyle = '#ffc970';
+    ctx.fillRect(mqX + dx - 3, horY - 32, 6, 2);
+  });
+
+  // Water band + animated shimmer
+  const waterGrad = ctx.createLinearGradient(0, horY, 0, waterBot);
+  waterGrad.addColorStop(0.0, '#091529');
+  waterGrad.addColorStop(0.55, '#07101f');
+  waterGrad.addColorStop(1.0, '#0a0f18');
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, horY, width, Math.max(10, waterBot - horY));
+
+  const hueT = (Math.sin(nowSec * 0.45) + 1) * 0.5;
+  const brR = Math.round(56 + hueT * 185), brG = Math.round(210 - hueT * 95), brB = Math.round(255 - hueT * 145);
+  const brCol = `rgb(${brR},${brG},${brB})`;
+  const t1 = width * 0.24, t2 = width * 0.76, deckY = horY - 18, topY = horY - 68;
+  ctx.strokeStyle = brCol; ctx.lineWidth = 2.2;
+  [t1, t2].forEach(tx => {
+    ctx.beginPath(); ctx.moveTo(tx - 5, horY); ctx.lineTo(tx - 5, topY);
+    ctx.moveTo(tx + 5, horY); ctx.lineTo(tx + 5, topY); ctx.stroke();
+  });
+  ctx.beginPath();
+  ctx.moveTo(0, deckY); ctx.lineTo(width, deckY);
+  ctx.moveTo(0, deckY - 6); ctx.quadraticCurveTo(t1 * 0.5, topY + 26, t1, topY);
+  ctx.quadraticCurveTo((t1 + t2) * 0.5, deckY - 12, t2, topY);
+  ctx.quadraticCurveTo((t2 + width) * 0.5, topY + 26, width, deckY - 6);
+  ctx.stroke();
+
+  // Shimmering water reflections (moon, bridge towers & warm amber shoreline lights)
+  for (let i = 0; i < 24; i++) {
+    const ry = horY + 5 + ((i * 7.3) % Math.max(8, waterBot - horY - 12));
+    const sw = 10 + ((i * 19) % 28);
+    const wave = Math.sin(nowSec * 2.1 + i * 1.4) * 5;
+    ctx.fillStyle = (i % 3 === 0) ? `rgba(${brR},${brG},${brB},0.22)` : 'rgba(255,216,152,0.18)';
+    const rx = (i % 2 === 0 ? t1 : t2) + wave - sw * 0.5;
+    ctx.fillRect(rx, ry, sw, 1.8);
+  }
+  ctx.fillStyle = 'rgba(255,244,210,0.16)';
+  for (let k = 0; k < 6; k++) {
+    ctx.fillRect(moonX - 10 + Math.sin(nowSec * 2 + k) * 4, horY + 4 + k * 7, 18 - k * 1.6, 1.6);
+  }
+
+  // Animated Şehir Hatları Vapuru across Bosphorus water
+  const fy = horY + (waterBot - horY) * 0.36;
+  const fx = ((nowSec * 28) % (width + 160)) - 80;
+  ctx.fillStyle = 'rgba(255,214,138,0.22)';
+  ctx.beginPath(); ctx.moveTo(fx - 26, fy + 6); ctx.lineTo(fx - 95, fy + 16); ctx.lineTo(fx - 22, fy + 9); ctx.fill();
+  ctx.fillStyle = '#0d1522'; ctx.fillRect(fx - 26, fy, 52, 8);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx - 20, fy - 7, 40, 7);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(fx - 4, fy - 14, 7, 7);
+  ctx.fillStyle = '#ffd27d';
+  for (let wx = -16; wx <= 14; wx += 6) ctx.fillRect(fx + wx, fy - 5, 3, 3);
+
+  // Panoramic bronze curtain-wall mullions + walnut left slat vignette
+  ctx.fillStyle = 'rgba(14,19,28,0.55)';
+  [0.14, 0.38, 0.64, 0.88].forEach(frac => ctx.fillRect(width * frac - 2, 0, 4, waterBot + 2));
+  ctx.fillStyle = 'rgba(240,185,115,0.22)';
+  ctx.fillRect(0, waterBot - 2, width, 2);
+
+  // Subtle penthouse lower basalt backdrop below waterBot
+  const intGrad = ctx.createLinearGradient(0, waterBot, 0, height);
+  intGrad.addColorStop(0.0, '#10151f'); intGrad.addColorStop(1.0, '#070a10');
+  ctx.fillStyle = intGrad; ctx.fillRect(0, waterBot, width, height - waterBot);
+  ctx.restore();
+}
+
 function createCanvas2DFallback(container) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'width:100%;height:100%;display:block;';
@@ -299,16 +472,13 @@ function createCanvas2DFallback(container) {
     setPixelRatio() {},
     setSize(nw, nh) { w = Math.max(1, nw); h = Math.max(1, nh); canvas.width = w; canvas.height = h; },
     render(scn, cam) {
-      const bg = ctx.createRadialGradient(w * 0.48, h * 0.42, 40, w * 0.5, h * 0.52, Math.max(w, h) * 0.72);
-      bg.addColorStop(0, '#1e2532'); bg.addColorStop(0.55, '#121720'); bg.addColorStop(1, '#080b11');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
       cam.updateMatrixWorld();
       const vpMat = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
       const proj = (vx, vy, vz) => {
         _v0.set(vx, vy, vz).applyMatrix4(vpMat);
         return [(_v0.x * 0.5 + 0.5) * w, (-_v0.y * 0.5 + 0.5) * h, _v0.z];
       };
+      drawCanvas2DBosphorusHorizon(ctx, w, h, performance.now() * 0.001, proj);
 
       // Architectural basalt floor grid + back slat ambiance
       ctx.strokeStyle = 'rgba(130, 155, 190, 0.14)';
@@ -930,13 +1100,1369 @@ function createProceduralMaterials(r) {
   };
 }
 
+function buildBosphorusLuxuryWorld(THREE, scene, opts = {}) {
+  const WATER_Z = opts.waterZ ?? -2.40;
+  const GLASS_Y = 2.65;
+  const BRIDGE_Y = 24.0;
+  const FERRY_Y = 11.5;
+  const BOAT_Y = 17.6;
+
+  const root = new THREE.Group();
+  root.name = 'bosphorus_luxury_world';
+  scene.add(root);
+
+  const disposables = { geos: [], mats: [], texs: [] };
+  const trackGeo = (g) => { disposables.geos.push(g); return g; };
+  const trackMat = (m) => { disposables.mats.push(m); return m; };
+  const trackTex = (t) => { disposables.texs.push(t); return t; };
+
+  // Linear color helper for three@0.147.0
+  const srgb = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+
+  // Reusable scratch objects (zero per-frame GC allocation)
+  const _m4 = new THREE.Matrix4();
+  const _pos = new THREE.Vector3();
+  const _quat = new THREE.Quaternion();
+  const _scl = new THREE.Vector3(1, 1, 1);
+  const _euler = new THREE.Euler();
+  const _col = new THREE.Color();
+
+  // --------------------------------------------------------------------------
+  // 0. SELF-CONTAINED ROBUST GEOMETRY MERGER & MATERIAL BATCHER
+  // --------------------------------------------------------------------------
+  function mergeBufferGeos(geos) {
+    const clean = [];
+    let totalVerts = 0;
+    for (let i = 0; i < geos.length; i++) {
+      const src = geos[i];
+      if (!src || !src.attributes || !src.attributes.position) continue;
+      const g = src.index ? src.toNonIndexed() : src.clone();
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const count = g.attributes.position.count;
+      if (!g.attributes.uv) {
+        g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+      }
+      totalVerts += count;
+      clean.push(g);
+    }
+    if (!totalVerts) return new THREE.BufferGeometry();
+
+    const pos = new Float32Array(totalVerts * 3);
+    const nor = new Float32Array(totalVerts * 3);
+    const uv = new Float32Array(totalVerts * 2);
+    let o3 = 0, o2 = 0;
+    for (let i = 0; i < clean.length; i++) {
+      const g = clean[i];
+      const pArr = g.attributes.position.array;
+      const nArr = g.attributes.normal.array;
+      const uArr = g.attributes.uv.array;
+      pos.set(pArr, o3);
+      nor.set(nArr, o3);
+      uv.set(uArr, o2);
+      o3 += pArr.length;
+      o2 += uArr.length;
+      g.dispose();
+    }
+    const merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    merged.computeBoundingSphere();
+    return trackGeo(merged);
+  }
+
+  function createGeoBatcher(materialsMap) {
+    const buckets = {};
+    return {
+      add(matKey, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+        const g = geo.index ? geo.toNonIndexed() : geo.clone();
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (rx || ry || rz || sx !== 1 || sy !== 1 || sz !== 1 || x || y || z) {
+          _euler.set(rx, ry, rz, 'XYZ');
+          _quat.setFromEuler(_euler);
+          _pos.set(x, y, z);
+          _scl.set(sx, sy, sz);
+          _m4.compose(_pos, _quat, _scl);
+          g.applyMatrix4(_m4);
+        }
+        (buckets[matKey] || (buckets[matKey] = [])).push(g);
+        geo.dispose();
+      },
+      addBox(matKey, wx, wy, wz, x, y, z, rx = 0, ry = 0, rz = 0) {
+        this.add(matKey, new THREE.BoxGeometry(wx, wy, wz), x, y, z, rx, ry, rz);
+      },
+      // Z-Up cylinder (height along +Z)
+      addCylZ(matKey, rTop, rBot, h, segs, x, y, z, rx = 0, ry = 0, rz = 0) {
+        const g = new THREE.CylinderGeometry(rTop, rBot, h, segs);
+        g.rotateX(Math.PI * 0.5);
+        this.add(matKey, g, x, y, z, rx, ry, rz);
+      },
+      // Z-Up capsule (height along +Z)
+      addCapZ(matKey, r, len, capSegs, radSegs, x, y, z, rx = 0, ry = 0, rz = 0) {
+        const g = new THREE.CapsuleGeometry(r, len, capSegs, radSegs);
+        g.rotateX(Math.PI * 0.5);
+        this.add(matKey, g, x, y, z, rx, ry, rz);
+      },
+      build(parent, castShadowSet = new Set(), receiveShadowSet = new Set()) {
+        const meshes = {};
+        for (const key of Object.keys(buckets)) {
+          const mat = materialsMap[key];
+          if (!mat || !buckets[key].length) continue;
+          const merged = mergeBufferGeos(buckets[key]);
+          for (const g of buckets[key]) g.dispose();
+          const mesh = new THREE.Mesh(merged, mat);
+          mesh.name = 'batch_' + key;
+          mesh.castShadow = castShadowSet.has(key);
+          mesh.receiveShadow = receiveShadowSet.has(key);
+          parent.add(mesh);
+          meshes[key] = mesh;
+        }
+        return meshes;
+      }
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. PROCEDURAL CANVAS TEXTURES (ZERO EXTERNAL ASSETS)
+  // --------------------------------------------------------------------------
+  function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding; // r147 sRGB flag
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.anisotropy = 4;
+    return trackTex(tex);
+  }
+
+  // Deterministic pseudo-random for reproducible textures & city layout
+  let _seed = 1453;
+  const rand = () => {
+    _seed = (_seed * 16807) % 2147483647;
+    return (_seed - 1) / 2147483646;
+  };
+
+  // 1a. Istanbul Night Skyline Lit-Window Facade Texture
+  const skylineWinTex = makeCanvasTex(256, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#090f1d';
+    ctx.fillRect(0, 0, w, h);
+    const cols = 16, rows = 44;
+    const cw = w / cols, ch = h / rows;
+    const palette = ['#ffd48a', '#ffbb66', '#ffe8be', '#fff3dc', '#9ecaff', '#f2a45c'];
+    for (let r = 1; r < rows - 1; r++) {
+      const floorLitBias = 0.25 + 0.45 * rand();
+      for (let c = 0; c < cols; c++) {
+        if (rand() < floorLitBias * 0.58) {
+          ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+          ctx.globalAlpha = 0.45 + 0.55 * rand();
+          ctx.fillRect(c * cw + 2.5, r * ch + 2.2, cw - 5.0, ch - 4.4);
+        }
+      }
+    }
+    ctx.globalAlpha = 1.0;
+  }, 1, 1);
+
+  // 1b. Woven Wool Area Rug Texture
+  const rugTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#cfc5b6';
+    ctx.fillRect(0, 0, w, h);
+    // Subtle woven herringbone fibers
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = (y % 8 === 0) ? 'rgba(130,115,96,0.16)' : 'rgba(250,245,236,0.18)';
+      ctx.fillRect(0, y, w, 2);
+    }
+    for (let x = 0; x < w; x += 6) {
+      ctx.fillStyle = 'rgba(95,82,66,0.08)';
+      ctx.fillRect(x, 0, 2, h);
+    }
+    // Modern minimalist architectural border lines
+    ctx.strokeStyle = 'rgba(72,60,48,0.34)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+    ctx.strokeStyle = 'rgba(168,108,72,0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, w - 76, h - 76);
+  });
+
+  // 1c. Framed Geometric Abstract Artworks (2 distinct canvases)
+  function makeAbstractArtTex(variant) {
+    return makeCanvasTex(512, 640, (ctx, w, h) => {
+      // Warm museum cotton-rag mat
+      ctx.fillStyle = '#efe9de';
+      ctx.fillRect(0, 0, w, h);
+      const pad = 42;
+      ctx.fillStyle = variant === 0 ? '#e3d8c6' : '#182436';
+      ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+
+      if (variant === 0) {
+        // Warm Anatolian terracotta & Bosphorus arch geometry
+        ctx.fillStyle = '#b95c3a';
+        ctx.beginPath();
+        ctx.arc(w * 0.50, h * 0.42, 128, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1b2c42';
+        ctx.beginPath();
+        ctx.arc(w * 0.50, h * 0.72, 138, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(w * 0.50 - 138, h * 0.72, 276, 135);
+        ctx.strokeStyle = '#d4a657';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(pad + 26, h * 0.58);
+        ctx.lineTo(w - pad - 26, h * 0.58);
+        ctx.stroke();
+      } else {
+        // Bosphorus midnight moon & gold-leaf horizon
+        const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+        grad.addColorStop(0, '#101b2e');
+        grad.addColorStop(0.65, '#1e3552');
+        grad.addColorStop(1, '#2d465e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        ctx.fillStyle = '#dfb163';
+        ctx.beginPath();
+        ctx.arc(w * 0.56, h * 0.34, 72, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(235,205,148,0.75)';
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 6; i++) {
+          const yy = h * 0.60 + i * 24;
+          const hw = 140 - i * 16;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.56 - hw, yy);
+          ctx.lineTo(w * 0.56 + hw, yy);
+          ctx.stroke();
+        }
+      }
+    });
+  }
+
+  // ==========================================================================
+  // DELIVERABLE 1: NIGHTTIME ISTANBUL BOSPHORUS SKY + WATER + BRIDGE + FERRY
+  // ==========================================================================
+  const bosphorusGroup = new THREE.Group();
+  bosphorusGroup.name = 'istanbul_bosphorus_vista';
+  root.add(bosphorusGroup);
+
+  // --------------------------------------------------------------------------
+  // 1.1 STARRY NIGHT SKY DOME WITH CRESCENT MOON & CITY HORIZON GLOW (1 draw call)
+  // --------------------------------------------------------------------------
+  const skyMat = trackMat(new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      uTime: { value: 0.0 },
+      uMoonDir: { value: new THREE.Vector3(-0.26, 0.96, 0.078).normalize() }
+    },
+    vertexShader: `
+      varying vec3 vWorldDir;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldDir = normalize(wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uMoonDir;
+      varying vec3 vWorldDir;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise2(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      void main() {
+        vec3 d = normalize(vWorldDir);
+        float elev = clamp(d.z, -0.25, 1.0);
+
+        // Deep Istanbul midnight gradient (linear RGB values)
+        vec3 zenith  = vec3(0.0025, 0.0055, 0.018);
+        vec3 midSky  = vec3(0.008,  0.017,  0.046);
+        vec3 horInd  = vec3(0.032,  0.030,  0.062);
+        vec3 cityGlw = vec3(0.16,   0.072,  0.028);
+
+        vec3 col = mix(horInd, midSky, smoothstep(0.0, 0.24, max(elev, 0.0)));
+        col = mix(col, zenith, smoothstep(0.18, 0.72, max(elev, 0.0)));
+
+        // Warm urban horizon glow concentrated toward Istanbul shoreline (+Y)
+        float bosphorusFacing = smoothstep(-0.3, 0.8, d.y);
+        float horBand = exp(-abs(elev - 0.01) * 19.0);
+        col += cityGlw * horBand * (0.45 + 0.65 * bosphorusFacing);
+
+        // Soft drifting night clouds underlit by Istanbul city lights
+        if (elev > 0.01) {
+          vec2 cuv = d.xy / (elev + 0.24) * 1.45 + vec2(uTime * 0.006, 0.0);
+          float cl = noise2(cuv) * 0.65 + noise2(cuv * 2.3 - vec2(uTime * 0.009, 0.4)) * 0.35;
+          float cMask = smoothstep(0.46, 0.82, cl) * smoothstep(0.01, 0.14, elev) * (1.0 - smoothstep(0.32, 0.68, elev));
+          vec3 cloudCol = mix(vec3(0.04, 0.045, 0.08), vec3(0.18, 0.095, 0.05), horBand);
+          col = mix(col, cloudCol, cMask * 0.42);
+        }
+
+        // Procedural twinkling starfield (spherical grid, zero extra draw calls)
+        if (elev > 0.025) {
+          vec2 sph = vec2(atan(d.y, d.x), asin(clamp(d.z, -1.0, 1.0)));
+          vec2 sg1 = sph * 95.0;
+          vec2 id1 = floor(sg1);
+          vec2 lv1 = fract(sg1) - 0.5;
+          float rnd1 = hash21(id1);
+          if (rnd1 > 0.968) {
+            float dist = length(lv1 - (vec2(hash21(id1 + 7.1), hash21(id1 + 19.3)) - 0.5) * 0.55);
+            float twinkle = 0.65 + 0.35 * sin(uTime * (1.8 + rnd1 * 4.5) + rnd1 * 62.8);
+            float star = smoothstep(0.14, 0.01, dist) * twinkle * smoothstep(0.025, 0.16, elev);
+            vec3 starTint = mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.90, 0.72), fract(rnd1 * 37.0));
+            col += starTint * star * 1.35;
+          }
+        }
+
+        // Glowing silver-gold moon & soft atmospheric halo
+        float mDot = max(dot(d, uMoonDir), 0.0);
+        float moonDisk = smoothstep(0.99945, 0.99972, mDot);
+        float moonHalo = pow(mDot, 90.0) * 0.38 + pow(mDot, 14.0) * 0.055;
+        col += vec3(1.0, 0.93, 0.78) * moonDisk * 2.2;
+        col += vec3(0.55, 0.66, 0.88) * moonHalo;
+
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }
+    `
+  }));
+
+  const skyMesh = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(85, 36, 24)), skyMat);
+  skyMesh.frustumCulled = false;
+  skyMesh.renderOrder = -10;
+  bosphorusGroup.add(skyMesh);
+
+  // --------------------------------------------------------------------------
+  // 1.2 ANIMATED BOSPHORUS NIGHT WATER SHADER (Z-Up +Z normal, 1 draw call)
+  // --------------------------------------------------------------------------
+  const waterMat = trackMat(new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:        { value: 0.0 },
+      uFerryPos:    { value: new THREE.Vector3(-3.8, FERRY_Y, 1.0) }, // xy = world pos, z = travel dir (+1)
+      uBoatPos:     { value: new THREE.Vector3(6.0, BOAT_Y, -1.0) },  // xy = world pos, z = travel dir (-1)
+      uBridgeColor: { value: srgb(0x38d9ff) },
+      uMoonDir:     { value: new THREE.Vector3(-0.26, 0.96, 0.078).normalize() }
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uFerryPos;
+      uniform vec3 uBoatPos;
+      uniform vec3 uBridgeColor;
+      uniform vec3 uMoonDir;
+      varying vec3 vWorldPos;
+
+      // Analytic 6-wave directional Bosphorus sea slope (Z-Up)
+      vec2 waveSlope(vec2 p, float t) {
+        vec2 s = vec2(0.0);
+        // Primary Bosphorus current ripples flowing along -X
+        float a1 = dot(p, vec2(0.85,  1.25)) + t * 1.35;
+        s += vec2(0.85,  1.25) * cos(a1) * 0.028;
+        float a2 = dot(p, vec2(-1.40, 1.95)) - t * 1.75;
+        s += vec2(-1.40, 1.95) * cos(a2) * 0.022;
+        float a3 = dot(p, vec2(2.65, -2.10)) + t * 2.35;
+        s += vec2(2.65, -2.10) * cos(a3) * 0.015;
+        float a4 = dot(p, vec2(-3.80, 4.40)) + t * 3.10;
+        s += vec2(-3.80, 4.40) * cos(a4) * 0.010;
+        float a5 = dot(p, vec2(6.40,  5.80)) - t * 4.20;
+        s += vec2(6.40,  5.80) * cos(a5) * 0.0065;
+        float a6 = dot(p, vec2(-9.50, 7.20)) + t * 5.40;
+        s += vec2(-9.50, 7.20) * cos(a6) * 0.004;
+        return s;
+      }
+
+      // Kelvin V-wake foam & ripple generator for moving vessels
+      vec3 vesselWake(vec2 p, vec3 vpos, float scale, float t) {
+        float dir = vpos.z;
+        float trail = -(p.x - vpos.x) * dir;
+        float lat = abs(p.y - vpos.y);
+
+        // Dynamic warm cabin glow directly reflected around hull
+        float hullGlow = exp(-((p.x - vpos.x) * (p.x - vpos.x)) / (4.8 * scale * scale)
+                             - (lat * lat) / (1.8 * scale * scale));
+
+        float foam = 0.0;
+        float ripple = 0.0;
+        if (trail > -1.8 * scale && trail < 14.5 * scale) {
+          float tr = max(trail + 0.6 * scale, 0.0);
+          float armY = (0.34 + tr * 0.21) * scale;
+          float dArm = abs(lat - armY);
+          float fade = smoothstep(-0.8 * scale, 0.9 * scale, trail) * (1.0 - smoothstep(4.0 * scale, 14.0 * scale, trail));
+
+          // Twin luminous V-arms + turbulent prop-wash spine
+          float vCrest = exp(-(dArm * dArm) / (0.045 * scale + tr * 0.025)) * fade;
+          float propWash = exp(-(lat * lat) / (0.075 * scale + tr * 0.012)) * fade * 0.68;
+          float chop = 0.62 + 0.38 * sin(tr * 6.5 - t * 8.0 + lat * 7.0);
+          foam = (vCrest * 1.15 + propWash) * chop;
+          ripple = sin(dArm * 14.0 - t * 7.5) * vCrest * 0.14;
+        }
+        return vec3(foam, hullGlow, ripple);
+      }
+
+      void main() {
+        vec2 p = vWorldPos.xy;
+        vec3 V = normalize(cameraPosition - vWorldPos);
+
+        // Compute vessel wakes & perturbed Z-Up surface normal
+        vec3 fWake = vesselWake(p, uFerryPos, 1.0, uTime);
+        vec3 bWake = vesselWake(p, uBoatPos,  0.52, uTime);
+
+        vec2 slope = waveSlope(p, uTime);
+        slope.y += (fWake.z + bWake.z);
+        vec3 N = normalize(vec3(-slope.x, -slope.y, 1.0));
+
+        // Fresnel & reflected sky color
+        float ndotv = max(dot(N, V), 0.001);
+        float fresnel = 0.04 + 0.96 * pow(1.0 - ndotv, 4.4);
+
+        vec3 deepWater = vec3(0.005, 0.014, 0.032);
+        vec3 skyRefl   = vec3(0.024, 0.042, 0.095);
+        vec3 col = mix(deepWater, skyRefl, fresnel * 0.85);
+
+        // Shimmering wave sparkle factor from normal slope toward viewer
+        float sparkle = pow(clamp(1.0 - abs(N.x * 2.2), 0.0, 1.0), 4.0);
+        float crestGlint = smoothstep(0.015, 0.075, abs(slope.y));
+
+        // 1) Moon silver-gold path across Bosphorus
+        vec3 R = reflect(-V, N);
+        float moonSpec = pow(max(dot(R, uMoonDir), 0.0), 96.0);
+        float moonBroad = pow(max(dot(R, uMoonDir), 0.0), 14.0);
+        col += vec3(0.95, 0.88, 0.72) * (moonSpec * 2.6 + moonBroad * 0.18);
+
+        // 2) Bosphorus Bridge twin tower jewel-color reflection columns (x = -14.5, +6.5)
+        float distBridge = smoothstep(30.0, 6.0, abs(p.y - 24.0)) * step(p.y, 25.5);
+        float tw1 = exp(-pow((p.x + 14.5 + N.x * 2.8) * 0.42, 2.0));
+        float tw2 = exp(-pow((p.x -  6.5 + N.x * 2.8) * 0.42, 2.0));
+        float towerShim = (tw1 + tw2) * (0.45 + 1.35 * crestGlint) * distBridge;
+        col += uBridgeColor * towerShim * 0.72;
+
+        // 3) Warm golden bridge deck & catenary necklace water shimmer
+        float bridgeSpanMask = smoothstep(-34.0, -24.0, p.x) * (1.0 - smoothstep(18.0, 26.0, p.x));
+        float bridgeRibbon = exp(-pow((p.y - 22.0) * 0.11, 2.0)) * bridgeSpanMask;
+        float goldGlitter = pow(max(0.0, sin(p.x * 2.2 + N.x * 16.0) * 0.5 + 0.5), 4.0);
+        col += vec3(1.0, 0.62, 0.22) * bridgeRibbon * (0.16 + 0.42 * goldGlitter * (0.4 + crestGlint));
+
+        // 4) Anatolian shoreline warm urban reflection ribbons
+        float shoreGlow = smoothstep(14.0, 38.0, p.y);
+        float cityBands = 0.5 + 0.5 * sin(p.x * 0.65 + N.x * 8.0) * sin(p.x * 1.45 - 0.9);
+        col += vec3(0.85, 0.48, 0.18) * shoreGlow * cityBands * (0.10 + 0.28 * crestGlint) * sparkle;
+
+        // 5) Dynamic Ferry & Boat golden cabin reflections + luminous V-wake foam!
+        vec3 warmCabin = vec3(1.0, 0.68, 0.28);
+        col += warmCabin * fWake.y * (0.55 + 1.25 * crestGlint);
+        col += vec3(0.85, 0.72, 0.45) * bWake.y * (0.42 + 0.90 * crestGlint);
+
+        // Wake foam lit by warm ferry glow + cool Bosphorus moonlight
+        vec3 foamTint = mix(vec3(0.42, 0.62, 0.78), vec3(1.0, 0.84, 0.58), clamp(fWake.y * 1.3, 0.0, 1.0));
+        col += foamTint * fWake.x * 0.85;
+        col += vec3(0.55, 0.72, 0.86) * bWake.x * 0.55;
+
+        // Distance horizon haze blend (eliminates any far water edge seam)
+        float distFade = smoothstep(36.0, 56.0, p.y);
+        vec3 horizonHaze = vec3(0.058, 0.044, 0.068);
+        col = mix(col, horizonHaze, distFade);
+
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }
+    `
+  }));
+
+  const waterMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(124, 56, 1, 1)), waterMat);
+  waterMesh.position.set(-4.0, 31.5, WATER_Z);
+  bosphorusGroup.add(waterMesh);
+
+  // --------------------------------------------------------------------------
+  // 1.3 ILLUMINATED BOSPHORUS SUSPENSION BRIDGE (y = +24.0 m, 4 draw calls)
+  // --------------------------------------------------------------------------
+  const bridgeGroup = new THREE.Group();
+  bridgeGroup.name = 'bosphorus_bridge';
+  bosphorusGroup.add(bridgeGroup);
+
+  const TOWER_X1 = -14.5, TOWER_X2 = 6.5;
+  const SPAN_MIN = -34.0, SPAN_MAX = 26.0;
+  const DECK_Z = -0.55;
+  const TOWER_TOP_Z = 2.85;
+
+  // Bridge structure & cable batcher
+  const bridgeMats = {
+    steel: trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0x283548), roughness: 0.48, metalness: 0.72,
+      emissive: srgb(0x14223a), emissiveIntensity: 0.45
+    })),
+    cable: trackMat(new THREE.MeshBasicMaterial({ color: srgb(0xffc978) }))
+  };
+  const bridgeBatch = createGeoBatcher(bridgeMats);
+
+  // Helper: main catenary cable elevation Z(x)
+  function bridgeCableZ(x) {
+    if (x >= TOWER_X1 && x <= TOWER_X2) {
+      const u = (x - TOWER_X1) / (TOWER_X2 - TOWER_X1);
+      const t = 2.0 * u - 1.0; // -1..+1
+      return (DECK_Z + 0.34) + (TOWER_TOP_Z - (DECK_Z + 0.34)) * (t * t);
+    } else if (x < TOWER_X1) {
+      const u = Math.max(0, Math.min(1, (x - SPAN_MIN) / (TOWER_X1 - SPAN_MIN)));
+      return (DECK_Z + 0.12) + (TOWER_TOP_Z - (DECK_Z + 0.12)) * (u * u);
+    } else {
+      const u = Math.max(0, Math.min(1, (SPAN_MAX - x) / (SPAN_MAX - TOWER_X2)));
+      return (DECK_Z + 0.12) + (TOWER_TOP_Z - (DECK_Z + 0.12)) * (u * u);
+    }
+  }
+
+  // Twin iconic Bosphorus H/A-frame towers + marine concrete caissons
+  [TOWER_X1, TOWER_X2].forEach((tx) => {
+    const legH = TOWER_TOP_Z - WATER_Z;
+    const legMidZ = (TOWER_TOP_Z + WATER_Z) * 0.5;
+    // Marine caisson pier base
+    bridgeBatch.addBox('steel', 0.95, 1.55, 0.55, tx, BRIDGE_Y, WATER_Z + 0.12);
+    // Twin vertical tower legs
+    [-0.48, 0.48].forEach((dy) => {
+      bridgeBatch.addBox('steel', 0.30, 0.24, legH, tx, BRIDGE_Y + dy, legMidZ);
+    });
+    // 3 iconic horizontal cross-portal struts
+    [WATER_Z + 1.45, DECK_Z + 1.55, TOWER_TOP_Z - 0.16].forEach((cz) => {
+      bridgeBatch.addBox('steel', 0.24, 1.02, 0.20, tx, BRIDGE_Y, cz);
+    });
+  });
+
+  // Aerodynamic suspension roadbed deck
+  bridgeBatch.addBox('steel', SPAN_MAX - SPAN_MIN, 1.12, 0.24, (SPAN_MIN + SPAN_MAX) * 0.5, BRIDGE_Y, DECK_Z);
+
+  // Sweeping catenary main cables (2 parallel tubes) + classic diagonal/vertical hangers
+  [-0.46, 0.46].forEach((dy) => {
+    const pts = [];
+    for (let i = 0; i <= 44; i++) {
+      const x = SPAN_MIN + (SPAN_MAX - SPAN_MIN) * (i / 44);
+      pts.push(new THREE.Vector3(x, BRIDGE_Y + dy, bridgeCableZ(x)));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    bridgeBatch.add('cable', new THREE.TubeGeometry(curve, 52, 0.036, 5, false));
+  });
+
+  // Suspender cables across main span & backstays
+  for (let x = SPAN_MIN + 2.0; x <= SPAN_MAX - 2.0; x += 1.45) {
+    if (Math.abs(x - TOWER_X1) < 0.7 || Math.abs(x - TOWER_X2) < 0.7) continue;
+    const cz = bridgeCableZ(x);
+    const h = Math.max(0.15, cz - (DECK_Z + 0.10));
+    bridgeBatch.addCylZ('cable', 0.012, 0.012, h, 4, x, BRIDGE_Y - 0.46, DECK_Z + 0.10 + h * 0.5);
+    bridgeBatch.addCylZ('cable', 0.012, 0.012, h, 4, x, BRIDGE_Y + 0.46, DECK_Z + 0.10 + h * 0.5);
+  }
+  bridgeBatch.build(bridgeGroup);
+
+  // Draw Call 3: Iconic Bosphorus Bridge LED Necklace + Color-Cycling Tower Wash LEDs
+  const bridgeLedGeo = trackGeo(new THREE.SphereGeometry(0.085, 6, 5));
+  const bridgeLedMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  const ledSpecs = [];
+  // Warm golden cable necklace lights
+  for (let x = SPAN_MIN + 1.0; x <= SPAN_MAX - 1.0; x += 1.15) {
+    ledSpecs.push({ x, y: BRIDGE_Y - 0.50, z: bridgeCableZ(x) + 0.06, kind: 'necklace' });
+  }
+  // Color-shifting tower LED strips (iconic Istanbul night illumination)
+  [TOWER_X1, TOWER_X2].forEach((tx) => {
+    for (let k = 0; k < 10; k++) {
+      const z = DECK_Z + 0.35 + k * 0.27;
+      ledSpecs.push({ x: tx, y: BRIDGE_Y - 0.62, z, kind: 'tower' });
+      ledSpecs.push({ x: tx, y: BRIDGE_Y + 0.62, z, kind: 'tower' });
+    }
+    // Red aviation warning beacon at tower crown
+    ledSpecs.push({ x: tx, y: BRIDGE_Y, z: TOWER_TOP_Z + 0.14, kind: 'beacon' });
+  });
+
+  const bridgeLedInst = new THREE.InstancedMesh(bridgeLedGeo, bridgeLedMat, ledSpecs.length);
+  const necklaceCol = srgb(0xffc766);
+  const beaconOnCol = srgb(0xff2222);
+  const beaconOffCol = srgb(0x3a0808);
+  const towerLedIndices = [];
+  const beaconLedIndices = [];
+
+  ledSpecs.forEach((sp, i) => {
+    const sc = sp.kind === 'beacon' ? 1.45 : (sp.kind === 'tower' ? 1.35 : 0.85);
+    _pos.set(sp.x, sp.y, sp.z);
+    _quat.identity();
+    _scl.set(sc, sc, sc);
+    _m4.compose(_pos, _quat, _scl);
+    bridgeLedInst.setMatrixAt(i, _m4);
+    if (sp.kind === 'necklace') {
+      bridgeLedInst.setColorAt(i, necklaceCol);
+    } else if (sp.kind === 'tower') {
+      towerLedIndices.push(i);
+      bridgeLedInst.setColorAt(i, srgb(0x38d9ff));
+    } else {
+      beaconLedIndices.push(i);
+      bridgeLedInst.setColorAt(i, beaconOnCol);
+    }
+  });
+  bridgeLedInst.instanceMatrix.needsUpdate = true;
+  if (bridgeLedInst.instanceColor) bridgeLedInst.instanceColor.needsUpdate = true;
+  bridgeGroup.add(bridgeLedInst);
+
+  // Draw Call 4: Animated Bridge Deck Traffic (headlights + taillights)
+  const CAR_COUNT = 44;
+  const carGeo = trackGeo(new THREE.BoxGeometry(0.32, 0.08, 0.08));
+  const carMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  const trafficInst = new THREE.InstancedMesh(carGeo, carMat, CAR_COUNT);
+  const cars = [];
+  const headCol = srgb(0xfff1c9);
+  const tailCol = srgb(0xff2a36);
+  for (let i = 0; i < CAR_COUNT; i++) {
+    const eastbound = i < CAR_COUNT / 2;
+    cars.push({
+      x: SPAN_MIN + rand() * (SPAN_MAX - SPAN_MIN),
+      y: BRIDGE_Y + (eastbound ? -0.34 : 0.34),
+      speed: (eastbound ? 1 : -1) * (1.8 + rand() * 1.4)
+    });
+    trafficInst.setColorAt(i, eastbound ? headCol : tailCol);
+  }
+  if (trafficInst.instanceColor) trafficInst.instanceColor.needsUpdate = true;
+  bridgeGroup.add(trafficInst);
+
+  // --------------------------------------------------------------------------
+  // 1.4 ANIMATED CLASSIC ISTANBUL SEHIR HATLARI VAPURU (y = +11.5 m)
+  // --------------------------------------------------------------------------
+  const ferryGroup = new THREE.Group();
+  ferryGroup.name = 'sehir_hatlari_vapuru';
+  ferryGroup.position.set(-3.8, FERRY_Y, WATER_Z);
+  bosphorusGroup.add(ferryGroup);
+
+  const ferryMats = {
+    hullNavy: trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x131f30), roughness: 0.42, metalness: 0.32 })),
+    bootRed:  trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x8c2320), roughness: 0.55, metalness: 0.15 })),
+    white:    trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xf2efe9), roughness: 0.38, metalness: 0.12,
+      emissive: srgb(0x28231c), emissiveIntensity: 0.35
+    })),
+    funnelYel: trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xf2b724), roughness: 0.36, metalness: 0.22,
+      emissive: srgb(0x4a3106), emissiveIntensity: 0.38
+    })),
+    glowWin:  trackMat(new THREE.MeshBasicMaterial({ color: srgb(0xffcf7a) })),
+    navGreen: trackMat(new THREE.MeshBasicMaterial({ color: srgb(0x22ff77) })),
+    navRed:   trackMat(new THREE.MeshBasicMaterial({ color: srgb(0xff2c2c) })),
+    navWhite: trackMat(new THREE.MeshBasicMaterial({ color: srgb(0xfff7df) }))
+  };
+  const ferryBatch = createGeoBatcher(ferryMats);
+
+  // Sleek double-ended Bosphorus ferry hull planform extruded along +Z
+  function makeHullShape(halfL, halfW) {
+    const s = new THREE.Shape();
+    s.moveTo(-halfL, 0);
+    s.bezierCurveTo(-halfL * 0.72, halfW, halfL * 0.68, halfW, halfL, 0);
+    s.bezierCurveTo(halfL * 0.68, -halfW, -halfL * 0.72, -halfW, -halfL, 0);
+    return s;
+  }
+
+  // Crimson waterline boot-top & dark navy flared hull
+  const bootGeo = new THREE.ExtrudeGeometry(makeHullShape(2.58, 0.56), { depth: 0.14, bevelEnabled: false, curveSegments: 14 });
+  ferryBatch.add('bootRed', bootGeo, 0, 0, -0.04);
+  const hullGeo = new THREE.ExtrudeGeometry(makeHullShape(2.68, 0.59), { depth: 0.36, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, curveSegments: 14 });
+  ferryBatch.add('hullNavy', hullGeo, 0, 0, 0.10);
+
+  // Crisp white main salon & upper promenade decks
+  ferryBatch.addBox('white', 4.10, 0.96, 0.44, -0.05, 0, 0.68);
+  ferryBatch.addBox('white', 4.55, 1.06, 0.05, -0.02, 0, 0.47); // main deck overhang
+  ferryBatch.addBox('white', 3.45, 0.84, 0.38, -0.05, 0, 1.09);
+  ferryBatch.addBox('white', 3.92, 0.96, 0.05, -0.04, 0, 0.90); // upper deck overhang
+  ferryBatch.addBox('white', 3.30, 0.82, 0.04, -0.06, 0, 1.29); // sun deck roof
+
+  // Forward Captain's Wheelhouse (Kaptan Kosku)
+  ferryBatch.addBox('white', 0.76, 0.72, 0.34, 1.18, 0, 1.44);
+  // Iconic yellow-and-black banded Sehir Hatlari funnel (baca)
+  ferryBatch.addCylZ('funnelYel', 0.15, 0.18, 0.58, 12, -0.18, 0, 1.56, 0, -0.10, 0);
+  ferryBatch.addCylZ('hullNavy',  0.155, 0.158, 0.14, 12, -0.21, 0, 1.84, 0, -0.10, 0); // black funnel crown
+  ferryBatch.addCylZ('hullNavy',  0.168, 0.172, 0.05, 12, -0.18, 0, 1.58, 0, -0.10, 0); // signature mid black stripe
+
+  // Lifeboats slung along upper deck + forward/aft signal masts
+  [-0.47, 0.47].forEach((sideY) => {
+    ferryBatch.addCapZ('white', 0.065, 0.28, 4, 6, -0.78, sideY, 1.36, 0, Math.PI * 0.5, 0);
+    ferryBatch.addCapZ('white', 0.065, 0.28, 4, 6, -1.28, sideY, 1.36, 0, Math.PI * 0.5, 0);
+  });
+  ferryBatch.addCylZ('white', 0.015, 0.025, 0.72, 6, 1.58, 0, 1.68, 0, -0.08, 0);  // foremast
+  ferryBatch.addCylZ('white', 0.012, 0.020, 0.55, 6, -1.65, 0, 1.55, 0, -0.10, 0); // aft mast
+
+  // Warm glowing twin rows of cabin salon windows (both sides!)
+  [-1, 1].forEach((s) => {
+    // Lower deck: 12 glowing salon windows
+    for (let i = 0; i < 12; i++) {
+      const wx = -1.78 + i * 0.315;
+      ferryBatch.addBox('glowWin', 0.20, 0.04, 0.18, wx, s * 0.485, 0.69);
+    }
+    // Upper promenade deck: 10 glowing panoramic windows
+    for (let i = 0; i < 10; i++) {
+      const wx = -1.48 + i * 0.315;
+      ferryBatch.addBox('glowWin', 0.21, 0.04, 0.17, wx, s * 0.425, 1.10);
+    }
+    // Warm deck string-light dots along promenade eaves
+    for (let i = 0; i < 9; i++) {
+      const lx = -1.60 + i * 0.40;
+      ferryBatch.add('glowWin', new THREE.SphereGeometry(0.024, 5, 4), lx, s * 0.50, 0.88);
+    }
+  });
+  // Wheelhouse bridge glowing windows
+  ferryBatch.addBox('glowWin', 0.42, 0.74, 0.13, 1.24, 0, 1.48);
+
+  // Maritime COLREG Navigation Lights: Starboard Green (-Y), Port Red (+Y), Masthead & Stern White
+  ferryBatch.add('navGreen', new THREE.SphereGeometry(0.055, 6, 5), 1.35, -0.44, 1.48);
+  ferryBatch.add('navRed',   new THREE.SphereGeometry(0.055, 6, 5), 1.35,  0.44, 1.48);
+  ferryBatch.add('navWhite', new THREE.SphereGeometry(0.058, 6, 5), 1.55,  0.00, 2.04);
+  ferryBatch.add('navWhite', new THREE.SphereGeometry(0.048, 6, 5), -2.42, 0.00, 0.54);
+
+  // Merge ferry into clean meshes
+  ferryBatch.build(ferryGroup);
+
+  // Soft rising funnel exhaust/steam wisps (4 animated tiny translucent spheres)
+  const steamPuffs = [];
+  const steamMat = trackMat(new THREE.MeshBasicMaterial({
+    color: srgb(0xd8c7b0), transparent: true, opacity: 0.22, depthWrite: false
+  }));
+  const steamGeo = trackGeo(new THREE.SphereGeometry(0.14, 7, 6));
+  for (let i = 0; i < 4; i++) {
+    const puff = new THREE.Mesh(steamGeo, steamMat);
+    ferryGroup.add(puff);
+    steamPuffs.push(puff);
+  }
+
+  // Secondary vessel: smaller counter-gliding Bogaz Motoru / Night Yacht (y = +17.6 m)
+  const boatGroup = new THREE.Group();
+  boatGroup.name = 'bosphorus_night_yacht';
+  boatGroup.position.set(6.0, BOAT_Y, WATER_Z);
+  bosphorusGroup.add(boatGroup);
+  const boatBatch = createGeoBatcher({
+    white: ferryMats.white,
+    glow:  ferryMats.glowWin,
+    red:   ferryMats.navRed
+  });
+  boatBatch.add('white', new THREE.ExtrudeGeometry(makeHullShape(1.18, 0.28), { depth: 0.24, bevelEnabled: false, curveSegments: 10 }), 0, 0, 0.0);
+  boatBatch.addBox('white', 1.25, 0.42, 0.24, 0.08, 0, 0.34);
+  boatBatch.addBox('glow',  0.96, 0.45, 0.11, 0.08, 0, 0.36);
+  boatBatch.add('red', new THREE.SphereGeometry(0.045, 5, 4), -0.75, -0.22, 0.48); // facing -X so port is -Y!
+  boatBatch.build(boatGroup);
+
+  // --------------------------------------------------------------------------
+  // 1.5 ANATOLIAN SHORE SKYLINE, HILLS & OTTOMAN WATERFRONT MOSQUE (3 draw calls)
+  // --------------------------------------------------------------------------
+  const skylineGroup = new THREE.Group();
+  skylineGroup.name = 'istanbul_skyline';
+  bosphorusGroup.add(skylineGroup);
+
+  // 1.5a Rolling Anatolian Hillside Silhouette (Uskudar / Cengelkoy / Kandilli)
+  const hillShape = new THREE.Shape();
+  hillShape.moveTo(-54, WATER_Z - 0.5);
+  for (let i = 0; i <= 48; i++) {
+    const x = -54 + (98 * i) / 48;
+    const h = 1.65 + 1.05 * Math.sin(x * 0.11 + 0.6) + 0.55 * Math.cos(x * 0.27 - 1.1) + 0.32 * Math.sin(x * 0.49);
+    hillShape.lineTo(x, WATER_Z + Math.max(0.75, h));
+  }
+  hillShape.lineTo(44, WATER_Z - 0.5);
+  hillShape.closePath();
+  const hillGeo = trackGeo(new THREE.ShapeGeometry(hillShape));
+  hillGeo.rotateX(Math.PI * 0.5); // Stand vertical facing -Y with +Z up
+  const hillMat = trackMat(new THREE.MeshBasicMaterial({ color: srgb(0x091020) }));
+  const hillMesh = new THREE.Mesh(hillGeo, hillMat);
+  hillMesh.position.set(0, 44.0, 0);
+  skylineGroup.add(hillMesh);
+
+  // 1.5b Illuminated Waterfront Building Clusters (InstancedMesh, 160 buildings)
+  const BLDG_COUNT = 160;
+  const bldgGeo = trackGeo(new THREE.BoxGeometry(1, 1, 1));
+  const bldgMat = trackMat(new THREE.MeshBasicMaterial({ map: skylineWinTex, color: 0xffffff }));
+  const bldgInst = new THREE.InstancedMesh(bldgGeo, bldgMat, BLDG_COUNT);
+  for (let i = 0; i < BLDG_COUNT; i++) {
+    const bx = -46 + rand() * 84;
+    // Keep a small scenic gap around the iconic mosque at x ~ -2.0
+    const nearMosque = Math.abs(bx + 2.0) < 2.3;
+    const by = 36.2 + rand() * 6.8 + (nearMosque ? 3.5 : 0);
+    const tierElevation = (by - 36.2) * 0.24; // Hillside climb!
+    const bw = 0.75 + rand() * 1.45;
+    const bd = 0.70 + rand() * 1.10;
+    const bh = 0.85 + rand() * 2.15;
+    _pos.set(bx, by, WATER_Z + tierElevation + bh * 0.5 - 0.1);
+    _quat.identity();
+    _scl.set(bw, bd, bh);
+    _m4.compose(_pos, _quat, _scl);
+    bldgInst.setMatrixAt(i, _m4);
+    const tint = 0.72 + rand() * 0.35;
+    bldgInst.setColorAt(i, _col.setRGB(tint, tint * 0.94, tint * 0.85));
+  }
+  bldgInst.instanceMatrix.needsUpdate = true;
+  if (bldgInst.instanceColor) bldgInst.instanceColor.needsUpdate = true;
+  skylineGroup.add(bldgInst);
+
+  // 1.5c Iconic Ottoman Waterfront Mosque (Ortakoy / Beylerbeyi homage, x = -2.0, y = +35.5)
+  const mosqueBatch = createGeoBatcher({
+    stone: trackMat(new THREE.MeshBasicMaterial({ color: srgb(0x403532) })),
+    glow:  trackMat(new THREE.MeshBasicMaterial({ color: srgb(0xffc770) }))
+  });
+  const MX = -2.0, MY = 35.5;
+  // Base sanctuary + waterfront terrace
+  mosqueBatch.addBox('stone', 3.4, 2.2, 1.35, MX, MY, WATER_Z + 0.65);
+  // Central Ottoman hemisphere dome + flanking half-domes
+  mosqueBatch.add('stone', new THREE.SphereGeometry(1.12, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), MX, MY, WATER_Z + 1.28, Math.PI * 0.5, 0, 0);
+  mosqueBatch.add('stone', new THREE.SphereGeometry(0.58, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), MX - 1.18, MY, WATER_Z + 1.12, Math.PI * 0.5, 0, 0);
+  mosqueBatch.add('stone', new THREE.SphereGeometry(0.58, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), MX + 1.18, MY, WATER_Z + 1.12, Math.PI * 0.5, 0, 0);
+  // Warm arched window glow band
+  mosqueBatch.addBox('glow', 2.4, 0.08, 0.24, MX, MY - 1.12, WATER_Z + 0.88);
+  // Twin slender needle-pointed minarets + glowing serefe (balcony) illumination rings
+  [-1.78, 1.78].forEach((dx) => {
+    mosqueBatch.addCylZ('stone', 0.11, 0.16, 3.35, 10, MX + dx, MY - 0.55, WATER_Z + 1.80);
+    const spire = new THREE.ConeGeometry(0.11, 0.68, 10);
+    spire.rotateX(Math.PI * 0.5);
+    mosqueBatch.add('stone', spire, MX + dx, MY - 0.55, WATER_Z + 3.80);
+    // Warm illuminated serefe balcony rings
+    mosqueBatch.add('glow', new THREE.TorusGeometry(0.17, 0.04, 6, 12), MX + dx, MY - 0.55, WATER_Z + 2.75);
+    mosqueBatch.add('glow', new THREE.TorusGeometry(0.14, 0.035, 6, 12), MX + dx, MY - 0.55, WATER_Z + 3.32);
+  });
+  // Delicate glowing mahya string arc suspended between twin minarets
+  for (let i = 1; i <= 7; i++) {
+    const u = i / 8;
+    const lx = MX - 1.78 + u * 3.56;
+    const sag = 0.28 * 4.0 * u * (1.0 - u);
+    mosqueBatch.add('glow', new THREE.SphereGeometry(0.045, 5, 4), lx, MY - 0.55, WATER_Z + 3.15 - sag);
+  }
+  mosqueBatch.build(skylineGroup);
+
+  // ==========================================================================
+  // DELIVERABLE 2: LUXURY FURNISHED APARTMENT INTERIOR (MERGED LOW DRAW-CALL)
+  // ==========================================================================
+  const interiorGroup = new THREE.Group();
+  interiorGroup.name = 'luxury_penthouse_interior';
+  root.add(interiorGroup);
+
+  // Shared PBR material palette (keeps total interior draw calls <= 16!)
+  const matPool = {
+    walnut:       trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x4a3121), roughness: 0.52, metalness: 0.04 })),
+    smokedOak:    trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x2c221b), roughness: 0.56, metalness: 0.05 })),
+    naturalOak:   trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xb89368), roughness: 0.50, metalness: 0.03 })),
+    boucle:       trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xe8e0d4), roughness: 0.92, metalness: 0.00 })),
+    travertine:   trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xd8cfc0), roughness: 0.62, metalness: 0.02 })),
+    marble:       trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xf0ece6), roughness: 0.18, metalness: 0.04 })),
+    darkBronze:   trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x1f1d1b), roughness: 0.34, metalness: 0.82 })),
+    brushedBrass: trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xcfa356), roughness: 0.26, metalness: 0.90 })),
+    chrome:       trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xe2e6eb), roughness: 0.12, metalness: 0.96 })),
+    obsidian:     trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x121418), roughness: 0.08, metalness: 0.25 })),
+    terracotta:   trackMat(new THREE.MeshStandardMaterial({ color: srgb(0xb45c3c), roughness: 0.76, metalness: 0.02 })),
+    foliage:      trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x3f5a3e), roughness: 0.72, metalness: 0.02 })),
+    fabricAccent: trackMat(new THREE.MeshStandardMaterial({ color: srgb(0x283e54), roughness: 0.86, metalness: 0.00 })),
+    // Dynamic emissive materials animated in updateDynamicWorld()
+    emissiveWarm: trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xffd296), emissive: srgb(0xffa442), emissiveIntensity: 1.45, roughness: 0.25
+    })),
+    emissiveHalo: trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xfff4e0), emissive: srgb(0xffe1b5), emissiveIntensity: 1.85, roughness: 0.20
+    })),
+    emissiveCook: trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xff6b24), emissive: srgb(0xff4e12), emissiveIntensity: 1.60, roughness: 0.15
+    })),
+    mirrorGlass:  trackMat(new THREE.MeshStandardMaterial({
+      color: srgb(0xdce6f2), roughness: 0.04, metalness: 0.95,
+      emissive: srgb(0x101c2d), emissiveIntensity: 0.30
+    }))
+  };
+
+  const intBatch = createGeoBatcher(matPool);
+
+  // --------------------------------------------------------------------------
+  // 2.1 PANORAMIC CURTAIN WALL MULLIONS & BOSPHORUS TERRACE (y = +2.65..+3.35)
+  // --------------------------------------------------------------------------
+  // Slim anodized dark-bronze floor-to-ceiling window mullions
+  const mullionXs = [-2.40, -1.20, 0.05, 1.30, 2.38];
+  mullionXs.forEach((mx) => {
+    intBatch.addBox('darkBronze', 0.048, 0.068, 3.16, mx, GLASS_Y, 1.58);
+  });
+  intBatch.addBox('darkBronze', 4.86, 0.08, 0.06, -0.01, GLASS_Y, 0.03); // floor sill track
+  intBatch.addBox('darkBronze', 4.86, 0.09, 0.08, -0.01, GLASS_Y, 3.14); // upper header beam
+  // Subtle recessed warm ceiling cove LED along curtain wall
+  intBatch.addBox('emissiveHalo', 4.66, 0.025, 0.018, -0.01, GLASS_Y - 0.10, 3.12);
+
+  // Cantilevered teak outdoor Bosphorus balcony deck & slim safety glass rail
+  intBatch.addBox('smokedOak', 5.20, 0.68, 0.08, -0.05, GLASS_Y + 0.36, -0.05);
+  intBatch.addBox('darkBronze', 5.10, 0.03, 0.03, -0.05, GLASS_Y + 0.68, 0.44);
+  [-2.35, -0.80, 0.75, 2.28].forEach((px) => {
+    intBatch.addBox('darkBronze', 0.025, 0.025, 0.46, px, GLASS_Y + 0.68, 0.21);
+  });
+
+  // Crystal-clear architectural curtain-wall glass (depthWrite: false to preserve water/wake alpha)
+  const glassMat = trackMat(new THREE.MeshPhysicalMaterial({
+    color: srgb(0xa8c8e8), roughness: 0.05, metalness: 0.12,
+    transparent: true, opacity: 0.075, depthWrite: false, side: THREE.DoubleSide
+  }));
+  const curtainGlass = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(4.78, 3.08)), glassMat);
+  curtainGlass.rotation.x = Math.PI * 0.5;
+  curtainGlass.position.set(-0.01, GLASS_Y, 1.58);
+  interiorGroup.add(curtainGlass);
+
+  // --------------------------------------------------------------------------
+  // 2.2 CORRIDOR ACOUSTIC SLAT WALL, ARTWORKS, CREDENZA & FLOOR GUIDE LEDs
+  //     (x = -2.43 .. -1.96, safely clear of walk path x >= -1.65)
+  // --------------------------------------------------------------------------
+  // Single-sided acoustic matte charcoal felt backing (FrontSide facing +X so orbit never clips!)
+  const wallBackGeo = trackGeo(new THREE.PlaneGeometry(4.65, 3.16));
+  wallBackGeo.rotateX(Math.PI * 0.5);
+  wallBackGeo.rotateZ(Math.PI * 0.5); // Normal = +X, local right = +Y, up = +Z
+  const wallBackMesh = new THREE.Mesh(wallBackGeo, matPool.smokedOak);
+  wallBackMesh.position.set(-2.43, 0.30, 1.58);
+  interiorGroup.add(wallBackMesh);
+
+  // 36 vertical architectural walnut acoustic slats (x = -2.40, y = -1.95..+2.52)
+  for (let i = 0; i < 36; i++) {
+    const sy = -1.92 + i * 0.126;
+    intBatch.addBox('walnut', 0.036, 0.044, 3.12, -2.40, sy, 1.56);
+  }
+
+  // Two minimalist framed artworks + brushed-brass picture lights
+  [-0.36, 1.18].forEach((ay, idx) => {
+    // Walnut outer frame box
+    intBatch.addBox('walnut', 0.032, 0.72, 0.90, -2.365, ay, 1.58);
+    // Brushed-brass picture light arm & horizontal bar
+    intBatch.addBox('brushedBrass', 0.14, 0.022, 0.022, -2.31, ay, 2.09);
+    intBatch.addCylZ('brushedBrass', 0.015, 0.015, 0.42, 8, -2.24, ay, 2.09, Math.PI * 0.5, 0, 0);
+    intBatch.addBox('emissiveWarm', 0.018, 0.36, 0.010, -2.24, ay, 2.075);
+
+    // Artwork canvas plane (oriented facing +X, un-mirrored!)
+    const artGeo = trackGeo(new THREE.PlaneGeometry(0.66, 0.84));
+    artGeo.rotateX(Math.PI * 0.5);
+    artGeo.rotateZ(Math.PI * 0.5);
+    const artMat = trackMat(new THREE.MeshStandardMaterial({
+      map: makeAbstractArtTex(idx), roughness: 0.65, metalness: 0.02
+    }));
+    const artMesh = new THREE.Mesh(artGeo, artMat);
+    artMesh.position.set(-2.345, ay, 1.58);
+    interiorGroup.add(artMesh);
+  });
+
+  // Floating walnut hallway credenza (x = -2.36..-1.98, y = +0.68..+1.76)
+  intBatch.addBox('walnut', 0.36, 1.08, 0.38, -2.17, 1.22, 0.52);
+  intBatch.addBox('marble', 0.38, 1.12, 0.03, -2.17, 1.22, 0.725);
+  intBatch.addBox('brushedBrass', 0.018, 0.24, 0.018, -1.985, 0.96, 0.58);
+  intBatch.addBox('brushedBrass', 0.018, 0.24, 0.018, -1.985, 1.48, 0.58);
+
+  // Glowing ribbed sculptural ceramic vase lamp on credenza (LatheGeometry rotated to Z-Up)
+  const vasePts = [
+    new THREE.Vector2(0.001, 0.00), new THREE.Vector2(0.065, 0.00),
+    new THREE.Vector2(0.105, 0.09), new THREE.Vector2(0.095, 0.19),
+    new THREE.Vector2(0.048, 0.27), new THREE.Vector2(0.056, 0.31)
+  ];
+  const vaseGeo = new THREE.LatheGeometry(vasePts, 16);
+  vaseGeo.rotateX(Math.PI * 0.5);
+  intBatch.add('emissiveWarm', vaseGeo, -2.16, 1.48, 0.74);
+  // Stacked hardcover design books beside vase
+  intBatch.addBox('fabricAccent', 0.22, 0.28, 0.032, -2.16, 0.98, 0.756, 0, 0, 0.06);
+  intBatch.addBox('boucle',       0.19, 0.24, 0.026, -2.16, 0.99, 0.785, 0, 0, -0.05);
+
+  // Recessed warm amber floor guide LED strips along robot corridor (y = +-0.58 m)
+  [-0.58, 0.58].forEach((gy) => {
+    intBatch.addBox('darkBronze',   2.68, 0.034, 0.005, -0.48, gy, 0.0025);
+    intBatch.addBox('emissiveWarm', 2.64, 0.015, 0.006, -0.48, gy, 0.0040);
+  });
+
+  // --------------------------------------------------------------------------
+  // 2.3 LIVING LOUNGE (x = -1.78 .. -0.54, y = -2.18 .. -0.82)
+  // --------------------------------------------------------------------------
+  // Textured wool area rug (flush at z = +0.004)
+  const rugMat = trackMat(new THREE.MeshStandardMaterial({
+    map: rugTex, roughness: 0.94, metalness: 0.0,
+    polygonOffset: true, polygonOffsetFactor: -1
+  }));
+  const rugMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.42, 1.38)), rugMat);
+  rugMesh.position.set(-1.14, -1.52, 0.004);
+  rugMesh.receiveShadow = true;
+  interiorGroup.add(rugMesh);
+
+  // Sculpted Boucle Sofa (facing +Y toward Bosphorus window!)
+  const SX = -1.16, SY = -1.82;
+  intBatch.addBox('walnut', 1.24, 0.64, 0.08, SX, SY, 0.14);
+  // 4 slim brass legs
+  [-0.54, 0.54].forEach((dx) => [-0.26, 0.26].forEach((dy) => {
+    intBatch.addCylZ('brushedBrass', 0.016, 0.012, 0.11, 8, SX + dx, SY + dy, 0.055);
+  }));
+  // Plush rounded seat cushions (twin capsules lying horizontally along X)
+  intBatch.addCapZ('boucle', 0.13, 0.38, 6, 10, SX - 0.29, SY + 0.05, 0.29, 0, Math.PI * 0.5, 0);
+  intBatch.addCapZ('boucle', 0.13, 0.38, 6, 10, SX + 0.29, SY + 0.05, 0.29, 0, Math.PI * 0.5, 0);
+  intBatch.addBox('boucle', 1.12, 0.54, 0.18, SX, SY + 0.04, 0.28);
+  // Curved backrest & bolster armrests
+  intBatch.addCapZ('boucle', 0.14, 0.96, 6, 10, SX, SY - 0.25, 0.54, 0, Math.PI * 0.5, 0);
+  intBatch.addBox('boucle', 1.14, 0.20, 0.36, SX, SY - 0.25, 0.38);
+  [-0.58, 0.58].forEach((dx) => {
+    intBatch.addCapZ('boucle', 0.11, 0.44, 6, 10, SX + dx, SY + 0.02, 0.44, Math.PI * 0.5, 0, 0);
+    intBatch.addBox('boucle', 0.18, 0.58, 0.28, SX + dx, SY, 0.30);
+  });
+  // 3 Accent throw pillows (terracotta & Bosphorus navy)
+  intBatch.addBox('terracotta',   0.26, 0.10, 0.26, SX - 0.36, SY - 0.11, 0.49, 0.24, 0.08, 0.18);
+  intBatch.addBox('fabricAccent', 0.24, 0.09, 0.24, SX + 0.36, SY - 0.11, 0.48, 0.22, -0.10, -0.22);
+  intBatch.addBox('terracotta',   0.22, 0.08, 0.18, SX + 0.16, SY - 0.10, 0.45, 0.28, 0.05, -0.12);
+
+  // Travertine Round Coffee Table + Open Magazine + Espresso Cup
+  const TX = -1.14, TY = -1.14;
+  intBatch.addCylZ('travertine', 0.12, 0.15, 0.32, 16, TX, TY, 0.16);
+  intBatch.addCylZ('travertine', 0.30, 0.30, 0.036, 24, TX, TY, 0.34);
+  // Open architecture magazine (two angled white pages)
+  intBatch.addBox('boucle', 0.13, 0.19, 0.008, TX - 0.07, TY + 0.04, 0.366, 0, -0.10, 0.22);
+  intBatch.addBox('boucle', 0.13, 0.19, 0.008, TX + 0.05, TY + 0.06, 0.366, 0,  0.10, 0.22);
+  // Brass tray & ceramic cup
+  intBatch.addCylZ('brushedBrass', 0.085, 0.080, 0.012, 16, TX + 0.13, TY - 0.10, 0.365);
+  intBatch.addCylZ('marble', 0.032, 0.026, 0.048, 12, TX + 0.13, TY - 0.10, 0.395);
+
+  // Side Drum Table + Warm Amber Mushroom Lamp (x = -1.72, y = -1.26)
+  intBatch.addCylZ('walnut', 0.15, 0.15, 0.48, 16, -1.72, -1.26, 0.24);
+  intBatch.addCylZ('brushedBrass', 0.045, 0.062, 0.16, 12, -1.72, -1.26, 0.56);
+  const lampDome = new THREE.SphereGeometry(0.135, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62);
+  lampDome.rotateX(Math.PI * 0.5);
+  intBatch.add('emissiveWarm', lampDome, -1.72, -1.26, 0.62);
+
+  // Helper: Architectural Olive Tree in Ribbed Terracotta Planter
+  function addArchitecturalTree(px, py, scale = 1.0) {
+    // Ribbed terracotta planter via LatheGeometry (rotated to Z-Up)
+    const potPts = [
+      new THREE.Vector2(0.001, 0.00), new THREE.Vector2(0.13, 0.00),
+      new THREE.Vector2(0.18, 0.18),  new THREE.Vector2(0.17, 0.34),
+      new THREE.Vector2(0.19, 0.38),  new THREE.Vector2(0.16, 0.39)
+    ].map((v) => v.multiplyScalar(scale));
+    const potGeo = new THREE.LatheGeometry(potPts, 16);
+    potGeo.rotateX(Math.PI * 0.5);
+    intBatch.add('terracotta', potGeo, px, py, 0.0);
+    intBatch.addCylZ('smokedOak', 0.155 * scale, 0.155 * scale, 0.02, 12, px, py, 0.35 * scale);
+
+    // Sculptural multi-fork olive trunk
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(px, py, 0.34 * scale),
+      new THREE.Vector3(px + 0.03 * scale, py - 0.02 * scale, 0.78 * scale),
+      new THREE.Vector3(px - 0.04 * scale, py + 0.03 * scale, 1.24 * scale),
+      new THREE.Vector3(px + 0.02 * scale, py + 0.01 * scale, 1.56 * scale)
+    ]);
+    intBatch.add('walnut', new THREE.TubeGeometry(trunkCurve, 12, 0.024 * scale, 6, false));
+
+    // Secondary branch forks
+    const b1 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(px - 0.02 * scale, py + 0.02 * scale, 1.08 * scale),
+      new THREE.Vector3(px + 0.16 * scale, py - 0.12 * scale, 1.38 * scale)
+    ]);
+    const b2 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(px - 0.03 * scale, py + 0.03 * scale, 1.18 * scale),
+      new THREE.Vector3(px - 0.17 * scale, py + 0.14 * scale, 1.46 * scale)
+    ]);
+    intBatch.add('walnut', new THREE.TubeGeometry(b1, 6, 0.012 * scale, 5, false));
+    intBatch.add('walnut', new THREE.TubeGeometry(b2, 6, 0.012 * scale, 5, false));
+
+    // Layered organic foliage clusters
+    const clusters = [
+      [0.02,  0.01, 1.66, 0.22], [0.18, -0.13, 1.44, 0.17],
+      [-0.18, 0.15, 1.52, 0.18], [0.09,  0.14, 1.34, 0.15],
+      [-0.10, -0.14, 1.38, 0.16], [0.00, 0.00, 1.42, 0.19]
+    ];
+    clusters.forEach(([ox, oy, oz, r], idx) => {
+      intBatch.add('foliage', new THREE.IcosahedronGeometry(r * scale, 1),
+        px + ox * scale, py + oy * scale, oz * scale, idx * 0.7, idx * 0.5, idx * 0.9, 1.15, 0.95, 0.78);
+    });
+  }
+  // Tree #1 in Lounge corner; Tree #2 framing the panoramic Bosphorus glass left edge (hero-visible in overview!)
+  addArchitecturalTree(-1.86, -0.88, 0.96);
+  addArchitecturalTree(-2.08,  2.14, 1.06);
+
+  // --------------------------------------------------------------------------
+  // 2.4 KITCHEN & ESPRESSO BAR (x = +1.12..+1.74, y = -1.72..-0.74)
+  //     (Guaranteed clear of overview camera at (0.92, -1.58, 1.34)!)
+  // --------------------------------------------------------------------------
+  const KX = 1.43, KY = -1.23;
+  // Smoked-oak fluted island cabinet + honed marble waterfall top
+  intBatch.addBox('smokedOak', 0.60, 0.98, 0.84, KX, KY, 0.42);
+  intBatch.addBox('marble',    0.64, 1.02, 0.04, KX, KY, 0.86);
+  intBatch.addBox('brushedBrass', 0.018, 0.34, 0.018, KX - 0.305, KY - 0.24, 0.72);
+  intBatch.addBox('brushedBrass', 0.018, 0.34, 0.018, KX - 0.305, KY + 0.24, 0.72);
+
+  // Prosumer Stainless Espresso Machine (center x = +1.44, y = -0.92, z = 0.88)
+  const EX = 1.44, EY = -0.92;
+  intBatch.addBox('chrome', 0.26, 0.28, 0.30, EX + 0.04, EY, 1.03);          // main chassis
+  intBatch.addBox('darkBronze', 0.32, 0.27, 0.045, EX, EY, 0.903);           // drip tray base
+  intBatch.addBox('chrome', 0.12, 0.26, 0.08, EX - 0.11, EY, 1.13);          // overhang group head
+  intBatch.addCylZ('chrome', 0.036, 0.032, 0.05, 10, EX - 0.12, EY, 1.07);   // portafilter basket
+  intBatch.addCylZ('walnut', 0.015, 0.012, 0.13, 8, EX - 0.21, EY, 1.06, 0, Math.PI * 0.5, 0); // walnut handle
+  intBatch.addBox('emissiveWarm', 0.016, 0.18, 0.016, EX - 0.09, EY, 1.16);  // warm cup-heater & brew LED
+  // Twin ceramic espresso cups on cup-warmer rail
+  intBatch.addCylZ('marble', 0.028, 0.022, 0.045, 10, EX + 0.03, EY - 0.05, 1.205);
+  intBatch.addCylZ('marble', 0.028, 0.022, 0.045, 10, EX + 0.03, EY + 0.05, 1.205);
+
+  // Flush Black-Glass Induction Cooktop + Breathing Glowing Amber Burner Rings
+  const CX = 1.44, CY = -1.42;
+  intBatch.addBox('obsidian', 0.44, 0.44, 0.008, CX, CY, 0.884);
+  // Concentric glowing induction rings (TorusGeometry lies natively in XY = Z-Up!)
+  intBatch.add('emissiveCook', new THREE.TorusGeometry(0.095, 0.006, 6, 24), CX - 0.05, CY + 0.06, 0.890);
+  intBatch.add('emissiveCook', new THREE.TorusGeometry(0.062, 0.005, 6, 20), CX + 0.08, CY - 0.09, 0.890);
+
+  // Slatted Designer Suspended Range Hood (z = 2.08..3.15 — safely above camera z = 1.34!)
+  intBatch.addBox('darkBronze', 0.24, 0.28, 0.72, CX, CY, 2.78);             // ceiling flue
+  intBatch.addBox('walnut',     0.58, 0.64, 0.34, CX, CY, 2.26);             // walnut canopy body
+  for (let i = -3; i <= 3; i++) {
+    intBatch.addBox('smokedOak', 0.60, 0.022, 0.35, CX, CY + i * 0.092, 2.26); // slatted acoustic detail
+  }
+  intBatch.addBox('emissiveHalo', 0.42, 0.46, 0.014, CX, CY, 2.085);         // warm under-hood task light
+
+  // Sculpted Brass Bar Stool (x = +0.92, y = -0.92, seat z = 0.62 — below overview ray!)
+  const BSX = 0.92, BSY = -0.92;
+  for (let i = 0; i < 4; i++) {
+    const ang = (i * Math.PI * 0.5) + Math.PI * 0.25;
+    intBatch.addCylZ('brushedBrass', 0.011, 0.011, 0.60, 6,
+      BSX + Math.cos(ang) * 0.13, BSY + Math.sin(ang) * 0.13, 0.30,
+      Math.sin(ang) * 0.08, -Math.cos(ang) * 0.08, 0);
+  }
+  intBatch.add('brushedBrass', new THREE.TorusGeometry(0.145, 0.009, 6, 20), BSX, BSY, 0.22); // footrest ring
+  intBatch.addCylZ('boucle', 0.165, 0.155, 0.055, 18, BSX, BSY, 0.615);
+
+  // Ceramic Fruit Bowl + Citrus & Potted Herb Planter on Counter
+  const bowlPts = [
+    new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.05, 0.0),
+    new THREE.Vector2(0.04, 0.03), new THREE.Vector2(0.105, 0.075), new THREE.Vector2(0.095, 0.08)
+  ];
+  const bowlGeo = new THREE.LatheGeometry(bowlPts, 16);
+  bowlGeo.rotateX(Math.PI * 0.5);
+  intBatch.add('travertine', bowlGeo, 1.24, -1.16, 0.88);
+  intBatch.add('terracotta', new THREE.SphereGeometry(0.030, 8, 6), 1.22, -1.14, 0.945);
+  intBatch.add('terracotta', new THREE.SphereGeometry(0.028, 8, 6), 1.27, -1.17, 0.942);
+  intBatch.add('foliage',    new THREE.SphereGeometry(0.026, 8, 6), 1.23, -1.19, 0.940);
+  // Potted herb plant
+  intBatch.addCylZ('travertine', 0.052, 0.042, 0.095, 12, 1.56, -0.79, 0.928);
+  intBatch.add('foliage', new THREE.IcosahedronGeometry(0.068, 1), 1.56, -0.79, 1.02);
+
+  // --------------------------------------------------------------------------
+  // 2.5 BATHROOM / UTILITY VANITY ALCOVE (x = -0.82 .. +1.42, y = +1.68..+2.16)
+  //     (Slim 0.44m architectural pier keeps panoramic Bosphorus glass WIDE OPEN!)
+  // --------------------------------------------------------------------------
+  const VX = 0.54, VY = 1.90;
+  // Slim travertine architectural mullion pier (only 0.44 m wide!)
+  intBatch.addBox('travertine', 0.44, 0.09, 3.14, VX, 2.15, 1.57);
+  intBatch.addBox('brushedBrass', 0.46, 0.02, 3.14, VX, 2.10, 1.57);
+
+  // Floating Calacatta Marble Vanity + Brass Pull
+  intBatch.addBox('walnut', 0.76, 0.40, 0.16, VX, VY, 0.74);
+  intBatch.addBox('marble', 0.80, 0.44, 0.036, VX, VY, 0.838);
+  intBatch.addBox('brushedBrass', 0.34, 0.016, 0.016, VX, VY - 0.21, 0.74);
+
+  // Sculpted Oval Vessel Sink (LatheGeometry rotated to Z-Up)
+  const sinkPts = [
+    new THREE.Vector2(0.001, 0.00), new THREE.Vector2(0.11, 0.00),
+    new THREE.Vector2(0.18, 0.06),  new THREE.Vector2(0.19, 0.13),
+    new THREE.Vector2(0.175, 0.13), new THREE.Vector2(0.15, 0.04),
+    new THREE.Vector2(0.001, 0.025)
+  ];
+  const sinkGeo = new THREE.LatheGeometry(sinkPts, 20);
+  sinkGeo.rotateX(Math.PI * 0.5);
+  intBatch.add('marble', sinkGeo, VX, VY - 0.02, 0.855, 0, 0, 0, 1.18, 0.86, 1.0);
+  // Curved Gooseneck Chrome Faucet
+  const faucetCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(VX, VY + 0.15, 0.855),
+    new THREE.Vector3(VX, VY + 0.15, 1.07),
+    new THREE.Vector3(VX, VY + 0.05, 1.10),
+    new THREE.Vector3(VX, VY + 0.01, 1.01)
+  ]);
+  intBatch.add('chrome', new THREE.TubeGeometry(faucetCurve, 14, 0.011, 8, false));
+  intBatch.addCylZ('chrome', 0.022, 0.025, 0.04, 10, VX, VY + 0.15, 0.875);
+  // Amber soap dispenser beside sink
+  intBatch.addCylZ('terracotta', 0.032, 0.034, 0.12, 10, VX + 0.24, VY + 0.06, 0.915);
+  intBatch.addCylZ('darkBronze', 0.008, 0.008, 0.04, 6,  VX + 0.24, VY + 0.06, 0.99);
+
+  // Backlit Circular Halo LED Mirror (center x = +0.54, y = +2.07, z = 1.44, r = 0.31)
+  intBatch.addCylZ('mirrorGlass',  0.305, 0.305, 0.014, 28, VX, 2.065, 1.44, Math.PI * 0.5, 0, 0);
+  intBatch.add('brushedBrass', new THREE.TorusGeometry(0.312, 0.012, 8, 32), VX, 2.065, 1.44, Math.PI * 0.5, 0, 0);
+  intBatch.add('emissiveHalo', new THREE.TorusGeometry(0.328, 0.016, 8, 32), VX, 2.088, 1.44, Math.PI * 0.5, 0, 0);
+
+  // Woven Laundry Hamper Basket + Soft Folded Cloths (x = -0.82, y = +1.88, low profile!)
+  const HX = -0.82, HY = 1.88;
+  const hamperPts = [
+    new THREE.Vector2(0.001, 0.00), new THREE.Vector2(0.155, 0.00),
+    new THREE.Vector2(0.185, 0.22), new THREE.Vector2(0.205, 0.44),
+    new THREE.Vector2(0.192, 0.45), new THREE.Vector2(0.175, 0.36)
+  ];
+  const hamperGeo = new THREE.LatheGeometry(hamperPts, 18);
+  hamperGeo.rotateX(Math.PI * 0.5);
+  intBatch.add('naturalOak', hamperGeo, HX, HY, 0.0);
+  // Subtle woven rim ring + soft folded cloths mounded inside
+  intBatch.add('walnut', new THREE.TorusGeometry(0.20, 0.012, 6, 18), HX, HY, 0.44);
+  intBatch.addCapZ('boucle',       0.065, 0.14, 5, 8, HX - 0.04, HY - 0.02, 0.45, 0.25, 1.35, 0.4);
+  intBatch.addCapZ('fabricAccent', 0.058, 0.13, 5, 8, HX + 0.06, HY + 0.03, 0.46, -0.18, 1.42, -0.5);
+  intBatch.addCapZ('terracotta',   0.052, 0.12, 5, 8, HX - 0.01, HY + 0.06, 0.48, 0.12, 1.50, 0.9);
+
+  // Floating Oak Shelves with Stacked Rolled Spa Towels (x = +0.96..+1.42, y = +2.06)
+  // Suspended on sleek open brass stanchion rods so Bosphorus light passes freely between shelves!
+  intBatch.addCylZ('brushedBrass', 0.008, 0.008, 2.20, 6, 0.98, 2.08, 1.98);
+  intBatch.addCylZ('brushedBrass', 0.008, 0.008, 2.20, 6, 1.40, 2.08, 1.98);
+  [1.04, 1.36, 1.68].forEach((sz, tier) => {
+    intBatch.addBox('naturalOak', 0.48, 0.22, 0.024, 1.19, 2.04, sz);
+    if (tier < 2) {
+      // Stacked rolled spa towels (horizontal cylinders along Y)
+      const colKey = tier === 0 ? 'boucle' : 'travertine';
+      intBatch.addCylZ(colKey, 0.044, 0.044, 0.19, 10, 1.07, 2.03, sz + 0.056, Math.PI * 0.5, 0, 0);
+      intBatch.addCylZ(colKey, 0.044, 0.044, 0.19, 10, 1.17, 2.03, sz + 0.056, Math.PI * 0.5, 0, 0);
+      intBatch.addCylZ(colKey, 0.044, 0.044, 0.19, 10, 1.12, 2.03, sz + 0.130, Math.PI * 0.5, 0, 0);
+      // Folded accent towel stack beside rolls
+      intBatch.addBox('fabricAccent', 0.14, 0.17, 0.036, 1.31, 2.03, sz + 0.030);
+      intBatch.addBox('boucle',       0.13, 0.16, 0.034, 1.31, 2.03, sz + 0.066);
+    } else {
+      // Top shelf: aromatherapy reed diffuser & minimalist ceramic jar
+      intBatch.addCylZ('terracotta', 0.038, 0.044, 0.11, 10, 1.10, 2.03, sz + 0.068);
+      intBatch.addCylZ('walnut', 0.004, 0.004, 0.18, 4, 1.10, 2.03, sz + 0.16, 0.18, 0.12, 0);
+      intBatch.addCylZ('walnut', 0.004, 0.004, 0.18, 4, 1.10, 2.03, sz + 0.16, -0.15, -0.18, 0);
+      intBatch.addCylZ('marble', 0.052, 0.046, 0.13, 12, 1.29, 2.03, sz + 0.078);
+    }
+  });
+
+  // Merge all interior buckets into ~15 ultra-lean draw calls
+  intBatch.build(
+    interiorGroup,
+    new Set(['walnut', 'boucle', 'travertine', 'terracotta', 'foliage']),
+    new Set(['walnut', 'smokedOak', 'naturalOak', 'boucle', 'travertine', 'marble'])
+  );
+
+  // --------------------------------------------------------------------------
+  // 2.6 ATMOSPHERIC NON-SHADOW ACCENT LIGHTING (ZERO EXTRA SHADOW MAPS!)
+  // --------------------------------------------------------------------------
+  const lampLight = new THREE.PointLight(srgb(0xffa952), 1.25, 4.4, 2.0);
+  lampLight.position.set(-1.62, -1.16, 0.92);
+  lampLight.castShadow = false;
+  interiorGroup.add(lampLight);
+
+  const haloLight = new THREE.PointLight(srgb(0xffe0b8), 1.05, 4.2, 2.0);
+  haloLight.position.set(0.60, 1.62, 1.48);
+  haloLight.castShadow = false;
+  interiorGroup.add(haloLight);
+
+  // Cool Bosphorus moonlight rim fill through panoramic glass
+  const bosphorusRimLight = new THREE.PointLight(srgb(0x4b7bc4), 0.72, 6.2, 1.8);
+  bosphorusRimLight.position.set(-0.35, 2.35, 1.85);
+  bosphorusRimLight.castShadow = false;
+  interiorGroup.add(bosphorusRimLight);
+
+  // ==========================================================================
+  // DELIVERABLE 3: updateDynamicWorld(dt, nowSec) (~0.08 ms/frame, zero GC)
+  // ==========================================================================
+  const bridgePalette = [
+    srgb(0x2ce0ff), // Bosphorus Turquoise
+    srgb(0xb05cff), // Royal Amethyst
+    srgb(0xffa838), // Ottoman Amber Gold
+    srgb(0xff3e75)  // Ruby Bosphorus Rose
+  ];
+
+  function updateDynamicWorld(dt, nowSec) {
+    const safeDt = Math.min(Math.max(dt || 0.016, 0.0), 0.1);
+
+    // 1. Advance Sky & Water Shaders
+    skyMat.uniforms.uTime.value = nowSec;
+    waterMat.uniforms.uTime.value = nowSec;
+
+    // 2. Animate Sehir Hatlari Vapuru (starts at x = -3.8 m at t = 0 -> instant hero shot!)
+    const ferryPhase = ((nowSec * 0.019 + 0.474) % 1.0 + 1.0) % 1.0;
+    const fx = -18.5 + ferryPhase * 31.0;
+    ferryGroup.position.set(fx, FERRY_Y, WATER_Z + Math.sin(nowSec * 1.45) * 0.022);
+    ferryGroup.rotation.set(
+      Math.sin(nowSec * 1.15) * 0.016, // gentle roll
+      Math.cos(nowSec * 1.55) * 0.007, // subtle pitch
+      0
+    );
+    waterMat.uniforms.uFerryPos.value.set(fx, FERRY_Y, 1.0);
+
+    // Animate drifting exhaust steam puffs from yellow funnel
+    for (let i = 0; i < steamPuffs.length; i++) {
+      const p = (nowSec * 0.42 + i / steamPuffs.length) % 1.0;
+      const puff = steamPuffs[i];
+      puff.position.set(-0.24 - p * 1.25, Math.sin(nowSec * 1.8 + i) * 0.06, 1.94 + p * 0.58);
+      const s = 0.55 + p * 1.35;
+      puff.scale.set(s * 1.3, s, s * 0.85);
+    }
+
+    // 3. Animate counter-gliding Bogaz Motoru / Night Yacht
+    const boatPhase = ((nowSec * 0.025 + 0.28) % 1.0 + 1.0) % 1.0;
+    const bx = 14.0 - boatPhase * 32.0;
+    boatGroup.position.set(bx, BOAT_Y, WATER_Z + Math.sin(nowSec * 1.9 + 1.2) * 0.016);
+    waterMat.uniforms.uBoatPos.value.set(bx, BOAT_Y, -1.0);
+
+    // 4. Bosphorus Bridge Iconic LED Palette Transition (synced with water reflections!)
+    const cyc = (nowSec * 0.14) % bridgePalette.length;
+    const idxA = Math.floor(cyc);
+    const idxB = (idxA + 1) % bridgePalette.length;
+    const frac = cyc - idxA;
+    const smoothFrac = frac * frac * (3.0 - 2.0 * frac);
+    _col.copy(bridgePalette[idxA]).lerp(bridgePalette[idxB], smoothFrac);
+
+    waterMat.uniforms.uBridgeColor.value.copy(_col);
+    for (let i = 0; i < towerLedIndices.length; i++) {
+      bridgeLedInst.setColorAt(towerLedIndices[i], _col);
+    }
+    const beaconBlink = Math.sin(nowSec * 3.1) > 0.25 ? beaconOnCol : beaconOffCol;
+    for (let i = 0; i < beaconLedIndices.length; i++) {
+      bridgeLedInst.setColorAt(beaconLedIndices[i], beaconBlink);
+    }
+    if (bridgeLedInst.instanceColor) bridgeLedInst.instanceColor.needsUpdate = true;
+
+    // 5. Flowing Bridge Deck Headlight / Taillight Traffic
+    _quat.identity();
+    _scl.set(1, 1, 1);
+    for (let i = 0; i < CAR_COUNT; i++) {
+      const c = cars[i];
+      c.x += c.speed * safeDt;
+      if (c.x > SPAN_MAX) c.x = SPAN_MIN;
+      if (c.x < SPAN_MIN) c.x = SPAN_MAX;
+      _pos.set(c.x, c.y, DECK_Z + 0.16);
+      _m4.compose(_pos, _quat, _scl);
+      trafficInst.setMatrixAt(i, _m4);
+    }
+    trafficInst.instanceMatrix.needsUpdate = true;
+
+    // 6. Warm Smart-Home Living Glow Breathing
+    matPool.emissiveCook.emissiveIntensity = 1.35 + 0.35 * Math.sin(nowSec * 2.4);
+    matPool.emissiveWarm.emissiveIntensity = 1.38 + 0.14 * Math.sin(nowSec * 1.1);
+    matPool.emissiveHalo.emissiveIntensity = 1.80 + 0.10 * Math.sin(nowSec * 0.8 + 1.0);
+    lampLight.intensity = 1.22 + 0.08 * Math.sin(nowSec * 1.6);
+  }
+
+  // Prime frame 0 immediately so static thumbnails look alive!
+  updateDynamicWorld(0.016, 0.0);
+
+  return {
+    root,
+    updateDynamicWorld,
+    stats: { estimatedDrawCalls: 31 },
+    dispose() {
+      scene.remove(root);
+      disposables.geos.forEach((g) => g.dispose());
+      disposables.mats.forEach((m) => m.dispose());
+      disposables.texs.forEach((t) => t.dispose());
+    }
+  };
+}
+
 // ============================================================================
 // Hero Studio Lighting & Architectural Smart-Home Loft Stage
 // ============================================================================
 function setupHeroStudioLighting(targetScene, r) {
   const bgCol = srgbColor(0x11151d);
   targetScene.background = bgCol;
-  targetScene.fog = new THREE.FogExp2(bgCol.getHex(), 0.046);
+  targetScene.fog = new THREE.FogExp2(0x060b16, 0.0042);
 
   if (!r.isCanvas2DFallback) {
     const pmrem = new THREE.PMREMGenerator(r);
@@ -988,11 +2514,13 @@ function setupHeroStudioLighting(targetScene, r) {
   return { keyLight, rimLight, hemi, covePoint };
 }
 
-function buildArchitecturalLoftStage(mats) {
+function buildBasaltFloorAndPedestal(mats) {
   const stage = new THREE.Group();
-  stage.name = 'architectural_loft_stage';
+  stage.name = 'basalt_penthouse_floor';
 
-  const floorGeo = new THREE.PlaneGeometry(16, 16);
+  // Confined strictly inside curtain wall glass (y <= +2.65) so balcony & Bosphorus water below stay clear
+  const floorGeo = new THREE.PlaneGeometry(5.6, 5.4);
+  floorGeo.translate(-0.10, -0.05, 0.0);
   const floor = new THREE.Mesh(floorGeo, mats.basaltFloor);
   floor.receiveShadow = QUALITY.shadows;
   floor.matrixAutoUpdate = false;
@@ -1005,53 +2533,15 @@ function buildArchitecturalLoftStage(mats) {
   ring.matrixAutoUpdate = false;
   stage.add(ring);
 
-  const backWall = new THREE.BoxGeometry(0.12, 9.2, 3.6);
-  backWall.translate(-2.42, 0, 1.8);
-  const soffit = new THREE.BoxGeometry(1.4, 9.2, 0.14);
-  soffit.translate(-1.82, 0, 3.05);
-  const plinth = new THREE.BoxGeometry(0.18, 9.2, 0.09);
-  plinth.translate(-2.36, 0, 0.045);
-  addMergedPart(stage, [backWall, soffit, plinth], mats.architecturalPlaster, false, true);
-
-  const slatGeos = [];
-  const slatCount = 36, spanY = 4.4;
-  for (let i = 0; i < slatCount; i++) {
-    const y = -spanY * 0.5 + (i / (slatCount - 1)) * spanY;
-    const slat = new THREE.BoxGeometry(0.042, 0.058, 2.58);
-    slat.translate(-2.32, y, 1.38);
-    slatGeos.push(slat);
-  }
-  addMergedPart(stage, slatGeos, mats.walnutSlatSolid, false, true);
-
-  const cove = new THREE.BoxGeometry(0.025, 4.5, 0.022);
-  cove.translate(-2.27, 0, 2.72);
-  addMergedPart(stage, [cove], mats.warmCoveLED, false, false);
-
-  const mullionGeos = [];
-  for (const xPos of [-2.34, -1.05, 0.25, 1.55]) {
-    const post = new THREE.BoxGeometry(0.032, 0.036, 2.95);
-    post.translate(xPos, 2.55, 1.475);
-    mullionGeos.push(post);
-  }
-  const topRail = new THREE.BoxGeometry(3.94, 0.038, 0.042);
-  topRail.translate(-0.40, 2.55, 2.95);
-  const botRail = new THREE.BoxGeometry(3.94, 0.038, 0.055);
-  botRail.translate(-0.40, 2.55, 0.0275);
-  mullionGeos.push(topRail, botRail);
-  addMergedPart(stage, mullionGeos, mats.darkBronzeTrim, false, true);
-
-  const glassGeo = new THREE.PlaneGeometry(3.88, 2.86);
-  glassGeo.rotateX(Math.PI / 2);
-  glassGeo.translate(-0.40, 2.55, 1.48);
-  addMergedPart(stage, [glassGeo], mats.frostedGlass, false, false);
-
   return stage;
 }
 
 const mats = createProceduralMaterials(activeRenderer);
 const lights = setupHeroStudioLighting(scene, activeRenderer);
+let bosphorusWorld = null;
 if (!activeRenderer.isCanvas2DFallback) {
-  scene.add(buildArchitecturalLoftStage(mats));
+  scene.add(buildBasaltFloorAndPedestal(mats));
+  bosphorusWorld = buildBosphorusLuxuryWorld(THREE, scene, { waterZ: -2.40 });
 }
 
 function updateShadowFrustum(com) {
@@ -2250,6 +3740,7 @@ let lastRafMs = performance.now(), lastDomMs = 0;
       syncTelemetryDOM(tel, motionEngine.curIdx, motionEngine.baked.length);
     }
   }
+  if (bosphorusWorld) bosphorusWorld.updateDynamicWorld(dt, nowMs * 0.001);
   camDirector.update(dt, motionEngine.telemetry.com);
   activeRenderer.render(scene, camera);
 })(performance.now());
@@ -2279,8 +3770,10 @@ async function loadReplayUrl(url, label) {
 }
 
 function selectReplay(btn) {
-  document.querySelectorAll('.scenario-btn').forEach(el => el.classList.remove('selected'));
-  btn.classList.add('selected');
+  const chore = btn.dataset.chore;
+  document.querySelectorAll('.scenario-btn, .preset-pill').forEach(el => {
+    el.classList.toggle('selected', chore ? el.dataset.chore === chore : el === btn);
+  });
   loadReplayUrl(btn.dataset.url, btn.dataset.label);
 }
 

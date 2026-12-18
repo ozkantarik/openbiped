@@ -93,16 +93,25 @@ def test_laundry_wardrobe_presets_physics() -> None:
     assert fetch_item.metrics["delivery_displacement_m"] >= 0.12
     assert fetch_item.metrics["handover_z_m"] >= 0.84
 
+    tour = ex.run_home_walk_and_laundry(plot_path=REPO_ROOT / "artifacts" / "preset_home_walk_laundry.png")
+    assert tour.success, f"Home corridor walk + laundry failed: {tour}"
+    assert tour.metrics["corridor_walk_m"] >= 0.70
+    assert tour.metrics["washer_door_open_rad"] >= 0.60
+    assert tour.metrics["rack_hang_z_m"] >= 0.945
+
 
 def test_mcp_and_planner_laundry_wardrobe_dispatch() -> None:
     planner = HouseholdPlanner()
     chores = planner.list_chores()
     for expected in (
+        "home_walk_and_laundry",
         "wash_and_hang_laundry",
         "iron_garment",
         "fold_and_store_wardrobe",
         "fetch_remembered_item",
         "tidy_and_memorize",
+        "prepare_meal_utensil",
+        "scrub_and_squeegee_clean",
     ):
         assert expected in chores
 

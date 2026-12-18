@@ -11,6 +11,7 @@ import numpy as np
 from cognitive.chore_registry import register_chore
 from cognitive.spatial_memory import SpatialMemory, canonical_item_name
 from control.balance_controller import BalanceTargets, WholeBodyBalanceController
+from control.gait_planner import LIPMGaitPlanner, SE2WaypointNavigator
 from control.household_tasks import R_PALM_FORWARD, ChoreResult
 from control.kinematics import HumanoidKinematics, _rotx, _roty, _rotz
 from control.state_estimator import EstimatedState, FloatingBaseEstimator
@@ -48,6 +49,8 @@ class LaundryWardrobeExecutor:
         self.camera = EgocentricDepthCamera(self.env.engine.model, seed=99)
         self.gaze = ActiveGazeController(self.kin)
         self.perception = TabletopPerceptionPipeline(self.kin)
+        self.gait = LIPMGaitPlanner(self.kin)
+        self.nav = SE2WaypointNavigator()
 
     def _perceive_zone(
         self,
@@ -208,10 +211,11 @@ class LaundryWardrobeExecutor:
                 q_des[np_i] = (1.0 - alpha) * q_start[np_i] + alpha * npitch
             if drum_vadr >= 0:
                 self.env.engine.data.qvel[drum_vadr] = float(drum_spin_vel)
+            hold_yaw = getattr(self, "_hold_yaw_rad", None)
             tgt = BalanceTargets(
                 q_des=q_des,
                 com_x_offset_m=com_x_offset_m,
-                target_yaw_rad=float(st.rpy[2]),
+                target_yaw_rad=float(st.rpy[2]) if hold_yaw is None else float(hold_yaw),
             )
             o = snap.robot_obs
             qc, dqc, kp, kd, tff = self.balance.step(o.q, o.dq, o.imu_gyro, st, tgt)
@@ -608,12 +612,12 @@ class LaundryWardrobeExecutor:
             self._set_gripper(q_clr1, "left", 0.002)
             snap = self._run_interpolated_phase(snap, q_ext_up, q_clr1, 0.38, logger=logger, stats=stats)
 
-            p_clr = self._world_to_pelvis(self._get_est(snap), np.array([0.24, 0.25, 0.860]))
-            q_clr = self._plan_arm_pose(q_clr1, "left", p_clr, R_PALM_FORWARD, waist_pitch=0.12, waist_yaw=0.08)
+            p_clr = self._world_to_pelvis(self._get_est(snap), np.array([0.23, 0.215, 0.870]))
+            q_clr = self._plan_arm_pose(q_clr1, "left", p_clr, R_PALM_FORWARD, waist_pitch=0.12, waist_yaw=0.04)
             self._set_gripper(q_clr, "left", 0.002)
             snap = self._run_interpolated_phase(snap, q_clr1, q_clr, 0.36, logger=logger, stats=stats)
 
-            p_high = self._world_to_pelvis(self._get_est(snap), np.array([0.25, 0.32, 1.03]))
+            p_high = self._world_to_pelvis(self._get_est(snap), np.array([0.24, 0.31, 1.03]))
             q_high = self._plan_arm_pose(q_clr, "left", p_high, R_PALM_FORWARD, waist_pitch=0.06, waist_yaw=0.10)
             self._set_gripper(q_high, "left", 0.002)
             snap = self._run_interpolated_phase(
@@ -1103,6 +1107,123 @@ class LaundryWardrobeExecutor:
         )
 
 
+    def run_home_walk_and_laundry(
+        self,
+        plot_path: Path | None = None,
+        reset_scene: bool = True,
+        start_x_m: float = -0.95,
+    ) -> ChoreResult:
+        """Walk through corridor via closed-loop SE(2) DCM gait, then load washer, spin drum & hang laundry."""
+        if reset_scene:
+            snap = self.env.reset(pelvis_x_offset=start_x_m)
+            o = snap.robot_obs
+            self.est.reset(
+                init_z=float(o.pelvis_pos[2]),
+                init_rpy=o.pelvis_rpy,
+                init_xy=(float(o.pelvis_pos[0]), float(o.pelvis_pos[1])),
+            )
+            self.hal._last_obs = o
+            self.hal.safety.reset_estop()
+            self.hal.safety.temps_c.fill(self.hal.safety.cfg.ambient_temp_c)
+            self.hal.safety.heartbeat(float(o.time_s))
+            self._get_est(snap)
+        else:
+            snap = self.reset_or_continue(reset_scene=False)
+
+        t_start = snap.time_s
+        x0 = float(snap.robot_obs.pelvis_pos[0])
+        y0 = float(snap.robot_obs.pelvis_pos[1])
+        self.gait.reset(init_yaw_rad=float(snap.robot_obs.pelvis_rpy[2]))
+        nav_dock = SE2WaypointNavigator(pos_tol_m=0.012, yaw_tol_rad=float(np.radians(1.0)))
+        stats = {"max_tilt_deg": 0.0, "min_pelvis_z_m": float(snap.robot_obs.pelvis_pos[2])}
+        logger = TelemetryLogger()
+
+        t_walk0 = snap.robot_obs.time_s
+        walk_steps = int(round(12.0 / self.env.engine.dt))
+        for k in range(walk_steps):
+            o = snap.robot_obs
+            st = self._get_est(snap)
+            (vx, vy, wz), reached = nav_dock.compute_velocity_command(st, -0.008, -0.042, float(np.radians(1.2)))
+            if reached and k > int(round(1.0 / self.env.engine.dt)):
+                break
+            qc, dqc, kp, kd, tff = self.gait.step(
+                o.time_s - t_walk0,
+                o.q,
+                o.dq,
+                o.imu_gyro,
+                st,
+                vx_cmd=vx,
+                vy_cmd=vy,
+                wz_cmd=wz,
+            )
+            snap = self._step_via_safety(qc, dqc, kp, kd, tff)
+            tilt = float(np.degrees(max(abs(snap.robot_obs.pelvis_rpy[0]), abs(snap.robot_obs.pelvis_rpy[1]))))
+            stats["max_tilt_deg"] = max(stats["max_tilt_deg"], tilt)
+            stats["min_pelvis_z_m"] = min(stats["min_pelvis_z_m"], float(snap.robot_obs.pelvis_pos[2]))
+            if k % self.env.engine.decimation == 0:
+                o2 = snap.robot_obs
+                logger.log(
+                    o2.time_s, o2.com_pos, o2.pelvis_pos, o2.pelvis_rpy,
+                    o2.q, o2.dq, o2.tau_applied, self.env.engine.torque_limits,
+                    o2.left_grf_z, o2.right_grf_z,
+                )
+            if self.hal.safety.estopped:
+                break
+
+        walk_dist_m = float(np.hypot(snap.robot_obs.pelvis_pos[0] - x0, snap.robot_obs.pelvis_pos[1] - y0))
+        # Settle upright at utility station & refine XY estimate from head ego-depth perception before laundry cycle
+        q_gaze = self.kin.default_q.copy()
+        q_gaze[self.kin.jidx["neck_pitch"]] = 0.54
+        snap = self._run_interpolated_phase(snap, snap.robot_obs.q.copy(), q_gaze, 0.70, logger=logger, stats=stats)
+        df = self.camera.capture(self.env.engine.data, add_noise=False)
+        st_cur = self._get_est(snap)
+        _, pts_w = self.perception.frame_to_world_points(df, snap.robot_obs.q, st_cur)
+        dx_vis = 0.0
+        dy_vis = 0.0
+        if len(pts_w) > 0:
+            w_pts = pts_w[
+                (pts_w[:, 2] > 0.78) & (pts_w[:, 2] < 0.94)
+                & (pts_w[:, 0] > 0.34) & (pts_w[:, 0] < 0.56)
+                & (pts_w[:, 1] > 0.17) & (pts_w[:, 1] < 0.45)
+            ]
+            if len(w_pts) >= 12:
+                dx_vis = float(np.clip(0.3794 - float(np.percentile(w_pts[:, 0], 5)), -0.04, 0.04))
+                dy_vis = float(np.clip(0.2177 - float(np.percentile(w_pts[:, 1], 5)), -0.04, 0.04))
+        o_cur = snap.robot_obs
+        self.est.reset(
+            init_z=float(o_cur.pelvis_pos[2]),
+            init_rpy=o_cur.pelvis_rpy,
+            init_xy=(float(st_cur.pelvis_pos[0] + dx_vis), float(st_cur.pelvis_pos[1] + dy_vis)),
+        )
+        self._get_est(snap)
+        self._hold_yaw_rad = None
+        wash_res = self.run_wash_and_hang_laundry(plot_path=None, reset_scene=False)
+        total_dur_s = float(self.env.engine.data.time) - t_start
+        max_tilt = max(stats["max_tilt_deg"], wash_res.max_tilt_deg)
+        min_pz = min(stats["min_pelvis_z_m"], wash_res.min_pelvis_z_m)
+        if plot_path is not None:
+            logger.plot_diagnostics(plot_path, title="Home Tour: Corridor Walk + Wash & Hang Laundry")
+        ok = (
+            walk_dist_m >= 0.70
+            and wash_res.success
+            and max_tilt < 15.0
+            and min_pz > 0.65
+            and not self.hal.safety.estopped
+        )
+        return ChoreResult(
+            chore_name="home_walk_and_laundry",
+            success=ok,
+            duration_s=total_dur_s,
+            min_pelvis_z_m=min_pz,
+            max_tilt_deg=max_tilt,
+            metrics={
+                "corridor_walk_m": round(walk_dist_m, 4),
+                **wash_res.metrics,
+                "ego_perception_pts": int(len(pts_w)),
+            },
+        )
+
+
 def _ensure_laundry_exec(ex: Any) -> LaundryWardrobeExecutor:
     if isinstance(ex, LaundryWardrobeExecutor):
         return ex
@@ -1128,3 +1249,8 @@ def _chore_fold_store(ex: Any, plot_path: Path | None = None, reset_scene: bool 
 @register_chore("fetch_remembered_item", "Query spatial memory to open closet/shelf and retrieve remembered clothes or household items.")
 def _chore_fetch_memory(ex: Any, plot_path: Path | None = None, reset_scene: bool = False, item: str = "laundry_garment") -> ChoreResult:
     return _ensure_laundry_exec(ex).run_fetch_remembered_item(item_query=item, plot_path=plot_path, reset_scene=reset_scene)
+
+
+@register_chore("home_walk_and_laundry", "Walk down apartment corridor via SE(2) DCM navigation, load washer, spin drum & hang laundry.")
+def _chore_home_walk_laundry(ex: Any, plot_path: Path | None = None, reset_scene: bool = True) -> ChoreResult:
+    return _ensure_laundry_exec(ex).run_home_walk_and_laundry(plot_path=plot_path, reset_scene=reset_scene)
